@@ -65,6 +65,7 @@ enum WidgetSettings {
         case .asr: return "العصر"
         case .maghrib: return "المغرب"
         case .isha: return "العشاء"
+        case .sunrise: return "الشروق"
         default: return String(localized: entry.name)
         }
     }
@@ -82,8 +83,18 @@ struct PrayerEntry: TimelineEntry {
     let nextName: String
     let nextTime: Date
     let passedCount: Int
-    let times: [(name: String, time: Date, isNext: Bool)]
+    /// The day's timeline: the five prayers with Shorouk after Fajr.
+    let times: [WidgetPrayerRow]
     let isArabic: Bool
+}
+
+struct WidgetPrayerRow: Identifiable {
+    let name: String
+    let time: Date
+    let isNext: Bool
+    /// Shorouk: listed, never the "next prayer" (as in the app).
+    let isSunrise: Bool
+    var id: Date { time }
 }
 
 struct PrayerProvider: AppIntentTimelineProvider {
@@ -96,19 +107,26 @@ struct PrayerProvider: AppIntentTimelineProvider {
         guard let day = PrayerDay.compute(location: location, method: method, madhab: madhab,
                                           date: date, defaults: defaults)
         else { return nil }
-        let next = day.next(at: date)
-            ?? PrayerDay.compute(location: location, method: method, madhab: madhab,
-                                 date: date.addingTimeInterval(86400),
-                                 defaults: defaults)?.entries.first
+        // After Isha the next prayer is tomorrow's Fajr — and the rows show
+        // tomorrow too, so the highlighted row is the one in the header.
+        let tomorrow = day.next(at: date) == nil
+            ? PrayerDay.compute(location: location, method: method, madhab: madhab,
+                                date: date.addingTimeInterval(86400), defaults: defaults)
+            : nil
+        let shown = tomorrow ?? day
+        let next = day.next(at: date) ?? tomorrow?.entries.first
         guard let next else { return nil }
         return PrayerEntry(
             date: date,
             cityName: WidgetSettings.cityLabel(location, arabic: arabic),
             nextName: WidgetSettings.prayerName(next, arabic: arabic),
             nextTime: next.time,
-            passedCount: day.passedCount(at: date),
-            times: day.entries.map {
-                (WidgetSettings.prayerName($0, arabic: arabic), $0.time, $0.prayer == next.prayer)
+            passedCount: tomorrow == nil ? day.passedCount(at: date) : 0,
+            times: shown.timelineEntries.map {
+                WidgetPrayerRow(name: WidgetSettings.prayerName($0, arabic: arabic),
+                                time: $0.time,
+                                isNext: $0.prayer == next.prayer,
+                                isSunrise: $0.prayer == .sunrise)
             },
             isArabic: arabic)
     }
@@ -166,6 +184,13 @@ enum WidgetTheme {
             ? UIColor(red: 0.847, green: 0.698, blue: 0.369, alpha: 1)   // #D8B25E
             : UIColor(red: 0.725, green: 0.541, blue: 0.184, alpha: 1)   // #B98A2F
     })
+    // "Emerald night" — the prayer widget, same on Android (NoorWidgets.kt):
+    // a deep emerald gradient, gold for what matters now, cream for the rest.
+    static let emeraldTop = Color(red: 0.075, green: 0.267, blue: 0.231)     // #13443B
+    static let emeraldBottom = Color(red: 0.031, green: 0.129, blue: 0.110)  // #08211C
+    static let nightGold = Color(red: 0.847, green: 0.698, blue: 0.369)      // #D8B25E
+    static let cream = Color(red: 0.953, green: 0.922, blue: 0.867)          // #F3EBDD
+
     // Fixed Tahajjud tones for the always-dark medium widget (design 1i).
     static let darkBG = Color(red: 0.059, green: 0.082, blue: 0.071)
     static let darkInk = Color(red: 0.929, green: 0.906, blue: 0.855)
@@ -173,78 +198,152 @@ enum WidgetTheme {
     static let teal = Color(red: 0.310, green: 0.702, blue: 0.627)
 }
 
-// MARK: - Views (design 1i)
+// MARK: - Views ("emerald night")
 
-/// Small: green prayer label, countdown, time, five progress segments.
+/// The prayer widget's background: emerald gradient, a soft gold glow in
+/// the top corner and the app's star lattice at a whisper.
+struct EmeraldNightBackground: View {
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [WidgetTheme.emeraldTop, WidgetTheme.emeraldBottom],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            RadialGradient(colors: [WidgetTheme.nightGold.opacity(0.16), .clear],
+                           center: .topTrailing, startRadius: 0, endRadius: 170)
+            IslamicLattice(tint: WidgetTheme.nightGold.opacity(0.07), tile: 44)
+        }
+    }
+}
+
+/// Hour and minute only — "5:12" fits six across where "5:12 AM" will not.
+private let shortTime = Date.FormatStyle().hour(.defaultDigits(amPM: .omitted)).minute()
+
+/// Small: next prayer + live countdown, then the whole day as a list.
 struct NextPrayerSmallView: View {
     let entry: PrayerEntry
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: entry.nextName.uppercased())
-                .font(.system(size: 11, weight: .bold))
-                .noorTracking(1.2, arabic: entry.isArabic)
-                .foregroundStyle(WidgetTheme.green)
-            Text(entry.nextTime, style: .timer)
-                .font(.system(size: 26, weight: .bold).monospacedDigit())
-                .foregroundStyle(WidgetTheme.ink)
-            Text(entry.nextTime, style: .time)
-                .font(.system(size: 12))
-                .foregroundStyle(WidgetTheme.inkSecondary)
-            Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 4) {
-                ForEach(0..<5, id: \.self) { index in
-                    Capsule()
-                        .fill(index < entry.passedCount
-                              ? WidgetTheme.green
-                              : WidgetTheme.ink.opacity(0.14))
-                        .frame(height: 3)
+                Text(verbatim: entry.nextName)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(WidgetTheme.cream)
+                    .lineLimit(1)
+                Spacer(minLength: 2)
+                Text(entry.nextTime, style: .timer)
+                    .font(.system(size: 13, weight: .bold).monospacedDigit())
+                    .foregroundStyle(WidgetTheme.nightGold)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: 64, alignment: .trailing)
+            }
+            Rectangle()
+                .fill(WidgetTheme.nightGold.opacity(0.28))
+                .frame(height: 0.5)
+            VStack(spacing: 1) {
+                ForEach(entry.times) { item in
+                    row(item)
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .environment(\.layoutDirection, entry.isArabic ? .rightToLeft : .leftToRight)
+    }
+
+    private func row(_ item: WidgetPrayerRow) -> some View {
+        let passed = item.time <= entry.date && !item.isNext
+        return HStack(spacing: 4) {
+            if item.isSunrise {
+                Image(systemName: "sun.max.fill")
+                    .font(.system(size: 8))
+                    .foregroundStyle(WidgetTheme.nightGold.opacity(0.8))
+            }
+            Text(verbatim: item.name)
+                .font(.system(size: 11, weight: item.isNext ? .bold : .medium))
+                .lineLimit(1)
+            Spacer(minLength: 2)
+            Text(item.time, format: shortTime)
+                .font(.system(size: 11, weight: item.isNext ? .bold : .medium).monospacedDigit())
+        }
+        .foregroundStyle(item.isNext ? WidgetTheme.nightGold : WidgetTheme.cream)
+        .opacity(passed ? 0.45 : 1)
+        .padding(.horizontal, 5)
+        .padding(.vertical, 1)
+        .background(item.isNext ? WidgetTheme.nightGold.opacity(0.16) : .clear,
+                    in: RoundedRectangle(cornerRadius: 5))
     }
 }
 
-/// Medium: always Tahajjud dark — TODAY row, next prayer in a teal pill.
+/// Medium: the next prayer and countdown on top, the whole day as six tiles.
 struct TodayPrayersMediumView: View {
     let entry: PrayerEntry
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(entry.isArabic ? "اليوم" : "TODAY")
-                    .font(.system(size: 12, weight: .bold))
-                    .noorTracking(1, arabic: entry.isArabic)
-                    .foregroundStyle(WidgetTheme.teal)
-                Text(entry.nextTime, style: .timer)
-                    .font(.system(size: 12, weight: .bold).monospacedDigit())
-                    .foregroundStyle(WidgetTheme.teal)
-                Spacer()
-                Text(verbatim: entry.cityName)
-                    .font(.system(size: 11))
-                    .foregroundStyle(WidgetTheme.darkSecondary)
-            }
-            HStack {
-                ForEach(entry.times, id: \.name) { item in
-                    VStack(spacing: 2) {
-                        Text(verbatim: item.name)
-                            .font(.system(size: 11, weight: item.isNext ? .bold : .regular))
-                            .foregroundStyle(item.isNext ? WidgetTheme.teal : WidgetTheme.darkSecondary)
-                        Text(item.time, style: .time)
-                            .font(.system(size: 13, weight: item.isNext ? .bold : .semibold).monospacedDigit())
-                            .foregroundStyle(WidgetTheme.darkInk)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(entry.isArabic ? "الصلاة القادمة" : "NEXT PRAYER")
+                        .font(.system(size: 10, weight: .bold))
+                        .noorTracking(1.1, arabic: entry.isArabic)
+                        .foregroundStyle(WidgetTheme.nightGold.opacity(0.85))
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(verbatim: entry.nextName)
+                            .font(.system(size: 19, weight: .bold))
+                            .foregroundStyle(WidgetTheme.cream)
+                        Text(entry.nextTime, style: .timer)
+                            .font(.system(size: 15, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(WidgetTheme.nightGold)
                     }
-                    .padding(.vertical, 4)
-                    .padding(.horizontal, 7)
-                    .background(item.isNext ? WidgetTheme.teal.opacity(0.16) : .clear,
-                                in: RoundedRectangle(cornerRadius: 10))
-                    if item.name != entry.times.last?.name { Spacer(minLength: 0) }
+                }
+                Spacer(minLength: 6)
+                VStack(alignment: .trailing, spacing: 3) {
+                    Image(systemName: "moon.stars.fill")
+                        .font(.system(size: 13))
+                        .foregroundStyle(WidgetTheme.nightGold)
+                    Text(verbatim: entry.cityName)
+                        .font(.system(size: 11))
+                        .foregroundStyle(WidgetTheme.cream.opacity(0.62))
+                        .lineLimit(1)
+                }
+            }
+            HStack(spacing: 4) {
+                ForEach(entry.times) { item in
+                    tile(item)
                 }
             }
         }
+        .frame(maxHeight: .infinity, alignment: .top)
         .environment(\.layoutDirection, entry.isArabic ? .rightToLeft : .leftToRight)
+    }
+
+    private func tile(_ item: WidgetPrayerRow) -> some View {
+        let passed = item.time <= entry.date && !item.isNext
+        return VStack(spacing: 3) {
+            HStack(spacing: 2) {
+                if item.isSunrise {
+                    Image(systemName: "sun.max.fill").font(.system(size: 7))
+                }
+                Text(verbatim: item.name)
+                    .font(.system(size: 10, weight: item.isNext ? .bold : .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(item.isNext ? WidgetTheme.nightGold : WidgetTheme.cream.opacity(0.7))
+            Text(item.time, format: shortTime)
+                .font(.system(size: 14, weight: item.isNext ? .bold : .semibold).monospacedDigit())
+                .foregroundStyle(item.isNext ? WidgetTheme.nightGold : WidgetTheme.cream)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 10)
+                .fill(item.isNext ? WidgetTheme.nightGold.opacity(0.18) : WidgetTheme.cream.opacity(0.06))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(WidgetTheme.nightGold.opacity(item.isNext ? 0.55 : 0), lineWidth: 1)
+        )
+        .opacity(passed ? 0.5 : 1)
     }
 }
 
@@ -283,12 +382,7 @@ struct NextPrayerWidgetView: View {
         switch family {
         case .systemMedium:
             TodayPrayersMediumView(entry: entry)
-                .containerBackground(for: .widget) {
-                    ZStack {
-                        WidgetTheme.darkBG
-                        IslamicLattice(tint: .white.opacity(0.045), tile: 52)
-                    }
-                }
+                .containerBackground(for: .widget) { EmeraldNightBackground() }
         #if os(iOS)
         case .accessoryRectangular:
             LockRectangularView(entry: entry)
@@ -303,12 +397,7 @@ struct NextPrayerWidgetView: View {
         #endif
         default:
             NextPrayerSmallView(entry: entry)
-                .containerBackground(for: .widget) {
-                    ZStack {
-                        WidgetTheme.paper
-                        IslamicLattice(tint: WidgetTheme.gold.opacity(0.06), tile: 46)
-                    }
-                }
+                .containerBackground(for: .widget) { EmeraldNightBackground() }
         }
     }
 }

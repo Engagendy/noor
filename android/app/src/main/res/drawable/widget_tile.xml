@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer widget time tile (cream 6 % on emerald) — iOS TodayPrayersMediumView. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#0FF3EBDD" />
+    <corners android:radius="10dp" />
+</shape>

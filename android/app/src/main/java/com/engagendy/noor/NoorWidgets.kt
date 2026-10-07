@@ -54,33 +54,41 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/// Widget palette — 1:1 with the iOS Widgets/NoorWidgets.swift WidgetTheme
-/// (design 1i: small on paper, wide row on Tahajjud dark).
+/// Widget palette — 1:1 with the iOS Widgets/NoorWidgets.swift WidgetTheme.
+/// The prayer widget is "emerald night": a deep emerald gradient, gold for
+/// what matters now, cream for the rest. The daily ayah stays on paper.
 private object WTheme {
     val paper = Color(0xFFFAF6EE)
-    val ink = Color(0xFF1F2933)
     val inkSecondary = Color(0xFF5C6670)
-    val green = Color(0xFF0E6B5C)
     val gold = Color(0xFFB98A2F)
-    val darkBG = Color(0xFF0F1512)
-    val darkInk = Color(0xFFEDE7DA)
-    val darkSecondary = Color(0xFF9AA49E)
-    val teal = Color(0xFF4FB3A0)
-    val tealPill = Color(0x294FB3A0)   // teal @16 %
-    val segmentOff = Color(0x241F2933) // ink @14 %
+    val emeraldTop = 0xFF13443B.toInt()
+    val emeraldBottom = 0xFF08211C.toInt()
+    val nightGold = Color(0xFFD8B25E)
+    val cream = Color(0xFFF3EBDD)
+    val creamDim = Color(0x73F3EBDD)       // passed prayers, 45 %
+    val creamSoft = Color(0xB3F3EBDD)      // tile labels, 70 %
+    val creamFaint = Color(0x9EF3EBDD)     // city, 62 %
+    val goldPill = Color(0x29D8B25E)       // next-prayer row, 16 %
+    val goldRule = Color(0x47D8B25E)       // divider, 28 %
 }
 
 private fun Color.provider() = ColorProvider(this)
 
-private data class WidgetPrayer(val name: String, val time: String, val isNext: Boolean)
+private data class WidgetPrayer(
+    val name: String,
+    val time: String,
+    val isNext: Boolean,
+    val isPassed: Boolean,
+    /// Shorouk: listed, never the "next prayer" (as in the app).
+    val isSunrise: Boolean,
+)
 
 private data class NextPrayerData(
-    val todayLabel: String,
     val city: String,
     val nextName: String,
-    val nextTime: String,
-    val remaining: String,
-    val passedCount: Int,
+    /// Time left, "h:mm".
+    val countdown: String,
+    /// The day's timeline: the five prayers with Shorouk after Fajr.
     val times: List<WidgetPrayer>,
 )
 
@@ -93,23 +101,18 @@ private fun computeNextPrayer(context: Context): NextPrayerData {
     // After Isha there is no remaining prayer today: fall back to tomorrow and
     // draw tomorrow's rows too, so the highlighted row is the one in the header.
     val todayNext = PrayerEngine.next(todayEntries, now)
-    val tomorrowEntries =
-        if (todayNext == null) PrayerEngine.today(prefs, Date(now.time + 86_400_000L))
-        else emptyList()
-    val entries = if (tomorrowEntries.isEmpty()) todayEntries else tomorrowEntries
-    val next = todayNext ?: tomorrowEntries.firstOrNull()
+    val tomorrow = if (todayNext == null) Date(now.time + 86_400_000L) else null
+    val next = todayNext ?: tomorrow?.let { PrayerEngine.today(prefs, it).firstOrNull() }
+    val timeline = PrayerEngine.timeline(prefs, tomorrow ?: now)
     val formatter = SimpleDateFormat("h:mm", Locale.getDefault()).apply {
         timeZone = TimeZone.getTimeZone(city.timeZone)
     }
     if (next == null) {
         // High-latitude polar day/night: the engine has no times to show.
         return NextPrayerData(
-            todayLabel = context.getString(R.string.g1_today),
             city = city.displayName(),
             nextName = context.getString(R.string.prayer_high_latitude_short),
-            nextTime = "",
-            remaining = context.getString(R.string.prayer_high_latitude_short),
-            passedCount = 0,
+            countdown = "",
             times = emptyList())
     }
     val remainingMinutes = ((next.time.time - now.time) / 60_000L).coerceAtLeast(0)
@@ -118,131 +121,245 @@ private fun computeNextPrayer(context: Context): NextPrayerData {
             if (it.isDigit() && isArabicLocale()) '٠' + (it - '0') else it
         }.joinToString("")
     return NextPrayerData(
-        todayLabel = context.getString(R.string.g1_today),
         city = city.displayName(),
         nextName = next.displayName(context),
-        nextTime = formatter.format(next.time),
-        remaining = context.getString(R.string.g1_widget_in, clock),
-        passedCount = if (tomorrowEntries.isEmpty()) entries.count { !it.time.after(now) } else 0,
-        times = entries.map {
-            WidgetPrayer(it.displayName(context), formatter.format(it.time), it.key == next.key)
+        countdown = clock,
+        times = timeline.map {
+            val isNext = it.key == next.key
+            WidgetPrayer(
+                name = it.displayName(context),
+                time = formatter.format(it.time),
+                isNext = isNext,
+                isPassed = !isNext && !it.time.after(now),
+                isSunrise = it.key == PrayerEngine.SUNRISE_KEY)
         })
 }
 
-/// Next-prayer widget: paper small + always-dark medium row (design 1i).
+/// The emerald-night background, drawn once per widget size: the gradient,
+/// a soft gold glow in the top corner and the app's eight-point star
+/// lattice at a whisper (iOS EmeraldNightBackground). A bitmap because
+/// Glance has neither gradients nor custom drawing.
+private fun emeraldBackground(context: Context, size: DpSize): Bitmap {
+    val scale = context.resources.displayMetrics.density.coerceAtMost(2f)
+    val w = (size.width.value * scale).toInt().coerceAtLeast(1)
+    val h = (size.height.value * scale).toInt().coerceAtLeast(1)
+    val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val radius = 22f * scale
+    val rect = android.graphics.RectF(0f, 0f, w.toFloat(), h.toFloat())
+    val clip = android.graphics.Path().apply { addRoundRect(rect, radius, radius, android.graphics.Path.Direction.CW) }
+    canvas.clipPath(clip)
+    canvas.drawRect(rect, android.graphics.Paint().apply {
+        shader = android.graphics.LinearGradient(
+            0f, 0f, w.toFloat(), h.toFloat(), WTheme.emeraldTop, WTheme.emeraldBottom,
+            android.graphics.Shader.TileMode.CLAMP)
+    })
+    // Gold glow from the top corner where the line starts (right in RTL).
+    val glowX = if (isArabicLocale()) 0f else w.toFloat()
+    canvas.drawRect(rect, android.graphics.Paint().apply {
+        shader = android.graphics.RadialGradient(
+            glowX, 0f, 170f * scale, 0x29D8B25E, 0x00D8B25E,
+            android.graphics.Shader.TileMode.CLAMP)
+    })
+    // Star lattice: offset rows of eight-point stars (two squares at 45°).
+    val tile = 44f * scale
+    val stroke = android.graphics.Paint().apply {
+        style = android.graphics.Paint.Style.STROKE
+        strokeWidth = 0.8f * scale
+        color = 0x0DD8B25E
+        isAntiAlias = true
+    }
+    var row = 0
+    var y = -tile / 2
+    while (y < h + tile) {
+        var x = -tile / 2 + if (row % 2 == 0) 0f else tile / 2
+        while (x < w + tile) {
+            val half = tile * 0.82f / 2
+            val cx = x + half
+            val cy = y + half
+            val s = half * 0.72f
+            canvas.drawRect(cx - s, cy - s, cx + s, cy + s, stroke)
+            canvas.save()
+            canvas.rotate(45f, cx, cy)
+            canvas.drawRect(cx - s, cy - s, cx + s, cy + s, stroke)
+            canvas.restore()
+            x += tile
+        }
+        y += tile
+        row++
+    }
+    return bitmap
+}
+
+/// Next-prayer widget: every size shows the whole day (Shorouk included) —
+/// a list when narrow, six tiles when wide.
 class NextPrayerWidget : GlanceAppWidget() {
     companion object {
-        private val SMALL = DpSize(120.dp, 120.dp)
-        private val WIDE = DpSize(260.dp, 120.dp)
+        private val TALL = DpSize(120.dp, 165.dp)
+        private val WIDE = DpSize(250.dp, 110.dp)
     }
 
-    override val sizeMode = SizeMode.Responsive(setOf(SMALL, WIDE))
+    // Exact: the background bitmap is drawn at the widget's real size, so
+    // the lattice never stretches, and the layout picks by the true size.
+    override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val data = withContext(Dispatchers.IO) { computeNextPrayer(context) }
         provideContent {
             GlanceTheme {
-                if (LocalSize.current.width >= WIDE.width) DarkRowWidget(data)
-                else PaperSmallWidget(data)
-            }
-        }
-    }
-}
-
-/// Small: green prayer label, remaining, time, five progress segments.
-@androidx.compose.runtime.Composable
-private fun PaperSmallWidget(data: NextPrayerData) {
-    Column(
-        modifier = GlanceModifier
-            .fillMaxSize()
-            .background(WTheme.paper.provider())
-            .cornerRadius(18.dp)
-            .clickable(actionStartActivity<MainActivity>())
-            .padding(14.dp)
-    ) {
-        Text(
-            data.nextName,
-            style = TextStyle(
-                color = WTheme.green.provider(),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold))
-        Text(
-            data.remaining,
-            style = TextStyle(
-                color = WTheme.ink.provider(),
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold))
-        Text(
-            data.nextTime,
-            style = TextStyle(color = WTheme.inkSecondary.provider(), fontSize = 12.sp))
-        Spacer(GlanceModifier.defaultWeight())
-        Row(GlanceModifier.fillMaxWidth()) {
-            repeat(5) { index ->
-                if (index > 0) Spacer(GlanceModifier.width(4.dp))
+                val size = LocalSize.current
+                val background = androidx.compose.runtime.remember(size) {
+                    emeraldBackground(context, size)
+                }
                 Box(
                     GlanceModifier
-                        .defaultWeight()
-                        .height(3.dp)
-                        .cornerRadius(2.dp)
-                        .background(
-                            (if (index < data.passedCount) WTheme.green
-                             else WTheme.segmentOff).provider())
-                ) {}
+                        .fillMaxSize()
+                        .cornerRadius(22.dp)
+                        .clickable(actionStartActivity<MainActivity>())
+                ) {
+                    Image(
+                        provider = ImageProvider(background),
+                        contentDescription = null,
+                        contentScale = androidx.glance.layout.ContentScale.FillBounds,
+                        modifier = GlanceModifier.fillMaxSize())
+                    if (size.width >= WIDE.width) WideTilesWidget(context, data)
+                    else ListWidget(data, compact = size.height < TALL.height)
+                }
             }
         }
     }
 }
 
-/// Wide: always Tahajjud dark — TODAY row, next prayer in a teal pill.
+/// Narrow: next prayer + countdown, then the day as a list.
 @androidx.compose.runtime.Composable
-private fun DarkRowWidget(data: NextPrayerData) {
-    Column(
-        modifier = GlanceModifier
-            .fillMaxSize()
-            .background(WTheme.darkBG.provider())
-            .cornerRadius(18.dp)
-            .clickable(actionStartActivity<MainActivity>())
-            .padding(14.dp)
-    ) {
-        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+private fun ListWidget(data: NextPrayerData, compact: Boolean) {
+    // A short 2×2 cell still fits all six rows: smaller type, no row padding.
+    val rowSize = if (compact) 10.sp else 12.sp
+    val rowPad = if (compact) 0.dp else 2.dp
+    Column(GlanceModifier.fillMaxSize().padding(horizontal = 12.dp, vertical = if (compact) 8.dp else 11.dp)) {
+        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                data.todayLabel,
-                style = TextStyle(
-                    color = WTheme.teal.provider(), fontSize = 12.sp, fontWeight = FontWeight.Bold))
-            Spacer(GlanceModifier.width(8.dp))
-            Text(
-                data.remaining,
-                style = TextStyle(
-                    color = WTheme.teal.provider(), fontSize = 12.sp, fontWeight = FontWeight.Bold))
+                data.nextName,
+                maxLines = 1,
+                style = TextStyle(color = WTheme.cream.provider(), fontSize = 13.sp,
+                                  fontWeight = FontWeight.Bold))
             Spacer(GlanceModifier.defaultWeight())
             Text(
-                data.city,
-                style = TextStyle(color = WTheme.darkSecondary.provider(), fontSize = 11.sp))
+                data.countdown,
+                style = TextStyle(color = WTheme.nightGold.provider(), fontSize = 13.sp,
+                                  fontWeight = FontWeight.Bold))
+        }
+        Spacer(GlanceModifier.height(if (compact) 3.dp else 5.dp))
+        Box(GlanceModifier.fillMaxWidth().height(1.dp).background(WTheme.goldRule.provider())) {}
+        Spacer(GlanceModifier.height(if (compact) 2.dp else 4.dp))
+        data.times.forEach { item ->
+            val color = when {
+                item.isNext -> WTheme.nightGold
+                item.isPassed -> WTheme.creamDim
+                else -> WTheme.cream
+            }
+            val weight = if (item.isNext) FontWeight.Bold else FontWeight.Medium
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = GlanceModifier
+                    .fillMaxWidth()
+                    .cornerRadius(5.dp)
+                    .background((if (item.isNext) WTheme.goldPill else Color.Transparent).provider())
+                    .padding(horizontal = 5.dp, vertical = rowPad)
+            ) {
+                if (item.isSunrise) {
+                    Image(
+                        ImageProvider(R.drawable.ic_sun), contentDescription = null,
+                        colorFilter = androidx.glance.ColorFilter.tint(WTheme.nightGold.provider()),
+                        modifier = GlanceModifier.width(9.dp).height(9.dp))
+                    Spacer(GlanceModifier.width(3.dp))
+                }
+                Text(item.name, maxLines = 1,
+                     style = TextStyle(color = color.provider(), fontSize = rowSize, fontWeight = weight))
+                Spacer(GlanceModifier.defaultWeight())
+                Text(item.time,
+                     style = TextStyle(color = color.provider(), fontSize = rowSize, fontWeight = weight))
+            }
+        }
+    }
+}
+
+/// Wide: "Next prayer" label, name + countdown and the city on top; the
+/// whole day as six tiles, the next one gold-framed.
+@androidx.compose.runtime.Composable
+private fun WideTilesWidget(context: Context, data: NextPrayerData) {
+    Column(GlanceModifier.fillMaxSize().padding(14.dp)) {
+        Row(GlanceModifier.fillMaxWidth()) {
+            Column {
+                Text(
+                    context.getString(R.string.widget_next_prayer_label),
+                    style = TextStyle(color = WTheme.nightGold.provider(), fontSize = 10.sp,
+                                      fontWeight = FontWeight.Bold))
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        data.nextName,
+                        maxLines = 1,
+                        style = TextStyle(color = WTheme.cream.provider(), fontSize = 19.sp,
+                                          fontWeight = FontWeight.Bold))
+                    Spacer(GlanceModifier.width(8.dp))
+                    Text(
+                        data.countdown,
+                        style = TextStyle(color = WTheme.nightGold.provider(), fontSize = 15.sp,
+                                          fontWeight = FontWeight.Medium))
+                }
+            }
+            Spacer(GlanceModifier.defaultWeight())
+            Column(horizontalAlignment = Alignment.End) {
+                Image(
+                    ImageProvider(R.drawable.ic_moon), contentDescription = null,
+                    colorFilter = androidx.glance.ColorFilter.tint(WTheme.nightGold.provider()),
+                    modifier = GlanceModifier.width(14.dp).height(14.dp))
+                Spacer(GlanceModifier.height(3.dp))
+                Text(data.city, maxLines = 1,
+                     style = TextStyle(color = WTheme.creamFaint.provider(), fontSize = 11.sp))
+            }
         }
         Spacer(GlanceModifier.defaultWeight())
-        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            data.times.forEachIndexed { index, item ->
-                if (index > 0) Spacer(GlanceModifier.defaultWeight())
+        // No spacers between the tiles: a Glance Row keeps at most ten
+        // children, and six tiles with five gaps silently lost Isha. Each
+        // tile carries its own side padding instead.
+        Row(GlanceModifier.fillMaxWidth()) {
+            data.times.forEach { item ->
+                val labelColor = when {
+                    item.isNext -> WTheme.nightGold
+                    item.isPassed -> WTheme.creamDim
+                    else -> WTheme.creamSoft
+                }
+                val timeColor = when {
+                    item.isNext -> WTheme.nightGold
+                    item.isPassed -> WTheme.creamDim
+                    else -> WTheme.cream
+                }
+                Box(GlanceModifier.defaultWeight().padding(horizontal = 2.dp)) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = GlanceModifier
-                        .cornerRadius(10.dp)
-                        .background(
-                            (if (item.isNext) WTheme.tealPill else Color.Transparent).provider())
-                        .padding(horizontal = 7.dp, vertical = 4.dp)
+                        .fillMaxWidth()
+                        .background(ImageProvider(
+                            if (item.isNext) R.drawable.widget_tile_next else R.drawable.widget_tile))
+                        .padding(vertical = 8.dp)
                 ) {
-                    Text(
-                        item.name,
-                        style = TextStyle(
-                            color = (if (item.isNext) WTheme.teal else WTheme.darkSecondary).provider(),
-                            fontSize = 11.sp,
-                            fontWeight = if (item.isNext) FontWeight.Bold else FontWeight.Normal))
-                    Text(
-                        item.time,
-                        style = TextStyle(
-                            color = WTheme.darkInk.provider(),
-                            fontSize = 13.sp,
-                            fontWeight = if (item.isNext) FontWeight.Bold else FontWeight.Medium))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (item.isSunrise) {
+                            Image(
+                                ImageProvider(R.drawable.ic_sun), contentDescription = null,
+                                colorFilter = androidx.glance.ColorFilter.tint(labelColor.provider()),
+                                modifier = GlanceModifier.width(8.dp).height(8.dp))
+                            Spacer(GlanceModifier.width(2.dp))
+                        }
+                        Text(item.name, maxLines = 1,
+                             style = TextStyle(color = labelColor.provider(), fontSize = 10.sp,
+                                               fontWeight = if (item.isNext) FontWeight.Bold else FontWeight.Medium))
+                    }
+                    Text(item.time, maxLines = 1,
+                         style = TextStyle(color = timeColor.provider(), fontSize = 14.sp,
+                                           fontWeight = FontWeight.Bold))
+                }
                 }
             }
         }
@@ -317,10 +434,12 @@ class DailyAyahWidget : GlanceAppWidget() {
                 Column(
                     modifier = GlanceModifier
                         .fillMaxSize()
-                        .background(WTheme.paper.provider())
+                        // Paper with a gold hairline frame inset from the edge,
+                        // like the border of a printed mushaf page (iOS).
+                        .background(ImageProvider(R.drawable.widget_paper_frame))
                         .cornerRadius(18.dp)
                         .clickable(actionStartActivity<MainActivity>())
-                        .padding(14.dp)
+                        .padding(16.dp)
                 ) {
                     Text(
                         context.getString(R.string.g1_daily_ayah),

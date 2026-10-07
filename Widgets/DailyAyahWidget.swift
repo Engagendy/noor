@@ -86,7 +86,20 @@ struct DailyAyahWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "NoorDailyAyah", provider: DailyAyahProvider()) { entry in
             DailyAyahWidgetView(entry: entry)
-                .containerBackground(WidgetTheme.paper, for: .widget)
+                // Paper with a gold hairline frame inset from the edge, like
+                // the border of a printed mushaf page. No lattice: ornament
+                // never sits behind Quran text.
+                .containerBackground(for: .widget) {
+                    ZStack {
+                        WidgetTheme.paper
+                        ContainerRelativeShape()
+                            .inset(by: 6)
+                            .strokeBorder(WidgetTheme.gold.opacity(0.45), lineWidth: 0.8)
+                        ContainerRelativeShape()
+                            .inset(by: 9)
+                            .strokeBorder(WidgetTheme.gold.opacity(0.2), lineWidth: 0.5)
+                    }
+                }
         }
         .configurationDisplayName("Daily Ayah")
         .description("One ayah each day, from the mushaf.")
