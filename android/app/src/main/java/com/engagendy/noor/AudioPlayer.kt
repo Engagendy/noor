@@ -215,11 +215,13 @@ object Reciters {
         ReciterA("akhdar", "Ibrahim Al-Akhdar", "إبراهيم الأخضر", "🇸🇦", "Ibrahim_Akhdar_32kbps",
                  inEdition = "32/ar.ibrahimakhbar"),
         ReciterA("alili", "Aziz Alili", "عزيز عليلي", "🇧🇦", "aziz_alili_128kbps"),
-        // Warsh 'an Nafi' — Hafs-numbered EveryAyah files (verified).
+        // Warsh 'an Nafi' — Hafs-numbered EveryAyah files (verified). Yassin
+        // Al-Jazaery was removed 2026-10-16: EveryAyah's set has ayahs cut
+        // off mid-recitation at the source (4:12, 12:101, 12:107, 12:109,
+        // 26:106 confirmed) — see tools/audit_everyayah_reciter.py. A stored
+        // "jazaeryWarsh" id falls back through byId().
         ReciterA("dosaryWarsh", "Ibrahim Al-Dosary (Warsh)", "إبراهيم الدوسري (ورش)", "🇸🇦",
                  "warsh/warsh_ibrahim_aldosary_128kbps", Riwayah.WARSH),
-        ReciterA("jazaeryWarsh", "Yassin Al-Jazaery (Warsh)", "ياسين الجزائري (ورش)", "🇩🇿",
-                 "warsh/warsh_yassin_al_jazaery_64kbps", Riwayah.WARSH),
     )
 
     val hafs: List<ReciterA> get() = all.filter { it.riwayah == Riwayah.HAFS }

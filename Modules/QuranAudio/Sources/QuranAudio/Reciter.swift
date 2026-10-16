@@ -43,14 +43,16 @@ public enum Reciter: String, CaseIterable, Identifiable, Codable {
     case abdulKareem
 
     case husaryMuallim, mustafaIsmail, khalidQahtani, sahlYassin, suesy, neana, alaqimy, tunaiji, akhdar, alili
-    // Warsh 'an Nafi' (verified 2026-09-02; Hafs-numbered files).
+    // Warsh 'an Nafi' (verified 2026-09-02; Hafs-numbered files). Yassin
+    // Al-Jazaery was removed 2026-10-16: EveryAyah's set has ayahs cut off
+    // mid-recitation at the source (4:12, 12:101, 12:107, 12:109, 26:106
+    // confirmed, more end abruptly) — see tools/audit_everyayah_reciter.py.
     case dosaryWarsh
-    case jazaeryWarsh
     public var id: String { rawValue }
 
     public var riwayah: Riwayah {
         switch self {
-        case .dosaryWarsh, .jazaeryWarsh: .warsh
+        case .dosaryWarsh: .warsh
         default: .hafs
         }
     }
@@ -104,7 +106,6 @@ public enum Reciter: String, CaseIterable, Identifiable, Codable {
         case .akhdar: "Ibrahim Al-Akhdar"
         case .alili: "Aziz Alili"
         case .dosaryWarsh: "Ibrahim Al-Dosary (Warsh)"
-        case .jazaeryWarsh: "Yassin Al-Jazaery (Warsh)"
         }
     }
 
@@ -152,7 +153,6 @@ public enum Reciter: String, CaseIterable, Identifiable, Codable {
         case .akhdar: "إبراهيم الأخضر"
         case .alili: "عزيز عليلي"
         case .dosaryWarsh: "إبراهيم الدوسري (ورش)"
-        case .jazaeryWarsh: "ياسين الجزائري (ورش)"
         }
     }
 
@@ -180,7 +180,6 @@ public enum Reciter: String, CaseIterable, Identifiable, Codable {
         case .akhdar: "🇸🇦"
         case .alili: "🇧🇦"
         case .dosaryWarsh: "🇸🇦"
-        case .jazaeryWarsh: "🇩🇿"
         }
     }
 
@@ -257,7 +256,6 @@ public enum Reciter: String, CaseIterable, Identifiable, Codable {
         case .alili: "aziz_alili_128kbps"
         // Nested folders: URLs keep the "/", on-disk paths use rawValue.
         case .dosaryWarsh: "warsh/warsh_ibrahim_aldosary_128kbps"
-        case .jazaeryWarsh: "warsh/warsh_yassin_al_jazaery_64kbps"
         }
     }
 

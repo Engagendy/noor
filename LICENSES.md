@@ -89,8 +89,8 @@ catalogue entry's `link`, never derived from the key.
 ### Recitations — EveryAyah.com (streamed/cached on demand)
 - **Reciters:** Mishary Alafasy, Mahmoud Khalil Al-Husary, Mohamed Siddiq
   Al-Minshawi and the other ayah-by-ayah sets listed in `Reciter.swift`,
-  including two Warsh 'an Nafi' readers (folders `warsh/warsh_ibrahim_aldosary_128kbps`,
-  `warsh/warsh_yassin_al_jazaery_64kbps`; Hafs-numbered files).
+  including one Warsh 'an Nafi' reader (folder `warsh/warsh_ibrahim_aldosary_128kbps`;
+  Hafs-numbered files).
 - **Translated readings (optional, after each ayah):** English — Saheeh
   International read by Ibrahim Walk (`English/Sahih_Intnl_Ibrahim_Walk_192kbps`);
   Urdu — Shamshad Ali Khan (`translations/urdu_shamshad_ali_khan_46kbps`);

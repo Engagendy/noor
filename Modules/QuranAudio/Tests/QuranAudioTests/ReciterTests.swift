@@ -66,16 +66,16 @@ final class ReciterTests: XCTestCase {
     // MARK: - Warsh
 
     func testWarshReciters() {
-        XCTAssertEqual(Reciter.all(riwayah: .warsh), [.dosaryWarsh, .jazaeryWarsh])
-        XCTAssertEqual(Reciter.all(riwayah: .hafs).count + 2, Reciter.allCases.count)
+        XCTAssertEqual(Reciter.all(riwayah: .warsh), [.dosaryWarsh])
+        XCTAssertEqual(Reciter.all(riwayah: .hafs).count + 1, Reciter.allCases.count)
         XCTAssertTrue(Reciter.all(riwayah: .hafs).allSatisfy { $0.riwayah == .hafs })
         XCTAssertEqual(Reciter.alafasy.riwayah, .hafs)
         XCTAssertNil(Reciter.dosaryWarsh.qfTimingId)
-        XCTAssertNil(Reciter.jazaeryWarsh.qfTimingId)
         XCTAssertEqual(Reciter.dosaryWarsh.flag, "🇸🇦")
-        XCTAssertEqual(Reciter.jazaeryWarsh.flag, "🇩🇿")
         XCTAssertEqual(Reciter.dosaryWarsh.arabicName, "إبراهيم الدوسري (ورش)")
-        XCTAssertEqual(Reciter.jazaeryWarsh.englishName, "Yassin Al-Jazaery (Warsh)")
+        XCTAssertEqual(Reciter.dosaryWarsh.englishName, "Ibrahim Al-Dosary (Warsh)")
+        // The removed Jazaery raw value must not resolve (stored prefs fall back).
+        XCTAssertNil(Reciter(rawValue: "jazaeryWarsh"))
     }
 
     func testWarshNestedFolderURLs() {
@@ -84,8 +84,8 @@ final class ReciterTests: XCTestCase {
                        "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/001001.mp3")
         XCTAssertEqual(urls[1].absoluteString,
                        "https://mirrors.quranicaudio.com/everyayah/warsh/warsh_ibrahim_aldosary_128kbps/001001.mp3")
-        XCTAssertEqual(Reciter.jazaeryWarsh.url(surah: 114, ayah: 6).absoluteString,
-                       "https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/114006.mp3")
+        XCTAssertEqual(Reciter.dosaryWarsh.url(surah: 114, ayah: 6).absoluteString,
+                       "https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/114006.mp3")
     }
 
     func testCachePathsNeverNestFolders() {
