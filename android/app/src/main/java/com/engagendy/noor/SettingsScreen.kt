@@ -1,6 +1,8 @@
 package com.engagendy.noor
 
 import android.net.Uri
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.ui.text.style.TextAlign
@@ -53,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -151,6 +154,7 @@ private fun SettingsMain(
     var showReciterPicker by remember { mutableStateOf(false) }
     var showAdhanSounds by remember { mutableStateOf(false) }
     var showAppFont by remember { mutableStateOf(false) }
+    var showNotificationLog by remember { mutableStateOf(false) }
     if (showAppFont) {
         AppFontSheet(
             selected = appFont,
@@ -177,6 +181,9 @@ private fun SettingsMain(
                 AdhanPreview.play(context, choice)
             },
             onDismiss = { AdhanPreview.stop(); showAdhanSounds = false })
+    }
+    if (showNotificationLog) {
+        NotificationLogSheet(onDismiss = { showNotificationLog = false })
     }
 
     Column(
@@ -304,6 +311,9 @@ private fun SettingsMain(
             NavRow(title = stringResource(R.string.g1_notification_sound),
                    value = stringResource(sound.nameRes),
                    onClick = { showAdhanSounds = true })
+            HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
+            NavRow(title = stringResource(R.string.feat_notification_log),
+                   onClick = { showNotificationLog = true })
         }
         Footer(stringResource(R.string.g1_prayer_footer))
         Footer(stringResource(R.string.feat_hijri_offset_footer))
@@ -505,6 +515,65 @@ private fun Footer(text: String) {
     Text(text, fontSize = 12.sp, color = NoorColor.inkSecondary,
          lineHeight = 18.sp,
          modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp))
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun NotificationLogSheet(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    // Newest first. The ring is written oldest-first with the newest LAST.
+    val lines = remember {
+        KhatmahPlan.prefs(context).getString(AdhanScheduler.LOG_KEY, null).orEmpty()
+            .lines().filter { it.isNotBlank() }.reversed()
+    }
+
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = NoorColor.bgPrimary) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 32.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.feat_notification_log), fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                     color = NoorColor.inkPrimary)
+                Spacer(Modifier.weight(1f))
+                if (lines.isNotEmpty()) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .height(44.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable {
+                                val clipboard = context.getSystemService(ClipboardManager::class.java)
+                                clipboard.setPrimaryClip(ClipData.newPlainText("noor", lines.joinToString("\n")))
+                            }
+                            .padding(horizontal = 10.dp)
+                    ) {
+                        Text(stringResource(R.string.g2_copy), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                             color = NoorColor.accentPrimary)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+            if (lines.isEmpty()) {
+                Text(stringResource(R.string.feat_notification_log_empty), fontSize = 14.sp,
+                     color = NoorColor.inkSecondary,
+                     modifier = Modifier.padding(vertical = 16.dp))
+            } else {
+                lines.forEach { line ->
+                    Text(line, fontSize = 13.sp, fontFamily = FontFamily.Monospace,
+                         color = NoorColor.inkSecondary,
+                         modifier = Modifier.padding(vertical = 4.dp))
+                }
+            }
+        }
+    }
 }
 
 @Composable

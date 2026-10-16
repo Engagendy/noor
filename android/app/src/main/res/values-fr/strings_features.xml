@@ -58,4 +58,6 @@
     <string name="feat_hijri_offset_footer">Les dates hégiriennes suivent le calendrier Umm al-Qura. Si votre pays annonce le mois un jour plus tôt ou plus tard, ajustez la date ici ; les rappels de jeûne des jours blancs la suivront.</string>
     <string name="feat_check_updates">Rechercher des mises à jour</string>
     <string name="feat_hijri_today">Aujourd’hui : %1$s</string>
+    <string name="feat_notification_log">Journal des notifications</string>
+    <string name="feat_notification_log_empty">Aucune notification reçue pour l\'instant.</string>
 </resources>
