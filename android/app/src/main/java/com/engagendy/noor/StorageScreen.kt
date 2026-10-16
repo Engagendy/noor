@@ -276,14 +276,16 @@ private fun scanStorage(context: Context): List<StorageItem> {
         dir.walkBottomUp()
             .filter { file -> file.isFile && excluded.none { file.startsWith(it) } }
             .sumOf { it.length() }
-    // Recitations live inside cacheDir but get their own row (mirrors iOS
-    // StorageView), so the temporary-files row must skip them.
+    // Recitations live inside cacheDir (streaming cache) AND filesDir/audio
+    // (user downloads) and get one row covering both (mirrors iOS
+    // StorageView), so the temporary-files row must skip the cache part.
     val recitations = File(context.cacheDir, "recitations")
+    val downloadedAudio = File(context.filesDir, "audio")
     val candidates = listOf(
         StorageItem(R.string.g1_storage_page_fonts, R.string.g1_storage_page_fonts_sub, 0L,
                     listOf(PageFontStore.dir(context))),
         StorageItem(R.string.misc_storage_recitations, R.string.misc_storage_recitations_sub, 0L,
-                    listOf(recitations), stopsPlayback = true),
+                    listOf(recitations, downloadedAudio), stopsPlayback = true),
         StorageItem(R.string.g1_storage_tafsir, R.string.g1_storage_tafsir_sub, 0L,
                     listOf(File(context.filesDir, "tafsir"))),
         StorageItem(R.string.g1_storage_hadith, R.string.g1_storage_hadith_sub, 0L,

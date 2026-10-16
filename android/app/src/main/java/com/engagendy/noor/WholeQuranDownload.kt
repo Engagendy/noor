@@ -58,7 +58,7 @@ import kotlinx.coroutines.withContext
 ///
 /// Built on the same primitives as `SurahDownloader` (the player's ayah
 /// cache and `NoorPlayer.download`), walking surahs 1…114 in order. No
-/// bookkeeping beyond what is on disk: a surah whose files are all cached is
+/// bookkeeping beyond what is on disk: a surah whose files are all downloaded is
 /// skipped, so tapping again after a stop, a failure or process death simply
 /// continues from the first gap.
 ///
@@ -111,26 +111,31 @@ object QuranDownloads {
         return (bytes / 10_000_000).roundToLong() * 10_000_000
     }
 
-    /// The reciter's cache directory (same flattening as NoorPlayer.cacheFile).
-    fun dir(context: Context, reciter: ReciterA) =
-        File(context.cacheDir, "recitations/${reciter.folder.replace('/', '_')}")
+    /// The reciter's permanent download directory (filesDir) and its
+    /// streaming-cache directory (cacheDir) — same flattening as
+    /// NoorPlayer.downloadedFile / cacheFile.
+    private fun dirs(context: Context, reciter: ReciterA) = listOf(
+        NoorPlayer.downloadedDir(context, reciter.folder),
+        File(context.cacheDir, "recitations/${reciter.folder.replace('/', '_')}"),
+    )
 
+    /// Everything of this reciter on the device, downloaded + cached.
     /// Disk IO — call on Dispatchers.IO only.
-    fun diskBytes(context: Context, reciter: ReciterA): Long {
-        val dir = dir(context, reciter)
-        if (!dir.exists()) return 0L
-        return dir.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
-    }
-
-    /// Ayahs of the surah not yet on disk. Disk IO — Dispatchers.IO only.
-    private fun missingAyahs(reciter: ReciterA, surah: Int): List<Int> =
-        (1..AudioSources.ayahCounts[surah - 1]).filter {
-            NoorPlayer.cacheFile(reciter.folder, surah, it).length() <= 1024
+    fun diskBytes(context: Context, reciter: ReciterA): Long =
+        dirs(context, reciter).filter { it.exists() }.sumOf { dir ->
+            dir.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
         }
 
-    /// Surahs fully on disk (one stat per ayah). Disk IO — Dispatchers.IO only.
+    /// Ayahs of the surah not yet in permanent storage (a cached-only copy
+    /// may be purged, so it does not count). Disk IO — Dispatchers.IO only.
+    private fun missingAyahs(reciter: ReciterA, surah: Int): List<Int> =
+        (1..AudioSources.ayahCounts[surah - 1]).filter {
+            NoorPlayer.downloadedFile(reciter.folder, surah, it).length() <= 1024
+        }
+
+    /// Surahs fully downloaded (one stat per ayah). Disk IO — Dispatchers.IO only.
     fun downloadedSurahCount(context: Context, reciter: ReciterA): Int {
-        if (!dir(context, reciter).exists()) return 0
+        if (!dirs(context, reciter).first().exists()) return 0
         return (1..SURAH_COUNT).count { missingAyahs(reciter, it).isEmpty() }
     }
 
@@ -166,7 +171,7 @@ object QuranDownloads {
         }
         // The player may be holding one of these files.
         if (NoorPlayer.reciter.id == reciter.id) NoorPlayer.stop()
-        withContext(Dispatchers.IO) { dir(context, reciter).deleteRecursively() }
+        withContext(Dispatchers.IO) { dirs(context, reciter).forEach { it.deleteRecursively() } }
         revision++
     }
 
@@ -206,16 +211,18 @@ object QuranDownloads {
         revision++
     }
 
-    /// One ayah into the cache, retried twice with a pause (a brief drop
-    /// fails a request without the host being down). Returns the bytes
-    /// added (0 when it was already there), null when no host delivered it.
+    /// One ayah into permanent storage, retried twice with a pause (a brief
+    /// drop fails a request without the host being down). Returns the bytes
+    /// added across both dirs (0 when it was already there or a cached copy
+    /// was merely moved), null when no host delivered it.
     private suspend fun fetch(reciter: ReciterA, surah: Int, ayah: Int): Long? {
-        val file = NoorPlayer.cacheFile(reciter.folder, surah, ayah)
-        val before = file.length()
+        val downloaded = NoorPlayer.downloadedFile(reciter.folder, surah, ayah)
+        val cached = NoorPlayer.cacheFile(reciter.folder, surah, ayah)
+        val before = downloaded.length() + cached.length()
         repeat(3) { attempt ->
             if (attempt > 0) delay(3_000L * attempt)
-            if (NoorPlayer.download(reciter.folder, surah, ayah)) {
-                return (file.length() - before).coerceAtLeast(0L)
+            if (NoorPlayer.download(reciter.folder, surah, ayah, persistent = true)) {
+                return (downloaded.length() + cached.length() - before).coerceAtLeast(0L)
             }
         }
         return null

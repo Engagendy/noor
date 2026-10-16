@@ -522,20 +522,79 @@ object NoorPlayer {
 
     /// Folders such as "warsh/…" or "translations/…" become one flat
     /// sub-directory ("warsh_…") so every voice is a single directory.
+    private fun flatFolder(folder: String) = folder.replace('/', '_')
+
+    private fun ayahName(surah: Int, ayah: Int) =
+        "%03d%03d.mp3".format(java.util.Locale.ROOT, surah, ayah)
+
+    /// Streaming / prefetch copy in cacheDir — the system may purge it
+    /// under storage pressure (iOS `cachedURL`).
     internal fun cacheFile(folder: String, surah: Int, ayah: Int): java.io.File {
         val dir = java.io.File(appContext!!.cacheDir,
-            "recitations/${folder.replace('/', '_')}").apply { mkdirs() }
-        return java.io.File(dir,
-            "%03d%03d.mp3".format(java.util.Locale.ROOT, surah, ayah))
+            "recitations/${flatFolder(folder)}").apply { mkdirs() }
+        return java.io.File(dir, ayahName(surah, ayah))
     }
 
-    /// Downloads one ayah to the cache from the first source that delivers
-    /// it (EveryAyah → mirror → Quran Foundation → Islamic Network, dead
-    /// hosts tried last). Quiet — failures just mean that ayah streams when
-    /// its turn comes.
-    internal fun download(folder: String, surah: Int, ayah: Int): Boolean {
-        val target = cacheFile(folder, surah, ayah)
-        if (target.length() > 1024) return true
+    /// The directory of the user's explicit downloads for one voice, in
+    /// filesDir (like pagefonts/ and translations/) so the OS never purges
+    /// what was promised as "available offline" (iOS `downloadedURL`, which
+    /// lives in Application Support). Excluded from auto-backup.
+    internal fun downloadedDir(context: Context, folder: String): java.io.File =
+        java.io.File(context.filesDir, "audio/${flatFolder(folder)}")
+
+    /// A user-downloaded ayah file (permanent storage).
+    internal fun downloadedFile(folder: String, surah: Int, ayah: Int): java.io.File =
+        java.io.File(downloadedDir(appContext!!, folder).apply { mkdirs() }, ayahName(surah, ayah))
+
+    /// The best on-device copy: the permanent download if present, else the
+    /// cache path (which may not exist yet). iOS `localURL`. Every playback /
+    /// "already have it" check goes through here.
+    ///
+    /// No one-time migration of old cacheDir downloads: a cached copy is
+    /// still played from here, gets promoted (moved) into filesDir on the
+    /// next Download tap, and a resumed "Download all" re-fetches only what
+    /// is missing.
+    internal fun localFile(folder: String, surah: Int, ayah: Int): java.io.File {
+        val downloaded = downloadedFile(folder, surah, ayah)
+        return if (downloaded.length() > 1024) downloaded else cacheFile(folder, surah, ayah)
+    }
+
+    /// Downloads one ayah from the first source that delivers it (EveryAyah
+    /// → mirror → Quran Foundation → Islamic Network, dead hosts tried
+    /// last). Quiet — failures just mean that ayah streams when its turn
+    /// comes. `persistent` (user downloads) lands it in filesDir, moving a
+    /// good cached copy there instead of fetching it again (iOS
+    /// `ensureLocal(persistent:)`); otherwise it warms the cache.
+    internal fun download(
+        folder: String,
+        surah: Int,
+        ayah: Int,
+        persistent: Boolean = false,
+    ): Boolean {
+        val target: java.io.File
+        if (persistent) {
+            target = downloadedFile(folder, surah, ayah)
+            if (target.length() > 1024) return true
+            val cached = cacheFile(folder, surah, ayah)
+            if (cached.length() > 1024) {
+                // Same-volume rename normally; copy + delete as a fallback.
+                if (cached.renameTo(target)) return true
+                val temp = runCatching {
+                    java.io.File.createTempFile("ayah", ".mp3", target.parentFile)
+                }.getOrNull()
+                if (temp != null) {
+                    val copied = runCatching {
+                        cached.copyTo(temp, overwrite = true)
+                        temp.length() == cached.length() && temp.renameTo(target)
+                    }.getOrDefault(false)
+                    if (copied) { cached.delete(); return true }
+                    temp.delete()
+                }
+            }
+        } else {
+            if (localFile(folder, surah, ayah).length() > 1024) return true
+            target = cacheFile(folder, surah, ayah)
+        }
         for (source in AudioSources.ordered(AudioSources.candidates(folder, surah, ayah))) {
             try {
                 val temp = java.io.File.createTempFile("ayah", ".mp3", target.parentFile)
@@ -586,7 +645,7 @@ object NoorPlayer {
             if (withTranslation && voice != TranslationVoice.NONE) {
                 download(voice.folder, surah, ayah)
             }
-            if (download(folder, surah, ayah)) cacheFile(folder, surah, ayah) else null
+            if (download(folder, surah, ayah)) localFile(folder, surah, ayah) else null
         }
 
     /// Warm the next few ayat while the current one plays. `includeCurrent`
@@ -767,7 +826,7 @@ object NoorPlayer {
             }
             // Cached copy plays instantly (and offline); otherwise stream
             // and let the cache warm via prefetch for next time.
-            cachedSource = runCatching { cacheFile(folder, surah, ayah) }.getOrNull()
+            cachedSource = runCatching { localFile(folder, surah, ayah) }.getOrNull()
             playedFromCache = !skipCache && cachedSource?.let { it.length() > 1024 } == true
             if (playedFromCache) {
                 setDataSource(cachedSource!!.path)
@@ -972,11 +1031,12 @@ object SurahDownloader {
         }
     }
 
-    /// True when every file of the surah is already in the cache. Hits the
-    /// filesystem once per ayah — callers must stay off the main thread.
+    /// True when every file of the surah is in permanent storage (a
+    /// cached-only file may be purged, so it is not "available offline").
+    /// Hits the filesystem once per ayah — callers must stay off the main thread.
     fun isDownloaded(surah: Int, ayahCount: Int): Boolean =
         jobs(surah, ayahCount).all { (folder, ayah) ->
-            NoorPlayer.cacheFile(folder, surah, ayah).length() > 1024
+            NoorPlayer.downloadedFile(folder, surah, ayah).length() > 1024
         }
 
     /// Fetches the whole surah, three files at a time — EveryAyah is a
@@ -992,7 +1052,7 @@ object SurahDownloader {
             for (batch in work.chunked(3)) {
                 kotlinx.coroutines.coroutineScope {
                     batch.map { (folder, ayah) ->
-                        async { NoorPlayer.download(folder, surah, ayah) }
+                        async { NoorPlayer.download(folder, surah, ayah, persistent = true) }
                     }.forEach { if (!it.await()) failed++ }
                 }
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {

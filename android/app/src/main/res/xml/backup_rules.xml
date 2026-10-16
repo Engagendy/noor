@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup (API 26-30). Downloaded recitations (filesDir/audio, see
+     NoorPlayer.downloadedFile) are large, re-downloadable content: keep them
+     out of the backup so they never blow the 25 MB quota (which would skip
+     the whole backup). Everything else keeps the default behaviour. -->
+<full-backup-content>
+    <exclude domain="file" path="audio/" />
+</full-backup-content>
