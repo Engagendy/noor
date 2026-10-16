@@ -57,4 +57,5 @@
     <string name="feat_hijri_offset">Ajuste de la fecha hiyrí</string>
     <string name="feat_hijri_offset_footer">Las fechas hiyríes siguen el calendario Umm al-Qura. Si tu país anuncia el mes un día antes o después, ajusta la fecha aquí; los recordatorios de ayuno de los días blancos la seguirán.</string>
     <string name="feat_check_updates">Buscar actualizaciones</string>
+    <string name="feat_hijri_today">Hoy: %1$s</string>
 </resources>

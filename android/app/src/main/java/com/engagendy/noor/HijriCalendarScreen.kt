@@ -87,6 +87,17 @@ object Hijri {
     /// An Umm al-Qura calendar positioned on the user's Hijri "today".
     fun calendar(): Calendar = Calendar.getInstance(ULocale(LOCALE)).apply { time = adjusted() }
 
+    /// The user's Hijri date for `date`, long form, in the interface
+    /// language (same rule as the Today header: ar-SA for Arabic, else the
+    /// app language's own CLDR names and digits).
+    fun formatted(date: Date = Date()): String {
+        val lang = if (isArabicLocale()) "ar-SA" else NoorLocale.language().bcp47
+        return android.icu.text.DateFormat.getDateInstance(
+            android.icu.text.DateFormat.LONG,
+            ULocale.forLanguageTag(lang).setKeywordValue("calendar", "islamic-umalqura"))
+            .format(adjusted(date))
+    }
+
     /// (day, month 1-based, year) of the user's Hijri date for `date`.
     fun components(date: Date = Date()): Triple<Int, Int, Int> {
         val cal = Calendar.getInstance(ULocale(LOCALE)).apply { time = adjusted(date) }

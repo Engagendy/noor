@@ -36,6 +36,12 @@ struct SettingsView: View {
     @AppStorage("notifications.enabled") private var notificationsEnabled = false
     @AppStorage("fasting.reminders") private var fastingReminders = false
     @AppStorage(HijriCalendar.offsetKey) private var hijriOffset = 0
+    /// Today's Hijri date with the adjustment applied, in the UI locale.
+    private var hijriTodayLabel: String {
+        var style = Date.FormatStyle(date: .long, calendar: HijriCalendar.calendar())
+        style.locale = locale
+        return HijriCalendar.adjusted().formatted(style)
+    }
     @AppStorage(AthkarReminderScheduler.enabledKey) private var athkarAfterSalah = false
     @AppStorage(AthkarReminderScheduler.minutesKey) private var athkarAfterSalahMinutes
         = AthkarReminderScheduler.defaultMinutes
@@ -193,16 +199,26 @@ struct SettingsView: View {
                     Text("Sunnah fasting reminders")
                 }
                 // Umm al-Qura ± up to two days, for countries whose moon
-                // sighting differs from Saudi Arabia (HijriCalendar).
-                Picker(selection: $hijriOffset) {
-                    ForEach(Array(HijriCalendar.offsetRange), id: \.self) { days in
-                        Text(days > 0 ? "+\(days)" : "\(days)").tag(days)
+                // sighting differs from Saudi Arabia (HijriCalendar). A
+                // stepper with the signed value, and the resulting Hijri
+                // date for today right under it, so the effect is visible
+                // as it changes.
+                VStack(alignment: .leading, spacing: 4) {
+                    Stepper(value: $hijriOffset, in: HijriCalendar.offsetRange) {
+                        HStack {
+                            Text("Hijri date adjustment")
+                                .foregroundStyle(NoorColor.inkPrimary)
+                            Spacer()
+                            Text(verbatim: hijriOffset > 0 ? "+\(hijriOffset)" : "\(hijriOffset)")
+                                .font(NoorFont.body.monospacedDigit())
+                                .foregroundStyle(hijriOffset == 0 ? NoorColor.inkSecondary : NoorColor.accentPrimary)
+                        }
                     }
-                } label: {
-                    Text("Hijri date adjustment")
+                    .accessibilityLabel("Hijri date adjustment")
+                    Text("Today: \(hijriTodayLabel)")
+                        .font(NoorFont.caption)
+                        .foregroundStyle(NoorColor.inkSecondary)
                 }
-                .pickerStyle(.segmented)
-                .accessibilityLabel("Hijri date adjustment")
                 Toggle(isOn: $athkarAfterSalah) {
                     Text("After-prayer athkar reminder")
                 }

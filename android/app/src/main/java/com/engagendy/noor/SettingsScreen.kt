@@ -3,6 +3,10 @@ package com.engagendy.noor
 import android.net.Uri
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
@@ -265,15 +269,12 @@ private fun SettingsMain(
             // Umm al-Qura ± up to two days, for countries whose moon sighting
             // differs from Saudi Arabia (iOS "hijri.offset"). The white-days
             // fasting reminders follow it, hence the reschedule.
-            ChoiceRow(
+            HijriOffsetRow(
                 title = stringResource(R.string.feat_hijri_offset),
-                options = Hijri.OFFSET_RANGE.map { days ->
-                    days.toString() to
-                        (if (days > 0) "+" else "") + days.localizedDigits()
-                },
-                selectedId = hijriOffset.toString(),
-                onSelect = { id ->
-                    Hijri.setOffset(context, id.toInt())
+                offset = hijriOffset,
+                today = stringResource(R.string.feat_hijri_today, remember(version) { Hijri.formatted() }),
+                onChange = { days ->
+                    Hijri.setOffset(context, days)
                     version++
                     AdhanScheduler.reschedule(context)
                 })
@@ -593,6 +594,43 @@ private fun NavRow(title: String, value: String? = null, onClick: () -> Unit) {
 }
 
 /// One-line multiple choice — chips on the trailing side, like a segmented
+/// Hijri day adjustment: a −/+ stepper with the signed value, and the
+/// resulting Hijri date for today right under it so the effect is visible
+/// as it changes (iOS: Stepper + "Today:" caption).
+@Composable
+private fun HijriOffsetRow(title: String, offset: Int, today: String, onChange: (Int) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text(title, fontSize = 15.sp, color = NoorColor.inkPrimary, modifier = Modifier.weight(1f))
+            @Composable
+            fun StepButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(NoorColor.bgPrimary)
+                        .clickable(enabled = enabled, onClick = onClick)
+                ) {
+                    Text(label, fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
+                         color = if (enabled) NoorColor.accentPrimary
+                                 else NoorColor.inkSecondary.copy(alpha = 0.4f))
+                }
+            }
+            StepButton("−", offset > Hijri.OFFSET_RANGE.first) { onChange(offset - 1) }
+            Text(
+                (if (offset > 0) "+" else "") + offset.localizedDigits(),
+                fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                color = if (offset == 0) NoorColor.inkSecondary else NoorColor.accentPrimary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.width(40.dp))
+            StepButton("+", offset < Hijri.OFFSET_RANGE.last) { onChange(offset + 1) }
+        }
+        Text(today, fontSize = 13.sp, color = NoorColor.inkSecondary,
+             modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
 /// picker (keeps the screen compact where iOS uses menu pickers).
 @Composable
 private fun ChoiceRow(
