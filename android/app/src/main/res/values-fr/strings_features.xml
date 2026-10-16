@@ -67,4 +67,9 @@
     <string name="feat_channel_reading_desc">Un rappel quotidien pour lire le Coran</string>
     <string name="feat_reading_title">C’est l’heure de lire</string>
     <string name="feat_reading_text">Quelques versets aujourd’hui gardent votre khatma sur la bonne voie.</string>
+    <string name="feat_ongoing_prayer">Prochaine prière dans la barre d’état</string>
+    <string name="feat_ongoing_prayer_footer">Une carte silencieuse, toujours visible, avec la prochaine prière et un compte à rebours en direct. Aucune batterie en plus : elle ne change qu’aux heures de prière.</string>
+    <string name="feat_ongoing_remaining">Temps restant</string>
+    <string name="feat_channel_nextprayer">Prochaine prière</string>
+    <string name="feat_channel_nextprayer_desc">Carte toujours visible avec la prochaine prière et un compte à rebours</string>
 </resources>

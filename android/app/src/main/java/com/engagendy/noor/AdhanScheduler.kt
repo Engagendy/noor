@@ -64,6 +64,8 @@ object AdhanScheduler {
     /// MainActivity extra naming the screen a notification tap opens.
     const val EXTRA_OPEN = "open"
     const val OPEN_ATHKAR_AFTER_SALAH = "athkar_after_salah"
+    /// Prayer tab — the ongoing next-prayer card's tap.
+    const val OPEN_PRAYER = "prayer"
     /// Exact category title in assets/athkar.json.
     const val ATHKAR_AFTER_SALAH_TITLE = "الأذكار بعد السلام من الصلاة"
     /// Widgets show a countdown, so they need a tick of their own; anything
@@ -201,6 +203,18 @@ object AdhanScheduler {
             ).apply {
                 description = context.getString(R.string.feat_channel_athkar_desc)
                 setSound(null, null)
+            })
+        }
+        if (manager.getNotificationChannel(NextPrayerNotification.CHANNEL_ID) == null) {
+            // Ongoing next-prayer card: LOW = shown everywhere, never heard.
+            manager.createNotificationChannel(NotificationChannel(
+                NextPrayerNotification.CHANNEL_ID, context.getString(R.string.feat_channel_nextprayer),
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = context.getString(R.string.feat_channel_nextprayer_desc)
+                setSound(null, null)
+                enableVibration(false)
+                setShowBadge(false)
             })
         }
     }
@@ -348,6 +362,8 @@ object AdhanScheduler {
         scheduleAthkarReminders(context, alarmManager, prefs, now)
         scheduleReadingReminder(context, alarmManager, now)
         scheduleWidgetRefresh(context)
+        // Ongoing next-prayer card (posts, refreshes, or cancels when off).
+        NextPrayerNotification.update(context)
     }
 
     /// True once the reader has counted today (ReadingProgress writes
@@ -428,14 +444,19 @@ object AdhanScheduler {
     /// even when every notification toggle is off, so their refresh tick is
     /// armed independently of the adhan alarms above. Fires at the earlier of
     /// the tick, the next prayer, and local midnight (the daily-ayah rollover)
-    /// — and stays cancelled while no widget is placed.
+    /// — and stays cancelled while no widget is placed AND the ongoing
+    /// next-prayer card (`NextPrayerNotification`, "prayer.ongoing") is off.
+    /// The card's countdown is drawn by the system, so with no widget the
+    /// 5-minute tick is skipped: it only needs to roll over at the prayer
+    /// time (and at midnight).
     fun scheduleWidgetRefresh(context: Context) {
         val alarmManager = context.getSystemService(AlarmManager::class.java)
         val pending = PendingIntent.getBroadcast(
             context, WIDGET_BASE,
             Intent(context, AdhanAlarmReceiver::class.java).apply { action = WIDGET_ACTION },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        if (!NoorWidgets.hasPlacedWidgets(context)) {
+        val widgets = NoorWidgets.hasPlacedWidgets(context)
+        if (!widgets && !NextPrayerNotification.enabled(context)) {
             alarmManager.cancel(pending)
             return
         }
@@ -452,7 +473,8 @@ object AdhanScheduler {
         }.timeInMillis
         val nextPrayer = PrayerEngine.next(PrayerEngine.today(prefs, now), now)
             ?.time?.time?.plus(1_000L) ?: Long.MAX_VALUE
-        val at = minOf(now.time + WIDGET_TICK_MS, nextPrayer, midnight)
+        val tick = if (widgets) now.time + WIDGET_TICK_MS else Long.MAX_VALUE
+        val at = minOf(tick, nextPrayer, midnight)
         // Inexact: a glanceable countdown never justifies an exact alarm.
         alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
     }
@@ -464,6 +486,8 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == AdhanScheduler.WIDGET_ACTION) {
             NoorWidgets.refresh(context)
+            // The tick lands at nextPrayer + 1s: roll the ongoing card over.
+            NextPrayerNotification.update(context)
             return
         }
         AdhanScheduler.ensureChannels(context)

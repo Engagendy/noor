@@ -67,4 +67,9 @@
     <string name="feat_channel_reading_desc">Peringatan harian untuk membaca al-Quran</string>
     <string name="feat_reading_title">Masa untuk membaca</string>
     <string name="feat_reading_text">Beberapa ayat hari ini memastikan khatam anda kekal di landasan.</string>
+    <string name="feat_ongoing_prayer">Solat seterusnya di bar status</string>
+    <string name="feat_ongoing_prayer_footer">Kad senyap yang sentiasa kelihatan dengan solat seterusnya dan kiraan detik langsung. Tiada penggunaan bateri tambahan: ia hanya berubah pada waktu solat.</string>
+    <string name="feat_ongoing_remaining">Baki masa</string>
+    <string name="feat_channel_nextprayer">Solat seterusnya</string>
+    <string name="feat_channel_nextprayer_desc">Kad yang sentiasa kelihatan dengan solat seterusnya dan kiraan detik</string>
 </resources>

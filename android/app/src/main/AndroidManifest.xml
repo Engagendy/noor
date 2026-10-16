@@ -6,6 +6,9 @@
          download on Wi-Fi / any network. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 16 Live Updates: lets the ongoing next-prayer card be
+         promoted to a status-bar chip. Normal permission, no prompt. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <!-- Exact adhan alarms. On API 33+ USE_EXACT_ALARM is granted at install
          (Play policy allows it for prayer/alarm core functionality); on
          12/12L the user-revocable SCHEDULE_EXACT_ALARM is requested from

@@ -70,4 +70,9 @@
     <string name="feat_channel_reading_desc">تذكير يومي بقراءة القرآن</string>
     <string name="feat_reading_title">وقت القراءة</string>
     <string name="feat_reading_text">آيات قليلة اليوم تُبقي ختمتك على المسار.</string>
+    <string name="feat_ongoing_prayer">الصلاة القادمة في شريط الحالة</string>
+    <string name="feat_ongoing_prayer_footer">بطاقة صامتة ظاهرة دائمًا بالصلاة القادمة وعدٍّ تنازلي حي. لا تستهلك بطارية إضافية: لا تتغير إلا في أوقات الصلاة.</string>
+    <string name="feat_ongoing_remaining">الوقت المتبقي</string>
+    <string name="feat_channel_nextprayer">الصلاة القادمة</string>
+    <string name="feat_channel_nextprayer_desc">بطاقة دائمة بالصلاة القادمة والعد التنازلي</string>
 </resources>

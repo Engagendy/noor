@@ -67,4 +67,9 @@
     <string name="feat_channel_reading_desc">Un recordatorio diario para leer el Corán</string>
     <string name="feat_reading_title">Es hora de leer</string>
     <string name="feat_reading_text">Unas pocas aleyas hoy mantienen tu jatma al día.</string>
+    <string name="feat_ongoing_prayer">Próxima oración en la barra de estado</string>
+    <string name="feat_ongoing_prayer_footer">Una tarjeta silenciosa y siempre visible con la próxima oración y una cuenta atrás en vivo. No gasta batería extra: solo cambia a la hora de cada oración.</string>
+    <string name="feat_ongoing_remaining">Tiempo restante</string>
+    <string name="feat_channel_nextprayer">Próxima oración</string>
+    <string name="feat_channel_nextprayer_desc">Tarjeta siempre visible con la próxima oración y una cuenta atrás</string>
 </resources>

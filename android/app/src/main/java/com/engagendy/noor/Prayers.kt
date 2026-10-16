@@ -388,6 +388,13 @@ object PrayerEngine {
     fun next(entries: List<PrayerEntry>, now: Date = Date()): PrayerEntry? =
         entries.firstOrNull { it.time.after(now) }
 
+    /// The next prayer from `now`, rolling over to tomorrow's Fajr once
+    /// Isha has passed (same fallback as the next-prayer home widget).
+    /// Null only when the engine has no times at all (polar day/night).
+    fun upcoming(prefs: PrayerPrefs, now: Date = Date()): PrayerEntry? =
+        next(today(prefs, now), now)
+            ?: today(prefs, Date(now.time + 86_400_000L)).firstOrNull()
+
     /// Platform-typed fields: adhan-java leaves all six null when unresolvable.
     private fun PrayerTimes.isComplete(): Boolean =
         fajr != null && sunrise != null && dhuhr != null &&

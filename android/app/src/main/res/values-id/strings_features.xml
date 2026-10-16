@@ -67,4 +67,9 @@
     <string name="feat_channel_reading_desc">Pengingat harian untuk membaca Al-Qur’an</string>
     <string name="feat_reading_title">Saatnya membaca</string>
     <string name="feat_reading_text">Beberapa ayat hari ini menjaga khatam Anda tetap sesuai rencana.</string>
+    <string name="feat_ongoing_prayer">Salat berikutnya di bilah status</string>
+    <string name="feat_ongoing_prayer_footer">Kartu senyap yang selalu terlihat dengan salat berikutnya dan hitung mundur langsung. Tidak menambah pemakaian baterai: hanya berubah pada waktu salat.</string>
+    <string name="feat_ongoing_remaining">Sisa waktu</string>
+    <string name="feat_channel_nextprayer">Salat berikutnya</string>
+    <string name="feat_channel_nextprayer_desc">Kartu yang selalu terlihat dengan salat berikutnya dan hitung mundur</string>
 </resources>

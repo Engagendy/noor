@@ -219,6 +219,8 @@ fun NoorApp(openRequest: OpenRequest? = null) {
                 athkarSerial = openRequest.serial
                 tab = Tab.ATHKAR
             }
+            // Ongoing next-prayer card tap.
+            AdhanScheduler.OPEN_PRAYER -> tab = Tab.PRAYER
         }
     }
     // Standard bottom-nav convention: system back on a non-Today tab returns

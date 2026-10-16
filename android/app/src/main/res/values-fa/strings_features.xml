@@ -67,4 +67,9 @@
     <string name="feat_channel_reading_desc">یادآوری روزانه برای تلاوت قرآن</string>
     <string name="feat_reading_title">وقت تلاوت است</string>
     <string name="feat_reading_text">چند آیه امروز، ختم شما را در مسیرش نگه می‌دارد.</string>
+    <string name="feat_ongoing_prayer">نماز بعدی در نوار وضعیت</string>
+    <string name="feat_ongoing_prayer_footer">کارتی بی‌صدا و همیشه نمایان با نماز بعدی و شمارش معکوس زنده. باتری اضافه مصرف نمی‌کند: فقط در وقت نمازها تغییر می‌کند.</string>
+    <string name="feat_ongoing_remaining">زمان باقی‌مانده</string>
+    <string name="feat_channel_nextprayer">نماز بعدی</string>
+    <string name="feat_channel_nextprayer_desc">کارت همیشه نمایان با نماز بعدی و شمارش معکوس</string>
 </resources>

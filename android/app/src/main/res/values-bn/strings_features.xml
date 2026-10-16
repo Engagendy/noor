@@ -67,4 +67,9 @@
     <string name="feat_channel_reading_desc">প্রতিদিন কুরআন পড়ার রিমাইন্ডার</string>
     <string name="feat_reading_title">পড়ার সময় হয়েছে</string>
     <string name="feat_reading_text">আজ কয়েকটি আয়াত পড়লেই আপনার খতম সঠিক পথে থাকবে।</string>
+    <string name="feat_ongoing_prayer">স্ট্যাটাস বারে পরবর্তী নামাজ</string>
+    <string name="feat_ongoing_prayer_footer">পরবর্তী নামাজ ও লাইভ কাউন্টডাউনসহ একটি নীরব, সবসময় দৃশ্যমান কার্ড। বাড়তি ব্যাটারি খরচ হয় না: এটি শুধু নামাজের সময়ে বদলায়।</string>
+    <string name="feat_ongoing_remaining">বাকি সময়</string>
+    <string name="feat_channel_nextprayer">পরবর্তী নামাজ</string>
+    <string name="feat_channel_nextprayer_desc">পরবর্তী নামাজ ও কাউন্টডাউনসহ সবসময় দৃশ্যমান কার্ড</string>
 </resources>

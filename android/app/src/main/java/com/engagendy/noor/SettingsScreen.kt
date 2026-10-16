@@ -117,6 +117,7 @@ private fun SettingsMain(
     val hijriOffset = remember(version) { Hijri.offsetDays }
     val athkarAfterSalah = remember(version) { prefs.getBoolean("athkar.afterSalah", false) }
     val athkarMinutes = remember(version) { prefs.getInt("athkar.afterSalahMinutes", 20) }
+    val ongoingPrayer = remember(version) { prefs.getBoolean(NextPrayerNotification.PREF_KEY, false) }
     val readingReminder = remember(version) { prefs.getBoolean(AdhanScheduler.READING_KEY, false) }
     val readingMinutes = remember(version) {
         prefs.getInt(AdhanScheduler.READING_MINUTES_KEY, AdhanScheduler.READING_DEFAULT_MINUTES)
@@ -284,6 +285,14 @@ private fun SettingsMain(
                 AdhanScheduler.reschedule(context)
             }
             HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
+            // Ongoing next-prayer card (Android's iOS Live Activity). Off =
+            // reschedule -> NextPrayerNotification.update cancels it.
+            ToggleRow(stringResource(R.string.feat_ongoing_prayer), ongoingPrayer) { on ->
+                prefs.edit().putBoolean(NextPrayerNotification.PREF_KEY, on).apply()
+                version++
+                AdhanScheduler.reschedule(context)
+            }
+            HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
             ToggleRow(stringResource(R.string.g1_fasting_reminders), fastingReminders) { on ->
                 prefs.edit().putBoolean("fasting.reminders", on).apply()
                 version++
@@ -346,6 +355,7 @@ private fun SettingsMain(
                    onClick = { showNotificationLog = true })
         }
         Footer(stringResource(R.string.g1_prayer_footer))
+        Footer(stringResource(R.string.feat_ongoing_prayer_footer))
         Footer(stringResource(R.string.feat_hijri_offset_footer))
 
         SectionTitle(stringResource(R.string.g1_section_tools))
