@@ -82,7 +82,8 @@ public struct AudioPillView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(showsWarshBadge
-                                        ? Text("The mushaf text shown follows Hafs; the recitation follows Warsh.")
+                                        ? Text(verbatim: player.reciter.displayName(arabicUI: isArabicUI) + ". ")
+                                          + Text("The mushaf text shown follows Hafs; the recitation follows Warsh.")
                                         : Text(verbatim: player.isPlayingTranslation
                                                ? player.translationVoice.displayName(arabicUI: isArabicUI)
                                                : player.reciter.displayName(arabicUI: isArabicUI)))
