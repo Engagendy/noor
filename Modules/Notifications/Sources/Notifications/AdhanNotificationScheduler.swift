@@ -40,7 +40,8 @@ public struct AdhanNotificationScheduler: Sendable {
         await cancelAll()
 
         // One shared budget: pre-alerts, adhans, and athkar reminders are
-        // planned together so the sum (plus fasting's 8) stays under 64.
+        // planned together so the sum (plus fasting's 8 and, when on, the
+        // reading reminder's 14) stays under 64.
         let planned = AdhanNotificationPlanner.planAll(
             location: location, method: method, madhab: madhab,
             adhanPrayers: PrayerNotificationPrefs.enabledPrayers(),

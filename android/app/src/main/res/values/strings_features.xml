@@ -64,4 +64,10 @@
     <string name="feat_notification_log">سجل الإشعارات</string>
     <string name="feat_notification_log_empty">لم يصل أي إشعار بعد.</string>
     <string name="feat_warsh_badge">ورش</string>
+    <string name="feat_reading_reminder">تذكير القراءة اليومي</string>
+    <string name="feat_reading_reminder_time">وقت التذكير</string>
+    <string name="feat_channel_reading">تذكير القراءة</string>
+    <string name="feat_channel_reading_desc">تذكير يومي بقراءة القرآن</string>
+    <string name="feat_reading_title">وقت القراءة</string>
+    <string name="feat_reading_text">آيات قليلة اليوم تُبقي ختمتك على المسار.</string>
 </resources>

@@ -108,7 +108,8 @@ struct MenuBarPrayerView: View {
 
 
 /// Presents adhan notifications (banner + sound) while the app is open and
-/// routes taps (after-salah athkar reminder → Athkar tab, category pushed).
+/// routes taps (after-salah athkar reminder → Athkar tab, category pushed;
+/// reading reminder → the reader at the continue-reading position).
 ///
 /// `@MainActor` is load-bearing, not tidiness. These are the `async` spellings
 /// of the delegate methods, and the compiler synthesises the `@objc`
@@ -133,7 +134,7 @@ final class NoorNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
               let route = response.notification.request.content.userInfo["open"] as? String
         else { return }
         switch route {
-        case AthkarReminderScheduler.openRoute:
+        case AthkarReminderScheduler.openRoute, ReadingReminderScheduler.openRoute:
             UserDefaults.standard.set(route, forKey: "pending.openRoute")
             NotificationCenter.default.post(name: .noorOpenPendingPage, object: nil)
         default:

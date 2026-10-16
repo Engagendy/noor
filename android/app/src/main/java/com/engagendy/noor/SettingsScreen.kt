@@ -117,6 +117,11 @@ private fun SettingsMain(
     val hijriOffset = remember(version) { Hijri.offsetDays }
     val athkarAfterSalah = remember(version) { prefs.getBoolean("athkar.afterSalah", false) }
     val athkarMinutes = remember(version) { prefs.getInt("athkar.afterSalahMinutes", 20) }
+    val readingReminder = remember(version) { prefs.getBoolean(AdhanScheduler.READING_KEY, false) }
+    val readingMinutes = remember(version) {
+        prefs.getInt(AdhanScheduler.READING_MINUTES_KEY, AdhanScheduler.READING_DEFAULT_MINUTES)
+            .coerceIn(0, 24 * 60 - 1)
+    }
     val sound = remember(version) { PrayerPrefs(context).sound }
     // null = never chosen: the edition follows the interface language
     // (TranslationStore.defaultFor). Keyed on `language` too, so the
@@ -155,6 +160,18 @@ private fun SettingsMain(
     var showAdhanSounds by remember { mutableStateOf(false) }
     var showAppFont by remember { mutableStateOf(false) }
     var showNotificationLog by remember { mutableStateOf(false) }
+    var showReadingTime by remember { mutableStateOf(false) }
+    if (showReadingTime) {
+        ReadingTimeDialog(
+            initialMinutes = readingMinutes,
+            onConfirm = { minutes ->
+                prefs.edit().putInt(AdhanScheduler.READING_MINUTES_KEY, minutes).apply()
+                version++
+                AdhanScheduler.reschedule(context)
+                showReadingTime = false
+            },
+            onDismiss = { showReadingTime = false })
+    }
     if (showAppFont) {
         AppFontSheet(
             selected = appFont,
@@ -306,6 +323,19 @@ private fun SettingsMain(
                         version++
                         AdhanScheduler.reschedule(context)
                     })
+            }
+            HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
+            // Daily reading reminder (iOS "reading.reminder" keys) — its own
+            // toggle, skipped on days already read (checked at fire time).
+            ToggleRow(stringResource(R.string.feat_reading_reminder), readingReminder) { on ->
+                prefs.edit().putBoolean(AdhanScheduler.READING_KEY, on).apply()
+                version++
+                AdhanScheduler.reschedule(context)
+            }
+            if (readingReminder) {
+                NavRow(title = stringResource(R.string.feat_reading_reminder_time),
+                       value = remember(readingMinutes) { formatMinutesOfDay(context, readingMinutes) },
+                       onClick = { showReadingTime = true })
             }
             HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
             NavRow(title = stringResource(R.string.g1_notification_sound),
@@ -658,6 +688,77 @@ private fun NavRow(title: String, value: String? = null, onClick: () -> Unit) {
             // Disclosure points forward: LEFT in RTL, RIGHT in LTR.
             Icon(painterResource(NoorIcons.chevronForward()), contentDescription = null,
                  tint = NoorColor.accentPrimary, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
+/// "21:00" / "9:00 PM" for minutes after midnight, following the device's
+/// 12/24-hour setting and the per-app locale (display only — never a key).
+private fun formatMinutesOfDay(context: Context, minutes: Int): String {
+    val calendar = java.util.Calendar.getInstance().apply {
+        set(java.util.Calendar.HOUR_OF_DAY, minutes / 60)
+        set(java.util.Calendar.MINUTE, minutes % 60)
+    }
+    return android.text.format.DateFormat.getTimeFormat(context).format(calendar.time)
+}
+
+/// Reminder time: Material3 clock picker in the house palette, with the
+/// same rounded Cancel / Done buttons as the other Noor dialogs.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ReadingTimeDialog(initialMinutes: Int, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val state = androidx.compose.material3.rememberTimePickerState(
+        initialHour = initialMinutes / 60,
+        initialMinute = initialMinutes % 60,
+        is24Hour = android.text.format.DateFormat.is24HourFormat(context))
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        androidx.compose.material3.Surface(shape = RoundedCornerShape(20.dp), color = NoorColor.bgPrimary) {
+            Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(R.string.feat_reading_reminder_time), fontSize = 18.sp,
+                     fontWeight = FontWeight.Bold, color = NoorColor.inkPrimary,
+                     modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(16.dp))
+                androidx.compose.material3.TimePicker(
+                    state = state,
+                    colors = androidx.compose.material3.TimePickerDefaults.colors(
+                        clockDialColor = NoorColor.bgElevated,
+                        selectorColor = NoorColor.accentPrimary,
+                        containerColor = NoorColor.bgPrimary,
+                        periodSelectorSelectedContainerColor = NoorColor.stateReciting,
+                        periodSelectorSelectedContentColor = NoorColor.accentPrimary,
+                        periodSelectorUnselectedContentColor = NoorColor.inkSecondary,
+                        timeSelectorSelectedContainerColor = NoorColor.stateReciting,
+                        timeSelectorSelectedContentColor = NoorColor.accentPrimary,
+                        timeSelectorUnselectedContainerColor = NoorColor.bgElevated,
+                        timeSelectorUnselectedContentColor = NoorColor.inkPrimary,
+                        clockDialSelectedContentColor = NoorColor.bgElevated,
+                        clockDialUnselectedContentColor = NoorColor.inkPrimary))
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    @Composable
+                    fun DialogButton(label: String, filled: Boolean, onClick: () -> Unit) {
+                        val shape = RoundedCornerShape(14.dp)
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .clip(shape)
+                                .background(if (filled) NoorColor.accentPrimary else NoorColor.bgElevated, shape)
+                                .clickable(onClick = onClick)
+                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                        ) {
+                            Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                                 color = if (filled) NoorColor.bgElevated else NoorColor.accentPrimary)
+                        }
+                    }
+                    DialogButton(stringResource(R.string.g2_cancel), filled = false, onClick = onDismiss)
+                    DialogButton(stringResource(R.string.g2_done), filled = true) {
+                        onConfirm(state.hour * 60 + state.minute)
+                    }
+                }
+            }
         }
     }
 }

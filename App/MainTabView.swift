@@ -93,6 +93,13 @@ struct MainTabView: View {
     @AppStorage(AthkarReminderScheduler.enabledKey) private var athkarAfterSalah = false
     @AppStorage(AthkarReminderScheduler.minutesKey) private var athkarAfterSalahMinutes
         = AthkarReminderScheduler.defaultMinutes
+    // Daily reading reminder — independent of the adhan toggle too.
+    @AppStorage(ReadingReminderScheduler.enabledKey) private var readingReminder = false
+    @AppStorage(ReadingReminderScheduler.minutesKey) private var readingReminderMinutes
+        = ReadingReminderScheduler.defaultMinutes
+    /// Written by the reader on the first page of each reading day; the
+    /// change drops today's reading reminder (iOS can't check at fire time).
+    @AppStorage(ReadingReminderScheduler.lastReadDayKey) private var lastReadDay = 0.0
 
     /// The edition to load: pinned in Settings, else the interface
     /// language's default (`NoorLanguage.current` honours NOOR_LANG too).
@@ -139,7 +146,14 @@ struct MainTabView: View {
                           selectedCityCountry, String(selectedCityLat),
                           String(selectedCityLon), selectedCityTz, customLabelAr,
                           String(athkarAfterSalah), String(athkarAfterSalahMinutes),
-                          String(hijriOffset)]))
+                          String(hijriOffset),
+                          String(readingReminder), String(readingReminderMinutes)]))
+            .onChange(of: lastReadDay) { _, day in
+                let read = Date(timeIntervalSince1970: day)
+                if readingReminder, Calendar.current.isDateInToday(read) {
+                    ReadingReminderScheduler().cancel(on: read)
+                }
+            }
     }
 
     private var mainTabs: some View {
@@ -147,15 +161,7 @@ struct MainTabView: View {
             NavigationStack {
                 TodayView(
                     database: database,
-                    openReader: {
-                        tab = .quran
-                        let page = UserDefaults.standard.integer(forKey: "reader.lastPage")
-                        if page > 0 {
-                            quranOpenPage = page
-                        } else {
-                            quranOpenRequest = max(1, UserDefaults.standard.integer(forKey: "reader.lastSurah"))
-                        }
-                    },
+                    openReader: openContinueReading,
                     openPage: { page in
                         tab = .quran
                         quranOpenPage = page
@@ -227,6 +233,18 @@ struct MainTabView: View {
         }
     }
 
+    /// Continue reading: the Quran tab at the last page read (else the
+    /// last surah). Today's card and the reading-reminder tap share it.
+    private func openContinueReading() {
+        tab = .quran
+        let page = UserDefaults.standard.integer(forKey: "reader.lastPage")
+        if page > 0 {
+            quranOpenPage = page
+        } else {
+            quranOpenRequest = max(1, UserDefaults.standard.integer(forKey: "reader.lastSurah"))
+        }
+    }
+
     /// Siri "read my wird" / notification taps: consume pending routes.
     /// Also runs on first appearance so a cold start from a notification
     /// (delegate fires before this view exists) still lands on the target.
@@ -236,6 +254,10 @@ struct MainTabView: View {
             defaults.removeObject(forKey: "pending.openRoute")
             tab = .athkar
             athkarOpenCategory = AthkarView.afterSalahCategory
+        }
+        if defaults.string(forKey: "pending.openRoute") == ReadingReminderScheduler.openRoute {
+            defaults.removeObject(forKey: "pending.openRoute")
+            openContinueReading()
         }
         let page = defaults.integer(forKey: "pending.openPage")
         guard page > 0 else { return }
@@ -273,10 +295,10 @@ struct MainTabView: View {
         let location = PrayerLocation.current()
         let method = CalculationMethodChoice(rawValue: methodRaw) ?? .moonsightingCommittee
         let madhab = MadhabChoice(rawValue: madhabRaw) ?? .shafi
-        // Adhan, fasting, and after-salah athkar are independent toggles:
-        // each scheduler only ever removes its own prefix (`adhan-`/
-        // `pre-adhan-`, `fasting-`, `athkar-`), so turning one off never
-        // drops the others.
+        // Adhan, fasting, after-salah athkar, and the reading reminder are
+        // independent toggles: each scheduler only ever removes its own
+        // prefix (`adhan-`/`pre-adhan-`, `fasting-`, `athkar-`,
+        // `reading.reminder.`), so turning one off never drops the others.
         if !notificationsEnabled {
             await scheduler.cancelAll()
         }
@@ -284,9 +306,11 @@ struct MainTabView: View {
         // toggle is off — these calls are the only paths that remove them.
         // (An early `guard` here once skipped the fasting cancel; keep the
         // disable calls ahead of any return.)
-        guard notificationsEnabled || fastingReminders || athkarAfterSalah else {
+        guard notificationsEnabled || fastingReminders || athkarAfterSalah
+                || readingReminder else {
             await FastingReminderScheduler().reschedule(
                 arabic: isArabicNotifications, enabled: false)
+            await rescheduleReadingReminder(enabled: false)
             await AthkarReminderScheduler().reschedule(
                 enabled: false, minutes: athkarAfterSalahMinutes,
                 location: location, method: method, madhab: madhab,
@@ -306,6 +330,9 @@ struct MainTabView: View {
                 enabled: false, minutes: athkarAfterSalahMinutes,
                 location: location, method: method, madhab: madhab,
                 adhanEnabled: false, arabic: isArabicNotifications)
+        }
+        if !readingReminder {
+            await rescheduleReadingReminder(enabled: false)
         }
         guard await scheduler.requestAuthorization() else {
             notificationsEnabled = false
@@ -334,6 +361,22 @@ struct MainTabView: View {
             arabic: isArabicNotifications, now: now)
         await FastingReminderScheduler().reschedule(
             arabic: isArabicNotifications, enabled: fastingReminders)
+        // Its 14-day window is reserved out of the adhan budget above
+        // (AdhanNotificationPlanner.defaultLimit) while it is on.
+        await rescheduleReadingReminder(enabled: readingReminder, now: now)
+    }
+
+    /// Copy in the interface language (all ten, not just ar/en): looked up
+    /// in that language's compiled catalog, since `String(localized:)` alone
+    /// follows the process language rather than the in-app choice.
+    private func rescheduleReadingReminder(enabled: Bool, now: Date = Date()) async {
+        let bundle = Bundle.main.path(forResource: NoorLanguage.current.rawValue, ofType: "lproj")
+            .flatMap(Bundle.init(path:)) ?? .main
+        await ReadingReminderScheduler().reschedule(
+            enabled: enabled, minutes: readingReminderMinutes,
+            title: String(localized: "Time to read", bundle: bundle),
+            body: String(localized: "A few ayat today keep your khatmah on track.", bundle: bundle),
+            now: now)
     }
 }
 

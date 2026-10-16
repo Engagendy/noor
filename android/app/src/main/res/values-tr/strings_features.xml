@@ -61,4 +61,10 @@
     <string name="feat_notification_log">Bildirim günlüğü</string>
     <string name="feat_notification_log_empty">Henüz bildirim alınmadı.</string>
     <string name="feat_warsh_badge">Verş</string>
+    <string name="feat_reading_reminder">Günlük okuma hatırlatması</string>
+    <string name="feat_reading_reminder_time">Hatırlatma saati</string>
+    <string name="feat_channel_reading">Okuma hatırlatması</string>
+    <string name="feat_channel_reading_desc">Kur’an okumak için günlük hatırlatma</string>
+    <string name="feat_reading_title">Okuma vakti</string>
+    <string name="feat_reading_text">Bugün birkaç ayet, hatminizi yolunda tutar.</string>
 </resources>

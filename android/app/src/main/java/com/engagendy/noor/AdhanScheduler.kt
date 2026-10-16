@@ -27,6 +27,9 @@ import java.util.TimeZone
 /// to the channel matching the current preference.
 object AdhanScheduler {
     private const val DAYS_AHEAD = 2
+    /// Request code 100 is the daily Quran reading reminder (one alarm,
+    /// re-armed for the next day every time it fires or is skipped).
+    private const val READING_BASE = 100
     // 5 adhans + 5 pre-alerts per day.
     private const val REQUESTS_PER_DAY = 10
     private const val PREALERT_BASE = 1000
@@ -48,6 +51,15 @@ object AdhanScheduler {
     /// Content-intent request code for the athkar tap (distinct from the
     /// adhan/fasting taps, which share requestCode 0 and no extras).
     const val ATHKAR_OPEN_REQUEST = 4001
+    /// Daily reading reminder (iOS ReadingReminderScheduler; same keys).
+    const val READING_ACTION = "com.engagendy.noor.READING"
+    const val READING_CHANNEL_ID = "reading"
+    const val READING_OPEN_REQUEST = 4002
+    const val OPEN_READING = "reading_reminder"
+    const val READING_KEY = "reading.reminder"
+    const val READING_MINUTES_KEY = "reading.reminderMinutes"
+    /// 21:00, in minutes after local midnight.
+    const val READING_DEFAULT_MINUTES = 21 * 60
     /// Inexact window: no exact-alarm permission needed, battery-friendly.
     /// MainActivity extra naming the screen a notification tap opens.
     const val EXTRA_OPEN = "open"
@@ -173,6 +185,13 @@ object AdhanScheduler {
                 REMINDER_CHANNEL_ID, context.getString(R.string.g1_channel_reminders),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply { description = context.getString(R.string.g1_channel_reminders_desc) })
+        }
+        if (manager.getNotificationChannel(READING_CHANNEL_ID) == null) {
+            // Default system sound — a gentle daily nudge, not an alarm.
+            manager.createNotificationChannel(NotificationChannel(
+                READING_CHANNEL_ID, context.getString(R.string.feat_channel_reading),
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply { description = context.getString(R.string.feat_channel_reading_desc) })
         }
         if (manager.getNotificationChannel(ATHKAR_CHANNEL_ID) == null) {
             // Silent by design: a nudge minutes after the adhan, not another adhan.
@@ -327,7 +346,42 @@ object AdhanScheduler {
         }
 
         scheduleAthkarReminders(context, alarmManager, prefs, now)
+        scheduleReadingReminder(context, alarmManager, now)
         scheduleWidgetRefresh(context)
+    }
+
+    /// True once the reader has counted today (ReadingProgress writes
+    /// "streak.lastDay" from both the Madani and the flow reader).
+    fun readToday(context: Context): Boolean =
+        KhatmahPlan.prefs(context).getLong("streak.lastDay", 0L) ==
+            java.time.LocalDate.now().toEpochDay()
+
+    /// Daily reading reminder at "reading.reminderMinutes" past local
+    /// midnight (device zone, like the fasting nudge: it follows the user's
+    /// own day). One inexact alarm — no exact-alarm permission needed —
+    /// armed for today if that time is still ahead and nothing was read
+    /// yet, else for tomorrow. The receiver checks again at fire time and
+    /// skips a day already read. Independent of the adhan master toggle.
+    private fun scheduleReadingReminder(context: Context, alarmManager: AlarmManager, now: Date) {
+        val noorPrefs = KhatmahPlan.prefs(context)
+        val pending = PendingIntent.getBroadcast(
+            context, READING_BASE,
+            Intent(context, AdhanAlarmReceiver::class.java).apply { action = READING_ACTION },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        if (!noorPrefs.getBoolean(READING_KEY, false)) {
+            alarmManager.cancel(pending)
+            return
+        }
+        val minutes = noorPrefs.getInt(READING_MINUTES_KEY, READING_DEFAULT_MINUTES).coerceIn(0, 24 * 60 - 1)
+        val at = Calendar.getInstance().apply {
+            time = now
+            set(Calendar.HOUR_OF_DAY, minutes / 60)
+            set(Calendar.MINUTE, minutes % 60)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        if (!at.time.after(now) || readToday(context)) at.add(Calendar.DAY_OF_YEAR, 1)
+        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.timeInMillis, pending)
     }
 
     /// After-salah athkar reminder N minutes after each of the five daily
@@ -413,6 +467,34 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             return
         }
         AdhanScheduler.ensureChannels(context)
+        if (intent.action == AdhanScheduler.READING_ACTION) {
+            val enabled = KhatmahPlan.prefs(context).getBoolean(AdhanScheduler.READING_KEY, false)
+            if (enabled && AdhanScheduler.readToday(context)) {
+                // Already read today: stay quiet; the reschedule below arms tomorrow.
+                AdhanScheduler.logDelivery(context, "reading reminder skipped (read today)")
+            } else if (enabled) {
+                val open = Intent(context, MainActivity::class.java).apply {
+                    putExtra(AdhanScheduler.EXTRA_OPEN, AdhanScheduler.OPEN_READING)
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                }
+                // Calm microcopy like iOS — no exclamation marks.
+                val notification = android.app.Notification
+                    .Builder(context, AdhanScheduler.READING_CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_book)
+                    .setContentTitle(context.getString(R.string.feat_reading_title))
+                    .setContentText(context.getString(R.string.feat_reading_text))
+                    .setContentIntent(PendingIntent.getActivity(
+                        context, AdhanScheduler.READING_OPEN_REQUEST, open,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+                    .setAutoCancel(true)
+                    .build()
+                context.getSystemService(NotificationManager::class.java)
+                    .notify("reading-reminder".hashCode(), notification)
+                AdhanScheduler.logDelivery(context, "reading reminder")
+            }
+            AdhanScheduler.reschedule(context)
+            return
+        }
         if (intent.action == AdhanScheduler.ATHKAR_ACTION) {
             // Prayer name resolved NOW from resources, like the adhan title,
             // so it follows the per-app locale in force when it fires.

@@ -45,6 +45,26 @@ struct SettingsView: View {
     @AppStorage(AthkarReminderScheduler.enabledKey) private var athkarAfterSalah = false
     @AppStorage(AthkarReminderScheduler.minutesKey) private var athkarAfterSalahMinutes
         = AthkarReminderScheduler.defaultMinutes
+    // Daily reading reminder (same keys on Android).
+    @AppStorage(ReadingReminderScheduler.enabledKey) private var readingReminder = false
+    @AppStorage(ReadingReminderScheduler.minutesKey) private var readingReminderMinutes
+        = ReadingReminderScheduler.defaultMinutes
+    /// The stored minutes-after-midnight as a today-anchored Date for the
+    /// time picker (only hour and minute are read back).
+    private var readingReminderTime: Binding<Date> {
+        Binding(
+            get: {
+                let minutes = readingReminderMinutes
+                return Calendar.current.date(
+                    bySettingHour: min(max(minutes, 0), 1439) / 60,
+                    minute: min(max(minutes, 0), 1439) % 60,
+                    second: 0, of: Date()) ?? Date()
+            },
+            set: { date in
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                readingReminderMinutes = (parts.hour ?? 21) * 60 + (parts.minute ?? 0)
+            })
+    }
     @AppStorage("prayer.sound") private var soundRaw = AdhanSound.adhanMadinah.rawValue
     // Kids mode: the toggle never writes `kids.enabled` itself — turning it
     // on goes through the age sheet, turning it off through the gate.
@@ -232,6 +252,16 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.segmented)
                     .accessibilityLabel("After prayer by")
+                }
+                // Skipped automatically on days the user already read.
+                Toggle(isOn: $readingReminder) {
+                    Text("Daily reading reminder")
+                }
+                if readingReminder {
+                    DatePicker(selection: readingReminderTime,
+                               displayedComponents: .hourAndMinute) {
+                        Text("Reminder time")
+                    }
                 }
                 Button {
                     showAdhanSounds = true

@@ -61,4 +61,10 @@
     <string name="feat_notification_log">گزارش اعلان‌ها</string>
     <string name="feat_notification_log_empty">هنوز اعلانی دریافت نشده است.</string>
     <string name="feat_warsh_badge">ورش</string>
+    <string name="feat_reading_reminder">یادآوری روزانهٔ تلاوت</string>
+    <string name="feat_reading_reminder_time">زمان یادآوری</string>
+    <string name="feat_channel_reading">یادآوری تلاوت</string>
+    <string name="feat_channel_reading_desc">یادآوری روزانه برای تلاوت قرآن</string>
+    <string name="feat_reading_title">وقت تلاوت است</string>
+    <string name="feat_reading_text">چند آیه امروز، ختم شما را در مسیرش نگه می‌دارد.</string>
 </resources>

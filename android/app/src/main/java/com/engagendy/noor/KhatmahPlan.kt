@@ -128,7 +128,27 @@ object ReadingProgress {
         // (search, bookmarks, browsing) never inflates progress.
         val frontier = p.getInt("khatmah.page", 0)
         if (frontier > 0 && page == frontier) edit.putInt("khatmah.page", page + 1)
-        // Reading streak: any reader session counts the day.
+        countToday(p, edit)
+        edit.apply()
+    }
+
+    /// Flow-reader position: the last opened surah becomes the resume
+    /// target for the Today "continue reading" card.
+    fun surahViewed(context: Context, surahId: Int) {
+        if (surahId < 1) return
+        val p = KhatmahPlan.prefs(context)
+        val edit = p.edit()
+            .putInt("reader.lastSurah", surahId)
+            .putString("reader.lastMode", "surah")
+        countToday(p, edit)
+        edit.apply()
+    }
+
+    /// Reading streak: any reader session counts the day — the Madani AND
+    /// the flow reader, like iOS persistPosition (both modes). The daily
+    /// reading reminder reads "streak.lastDay" to skip a day already read.
+    private fun countToday(p: android.content.SharedPreferences,
+                           edit: android.content.SharedPreferences.Editor) {
         val today = LocalDate.now().toEpochDay()
         val last = p.getLong("streak.lastDay", 0)
         if (last != today) {
@@ -137,17 +157,6 @@ object ReadingProgress {
             edit.putLong("streak.lastDay", today)
             if (count > p.getInt("streak.best", 0)) edit.putInt("streak.best", count)
         }
-        edit.apply()
-    }
-
-    /// Flow-reader position: the last opened surah becomes the resume
-    /// target for the Today "continue reading" card.
-    fun surahViewed(context: Context, surahId: Int) {
-        if (surahId < 1) return
-        KhatmahPlan.prefs(context).edit()
-            .putInt("reader.lastSurah", surahId)
-            .putString("reader.lastMode", "surah")
-            .apply()
     }
 
     /// Current reading streak in days (0 if the chain broke before today).

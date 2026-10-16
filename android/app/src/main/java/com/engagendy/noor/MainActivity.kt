@@ -251,6 +251,11 @@ fun NoorApp(openRequest: OpenRequest? = null) {
         }
         tab = Tab.QURAN
     }
+    // Reading-reminder tap: straight to the continue-reading position.
+    // (Separate from the athkar effect above: openResume is declared here.)
+    LaunchedEffect(openRequest) {
+        if (openRequest?.route == AdhanScheduler.OPEN_READING) openResume()
+    }
     // Immersive reading (iOS: the reader's tab bar follows its chrome): the
     // reader owns the whole page, and the bar comes and goes with the top
     // strip. Gated on the tab too, so the bar can never be stranded

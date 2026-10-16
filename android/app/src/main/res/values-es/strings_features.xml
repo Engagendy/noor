@@ -61,4 +61,10 @@
     <string name="feat_notification_log">Registro de notificaciones</string>
     <string name="feat_notification_log_empty">Aún no se ha entregado ninguna notificación.</string>
     <string name="feat_warsh_badge">Warsh</string>
+    <string name="feat_reading_reminder">Recordatorio diario de lectura</string>
+    <string name="feat_reading_reminder_time">Hora del recordatorio</string>
+    <string name="feat_channel_reading">Recordatorio de lectura</string>
+    <string name="feat_channel_reading_desc">Un recordatorio diario para leer el Corán</string>
+    <string name="feat_reading_title">Es hora de leer</string>
+    <string name="feat_reading_text">Unas pocas aleyas hoy mantienen tu jatma al día.</string>
 </resources>

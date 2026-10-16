@@ -61,4 +61,10 @@
     <string name="feat_notification_log">Log pemberitahuan</string>
     <string name="feat_notification_log_empty">Belum ada pemberitahuan diterima.</string>
     <string name="feat_warsh_badge">Warsh</string>
+    <string name="feat_reading_reminder">Peringatan bacaan harian</string>
+    <string name="feat_reading_reminder_time">Masa peringatan</string>
+    <string name="feat_channel_reading">Peringatan bacaan</string>
+    <string name="feat_channel_reading_desc">Peringatan harian untuk membaca al-Quran</string>
+    <string name="feat_reading_title">Masa untuk membaca</string>
+    <string name="feat_reading_text">Beberapa ayat hari ini memastikan khatam anda kekal di landasan.</string>
 </resources>

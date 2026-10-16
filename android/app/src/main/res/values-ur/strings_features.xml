@@ -61,4 +61,10 @@
     <string name="feat_notification_log">نوٹیفکیشن لاگ</string>
     <string name="feat_notification_log_empty">ابھی تک کوئی نوٹیفکیشن موصول نہیں ہوا۔</string>
     <string name="feat_warsh_badge">ورش</string>
+    <string name="feat_reading_reminder">روزانہ تلاوت کی یاد دہانی</string>
+    <string name="feat_reading_reminder_time">یاد دہانی کا وقت</string>
+    <string name="feat_channel_reading">تلاوت کی یاد دہانی</string>
+    <string name="feat_channel_reading_desc">قرآن پڑھنے کی روزانہ یاد دہانی</string>
+    <string name="feat_reading_title">تلاوت کا وقت</string>
+    <string name="feat_reading_text">آج چند آیات آپ کے ختم کو درست راستے پر رکھیں گی۔</string>
 </resources>

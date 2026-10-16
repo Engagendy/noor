@@ -28,10 +28,17 @@ public enum AdhanNotificationPlanner {
     /// iOS keeps only the 64 soonest pending requests and silently drops the rest.
     public static let pendingRequestCap = 64
     public static let defaultDays = 12
-    /// Leave room for the sunnah-fasting reminders, which share the cap.
-    /// Adhans, pre-alerts, and after-salah athkar reminders all draw on this
-    /// one budget (56 ≈ 5.5 days when adhan + athkar are both on).
-    public static let defaultLimit = pendingRequestCap - FastingReminderScheduler.maxPending
+    /// Leave room for the sunnah-fasting reminders, which share the cap,
+    /// and — only while it is switched on — the daily reading reminder's
+    /// window (`ReadingReminderScheduler.reservedSlots`). Adhans, pre-alerts,
+    /// and after-salah athkar reminders all draw on this one budget
+    /// (56 ≈ 5.5 days when adhan + athkar are both on; 42 with the reading
+    /// reminder on too). Computed, not stored: toggling the reading reminder
+    /// reschedules everything, and the adhan plan must see the new budget.
+    public static var defaultLimit: Int {
+        pendingRequestCap - FastingReminderScheduler.maxPending
+            - ReadingReminderScheduler.reservedSlots()
+    }
 
     /// Arabic prayer names for notification copy (String(localized:)
     /// resolves with the PROCESS language, not the in-app choice).

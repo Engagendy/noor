@@ -61,4 +61,10 @@
     <string name="feat_notification_log">নোটিফিকেশন লগ</string>
     <string name="feat_notification_log_empty">এখনও কোনো নোটিফিকেশন আসেনি।</string>
     <string name="feat_warsh_badge">ওয়ারশ</string>
+    <string name="feat_reading_reminder">দৈনিক তিলাওয়াতের রিমাইন্ডার</string>
+    <string name="feat_reading_reminder_time">রিমাইন্ডারের সময়</string>
+    <string name="feat_channel_reading">পড়ার রিমাইন্ডার</string>
+    <string name="feat_channel_reading_desc">প্রতিদিন কুরআন পড়ার রিমাইন্ডার</string>
+    <string name="feat_reading_title">পড়ার সময় হয়েছে</string>
+    <string name="feat_reading_text">আজ কয়েকটি আয়াত পড়লেই আপনার খতম সঠিক পথে থাকবে।</string>
 </resources>
