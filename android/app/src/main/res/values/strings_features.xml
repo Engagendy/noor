@@ -59,4 +59,5 @@
     <!-- Hijri date adjustment (Settings › Prayer): Umm al-Qura ± days. -->
     <string name="feat_hijri_offset">تعديل التاريخ الهجري</string>
     <string name="feat_hijri_offset_footer">تتبع التواريخ الهجرية تقويم أم القرى. إن أعلنت بلدك الشهر قبله بيوم أو بعده، فعدّل التاريخ هنا؛ وتتبعه تذكيرات صيام الأيام البيض.</string>
+    <string name="feat_check_updates">التحقق من التحديثات</string>
 </resources>

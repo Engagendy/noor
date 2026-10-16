@@ -68,6 +68,15 @@ struct SettingsView: View {
     enum PushedList: Hashable { case language, appFont }
     #endif
     @Environment(\.locale) private var locale
+    @Environment(\.openURL) private var openURL
+    /// "2.2.1 (27)" from the bundle — the build number is what tells two
+    /// uploads apart.
+    private static var versionLabel: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? ""
+        let build = info?["CFBundleVersion"] as? String ?? ""
+        return build.isEmpty ? version : "\(version) (\(build))"
+    }
 
     private var isArabicUI: Bool { locale.language.languageCode?.identifier == "ar" }
 
@@ -400,6 +409,30 @@ struct SettingsView: View {
                 Text("Send the app to family and friends — a poster with the store links, ready for a status.")
             }
             Section {
+                // The store page: the only safe "update" on iOS (no in-app
+                // update API) — and a tap-to-check for people who report an
+                // old build. Version line so support can read it back.
+                Button {
+                    openURL(URL(string: "https://apps.apple.com/app/id6807128479")!)
+                } label: {
+                    HStack {
+                        Image(systemName: "arrow.down.circle")
+                            .font(.system(size: 14))
+                            .foregroundStyle(NoorColor.accentPrimary)
+                        Text("Check for updates")
+                            .font(NoorFont.body)
+                            .foregroundStyle(NoorColor.inkPrimary)
+                        Spacer()
+                        Text(verbatim: Self.versionLabel)
+                            .foregroundStyle(NoorColor.inkSecondary)
+                        Image(systemName: "chevron.forward")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(NoorColor.inkSecondary.opacity(0.6))
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text("Check for updates"))
                 Text(verbatim: "Quran text: Tanzil.net (Uthmani)")
                 Text(verbatim: "Font: KFGQPC Uthmanic Hafs")
                 Text(verbatim: "Translations: Saheeh International and Tanzil (mirror: fawazahmed0/quran-api)")

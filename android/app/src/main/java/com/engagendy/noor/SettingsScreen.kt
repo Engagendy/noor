@@ -1,5 +1,7 @@
 package com.engagendy.noor
 
+import android.net.Uri
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
@@ -434,21 +436,37 @@ private fun SettingsMain(
 
         SectionTitle(stringResource(R.string.g1_section_about))
         SettingsCard {
+            // versionName alone cannot tell two uploads apart — it stays
+            // "1.0.0" across releases — so show the build number too. That
+            // is the number that increases every Play upload, and the one
+            // to ask a tester for.
+            val versionName = remember {
+                try {
+                    val info = context.packageManager
+                        .getPackageInfo(context.packageName, 0)
+                    val build = androidx.core.content.pm.PackageInfoCompat
+                        .getLongVersionCode(info)
+                    "${info.versionName ?: ""} ($build)"
+                } catch (e: Exception) { "" }
+            }
+            // Opens the Play listing (the Play app when installed, else the
+            // web page), so people who report an old build can update from
+            // here. The PRODUCTION id, never packageName — debug builds carry
+            // the ".debug" suffix.
+            NavRow(title = stringResource(R.string.feat_check_updates), value = versionName,
+                   onClick = {
+                       val id = "com.engagendy.noor"
+                       val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$id"))
+                       try {
+                           context.startActivity(market)
+                       } catch (_: android.content.ActivityNotFoundException) {
+                           context.startActivity(Intent(Intent.ACTION_VIEW,
+                               Uri.parse("https://play.google.com/store/apps/details?id=$id")))
+                       }
+                   })
+            HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
             Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                // versionName alone cannot tell two uploads apart — it stays
-                // "1.0.0" across releases — so show the build number too. That
-                // is the number that increases every Play upload, and the one
-                // to ask a tester for.
-                val versionName = remember {
-                    try {
-                        val info = context.packageManager
-                            .getPackageInfo(context.packageName, 0)
-                        val build = androidx.core.content.pm.PackageInfoCompat
-                            .getLongVersionCode(info)
-                        "${info.versionName ?: ""} ($build)"
-                    } catch (e: Exception) { "" }
-                }
                 Text(stringResource(R.string.g1_noor_version, versionName), fontSize = 14.sp,
                      fontWeight = FontWeight.SemiBold, color = NoorColor.inkPrimary)
                 // Attribution lines — same sources recorded in LICENSES.md.
