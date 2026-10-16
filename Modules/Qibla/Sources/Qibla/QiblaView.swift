@@ -131,9 +131,21 @@ public struct QiblaView: View {
             #endif
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(isConfirmed
-            ? "Facing the qibla"
-            : "Qibla bearing \(Int(bearing.rounded())) degrees")
+        .accessibilityLabel("Qibla bearing \(Int(bearing.rounded())) degrees")
+        // Live: VoiceOver re-reads the turn as the device rotates.
+        .accessibilityValue(accessibilityStatus)
+        .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    /// What the compass currently says, for VoiceOver.
+    private var accessibilityStatus: Text {
+        if isConfirmed { return Text("Facing the qibla") }
+        if isAligned { return Text("Roughly facing the qibla") }
+        if hasCompass {
+            return Text(turn >= 0 ? "Turn right" : "Turn left") + Text(verbatim: ", ")
+                + Text("\(Int(abs(turn).rounded())) degrees")
+        }
+        return Text("Bearing from true north")
     }
 }
 

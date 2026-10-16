@@ -235,6 +235,7 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityLabel("Hijri date adjustment")
+                    .accessibilityValue(Text(verbatim: hijriOffset > 0 ? "+\(hijriOffset)" : "\(hijriOffset)"))
                     Text("Today: \(hijriTodayLabel)")
                         .font(NoorFont.caption)
                         .foregroundStyle(NoorColor.inkSecondary)
@@ -273,7 +274,8 @@ struct SettingsView: View {
                         Text(AdhanSound.stored(soundRaw).displayName)
                             .foregroundStyle(NoorColor.inkSecondary)
                         Image(systemName: "chevron.forward")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.noorSystemScaled(13, weight: .semibold))
+                            .accessibilityHidden(true)
                             .foregroundStyle(NoorColor.inkSecondary.opacity(0.6))
                     }
                     .contentShape(Rectangle())
@@ -299,7 +301,8 @@ struct SettingsView: View {
                 } label: {
                     HStack {
                         Image(systemName: "internaldrive")
-                            .font(.system(size: 14))
+                            .font(.noorSystemScaled(14))
+                            .accessibilityHidden(true)
                             .foregroundStyle(NoorColor.accentPrimary)
                         Text("Storage")
                             .foregroundStyle(NoorColor.inkPrimary)
@@ -310,13 +313,15 @@ struct SettingsView: View {
                 } label: {
                     HStack {
                         Image(systemName: "percent")
-                            .font(.system(size: 14))
+                            .font(.noorSystemScaled(14))
+                            .accessibilityHidden(true)
                             .foregroundStyle(NoorColor.accentPrimary)
                         Text("Zakat Calculator")
                             .foregroundStyle(NoorColor.inkPrimary)
                         Spacer()
                         Image(systemName: "chevron.forward")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.noorSystemScaled(13, weight: .semibold))
+                            .accessibilityHidden(true)
                             .foregroundStyle(NoorColor.inkSecondary.opacity(0.6))
                     }
                     .contentShape(Rectangle())
@@ -345,6 +350,7 @@ struct SettingsView: View {
                            step: 1) {
                         Text("Quran text size")
                     }
+                    .accessibilityValue(Text(verbatim: "\(Int(quranFontSize)) pt"))
                     Text(verbatim: "\(Int(quranFontSize)) pt")
                         .font(NoorFont.caption)
                         .foregroundStyle(NoorColor.inkSecondary)
@@ -359,7 +365,8 @@ struct SettingsView: View {
                         Text(verbatim: (Reciter(rawValue: reciterRaw) ?? .alafasy).displayName(arabicUI: isArabicUI))
                             .foregroundStyle(NoorColor.inkSecondary)
                         Image(systemName: "chevron.forward")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.noorSystemScaled(13, weight: .semibold))
+                            .accessibilityHidden(true)
                             .foregroundStyle(NoorColor.inkSecondary.opacity(0.6))
                     }
                     .contentShape(Rectangle())
@@ -463,7 +470,8 @@ struct SettingsView: View {
                 } label: {
                     HStack {
                         Image(systemName: "arrow.down.circle")
-                            .font(.system(size: 14))
+                            .font(.noorSystemScaled(14))
+                            .accessibilityHidden(true)
                             .foregroundStyle(NoorColor.accentPrimary)
                         Text("Check for updates")
                             .font(NoorFont.body)
@@ -472,13 +480,16 @@ struct SettingsView: View {
                         Text(verbatim: Self.versionLabel)
                             .foregroundStyle(NoorColor.inkSecondary)
                         Image(systemName: "chevron.forward")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.noorSystemScaled(13, weight: .semibold))
+                            .accessibilityHidden(true)
                             .foregroundStyle(NoorColor.inkSecondary.opacity(0.6))
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(Text("Check for updates"))
+                .accessibilityValue(Text(verbatim: Self.versionLabel))
+                .accessibilityHint("Opens the App Store")
                 Text(verbatim: "Quran text: Tanzil.net (Uthmani)")
                 Text(verbatim: "Font: KFGQPC Uthmanic Hafs")
                 Text(verbatim: "Translations: Saheeh International and Tanzil (mirror: fawazahmed0/quran-api)")
@@ -570,14 +581,16 @@ struct NoorChoiceListRow<Content: View>: View {
                 content
                 Spacer(minLength: 0)
                 Image(systemName: "checkmark")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.noorSystemScaled(14, weight: .semibold))
                     .foregroundStyle(NoorColor.accentPrimary)
                     .opacity(isSelected ? 1 : 0)
+                    .accessibilityHidden(true)
             }
-            .frame(minHeight: 32)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }

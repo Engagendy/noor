@@ -33,6 +33,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -71,7 +78,9 @@ fun AudioPillView() {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.weight(1f).clickable { showReciterPicker = true }
+            modifier = Modifier.weight(1f).clickable(
+                onClickLabel = stringResource(R.string.feat_a11y_choose_reciter)
+            ) { showReciterPicker = true }
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -132,14 +141,35 @@ fun AudioPillView() {
         ) {
             PillIconButton(R.drawable.ic_prev_track, stringResource(R.string.g2_previous),
                            NoorColor.inkSecondary) { NoorPlayer.previous() }
+            // Labelled on the button itself (the spinner has no text), with
+            // the playback state announced as its state description.
+            val playLabel = stringResource(
+                if (NoorPlayer.isPlaying) R.string.g2_pause else R.string.g2_play)
+            val playState = stringResource(when {
+                NoorPlayer.isBuffering -> R.string.feat_a11y_loading
+                NoorPlayer.isPlaying -> R.string.feat_a11y_playing
+                else -> R.string.feat_a11y_paused
+            })
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(40.dp)
+                    // 44dp touch target, like the neighbouring buttons.
+                    .size(44.dp)
                     .clip(CircleShape)
-                    .background(NoorColor.accentPrimary, CircleShape)
                     .clickable { NoorPlayer.toggle() }
+                    .clearAndSetSemantics {
+                        contentDescription = playLabel
+                        stateDescription = playState
+                        role = Role.Button
+                        onClick { NoorPlayer.toggle(); true }
+                    }
             ) {
+              Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(NoorColor.accentPrimary, CircleShape)
+              ) {
                 // White vector on the green circle — never an emoji glyph.
                 // While the ayah downloads, the button spins instead so the
                 // wait is visible.
@@ -157,6 +187,7 @@ fun AudioPillView() {
                         tint = NoorColor.bgPrimary,
                         modifier = Modifier.size(18.dp))
                 }
+              }
             }
             PillIconButton(R.drawable.ic_next_track, stringResource(R.string.g2_next),
                            NoorColor.inkSecondary) { NoorPlayer.next() }
@@ -238,7 +269,9 @@ fun PlaybackModeSheet(onDismiss: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { NoorPlayer.selectMode(mode); onDismiss() }
+                        .selectable(selected = NoorPlayer.mode == mode, role = Role.RadioButton) {
+                            NoorPlayer.selectMode(mode); onDismiss()
+                        }
                         .padding(vertical = 12.dp)
                 ) {
                     Icon(painterResource(icon), contentDescription = null,
@@ -288,6 +321,8 @@ fun PlaybackModeSheet(onDismiss: () -> Unit) {
                     SheetChip(
                         label = minutes.localizedDigits(),
                         selected = false,
+                        description = stringResource(
+                            R.string.feat_a11y_sleep_minutes, minutes.localizedDigits()),
                         onClick = { NoorPlayer.setSleepTimer(minutes) })
                 }
                 SheetChip(
@@ -340,7 +375,11 @@ private fun SleepCountdownChip() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp),
-        modifier = Modifier.clip(RoundedCornerShape(50)).clickable { NoorPlayer.setSleepTimer(null) }.padding(4.dp)
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .clip(RoundedCornerShape(50))
+            .clickable(onClickLabel = stringResource(R.string.g2_cancel)) { NoorPlayer.setSleepTimer(null) }
+            .padding(4.dp)
     ) {
         Text(
             "%d:%02d".format(java.util.Locale.ROOT, remaining / 60, remaining % 60),
@@ -420,7 +459,7 @@ private fun StepperRow(label: String, value: String, onMinus: () -> Unit, onPlus
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
     ) {
         Text(label, fontSize = 15.sp, color = NoorColor.inkPrimary, modifier = Modifier.weight(1f))
-        StepperButton("−", onMinus)
+        StepperButton("−", stringResource(R.string.feat_a11y_decrease, label), onMinus)
         Text(
             value,
             fontSize = 15.sp,
@@ -428,35 +467,50 @@ private fun StepperRow(label: String, value: String, onMinus: () -> Unit, onPlus
             color = NoorColor.accentPrimary,
             modifier = Modifier.padding(horizontal = 14.dp)
         )
-        StepperButton("+", onPlus)
+        StepperButton("+", stringResource(R.string.feat_a11y_increase, label), onPlus)
     }
 }
 
 @Composable
-private fun StepperButton(symbol: String, onClick: () -> Unit) {
+private fun StepperButton(symbol: String, description: String, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
+            // 48dp touch target around the 34dp disc.
+            .minimumInteractiveComponentSize()
             .size(34.dp)
             .clip(CircleShape)
             .background(NoorColor.bgElevated)
             .clickable(onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = description
+                role = Role.Button
+                onClick { onClick(); true }
+            }
     ) {
         Text(symbol, fontSize = 18.sp, color = NoorColor.accentPrimary)
     }
 }
 
 @Composable
-private fun SheetChip(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun SheetChip(
+    label: String,
+    selected: Boolean,
+    description: String? = null,
+    onClick: () -> Unit,
+) {
     Text(
         label,
         fontSize = 13.sp,
         fontWeight = FontWeight.SemiBold,
         color = if (selected) NoorColor.bgPrimary else NoorColor.inkPrimary,
         modifier = Modifier
+            // 48dp touch target; the chip itself keeps its compact look.
+            .minimumInteractiveComponentSize()
             .clip(RoundedCornerShape(50))
             .background(if (selected) NoorColor.accentPrimary else NoorColor.bgElevated)
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 6.dp)
+            .semantics { if (description != null) contentDescription = description }
     )
 }

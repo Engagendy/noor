@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,6 +41,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -573,7 +583,10 @@ private fun MushafTopBar(
             // (iOS: the juz/page line under the title is the button).
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.clickable(enabled = chromeVisible, onClick = onGoToPage)
+                modifier = Modifier.clickable(
+                    enabled = chromeVisible,
+                    onClickLabel = stringResource(R.string.g2_go_to_page),
+                    onClick = onGoToPage)
             ) {
                 Text(
                     surah?.nameArabic ?: "",
@@ -589,7 +602,7 @@ private fun MushafTopBar(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .clickable(enabled = chromeVisible) { playFromPage() }
             ) {
@@ -597,23 +610,34 @@ private fun MushafTopBar(
                     painterResource(
                         if (NoorPlayer.currentSurah != 0 && NoorPlayer.isPlaying)
                             R.drawable.ic_pause_fill else R.drawable.ic_play_fill),
-                    contentDescription = stringResource(R.string.g2_play),
+                    contentDescription = stringResource(
+                        if (NoorPlayer.currentSurah != 0 && NoorPlayer.isPlaying)
+                            R.string.g2_pause else R.string.g2_play),
                     tint = NoorColor.accentPrimary,
                     modifier = Modifier.size(17.dp))
             }
             // "Aa" toggles the shared reader-options panel (iOS readerMenu):
             // gold tint while open, accent otherwise.
-            Text(
-                "Aa",
-                fontSize = 17.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = if (optionsOpen) NoorColor.accentGold else NoorColor.accentPrimary,
-                textAlign = TextAlign.Center,
+            val readerOptions = stringResource(R.string.feat_a11y_reader_options)
+            Box(
+                contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .clickable(enabled = chromeVisible, onClick = onToggleOptions)
-                    .padding(top = 7.dp))
+                    .clearAndSetSemantics {
+                        contentDescription = readerOptions
+                        if (chromeVisible) onClick { onToggleOptions(); true }
+                        selected = optionsOpen
+                    }
+            ) {
+                Text(
+                    "Aa",
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (optionsOpen) NoorColor.accentGold else NoorColor.accentPrimary,
+                    textAlign = TextAlign.Center)
+            }
         }
         // Minimal reading row: surah · time · juz/page.
         if (!chromeVisible) {
@@ -648,7 +672,45 @@ private class PageContent(
     val lines: List<PageLine>,
     val fontFamily: FontFamily?,
     val basmala: String?,
+    /// TalkBack layer: the QCF glyphs are private-use codepoints, not
+    /// readable text, so each ayah on the page gets its own node carrying
+    /// the verified DB text (iOS MadaniPageView does the same).
+    val ayahs: List<PageAyah> = emptyList(),
+    /// Display name per surah whose header is printed on this page.
+    val headerNames: Map<Int, String> = emptyMap(),
 )
+
+/// One ayah of a Madani page as TalkBack reads it: the reference, the
+/// UNTOUCHED DB text (only the reader's leading-basmala slice applied, as on
+/// screen), and the printed rows it spans.
+private class PageAyah(
+    val ref: AyahRef,
+    val surahName: String,
+    val text: String,
+    val firstRow: Int,
+    val lastRow: Int,
+)
+
+/// Ayat of a page in reading order with their row spans — runs off-main.
+private fun pageAyahs(db: QuranDb, lines: List<PageLine>, surahs: Map<Int, Surah>): List<PageAyah> {
+    val rows = LinkedHashMap<AyahRef, IntArray>()
+    lines.forEachIndexed { i, line ->
+        if (line.kind != LineKind.Words) return@forEachIndexed
+        line.ayahRefs.forEach { ref -> rows.getOrPut(ref) { intArrayOf(i, i) }[1] = i }
+    }
+    if (rows.isEmpty()) return emptyList()
+    val verses = rows.keys.map { it.surahId }.distinct()
+        .associateWith { id -> db.verses(id).associateBy { it.ayah } }
+    return rows.map { (ref, span) ->
+        val verse = verses[ref.surahId]?.get(ref.ayah)
+        PageAyah(
+            ref = ref,
+            surahName = surahs[ref.surahId]?.displayName() ?: ref.surahId.toString(),
+            text = verse?.let { db.textWithoutLeadingBasmala(it) } ?: "",
+            firstRow = span[0],
+            lastRow = span[1])
+    }
+}
 
 /// Quiet automatic re-download attempts before the page settles on the
 /// tap-to-retry placeholder.
@@ -681,10 +743,21 @@ private fun MadaniPage(
         val onDisk = withContext(Dispatchers.IO) { PageFontStore.isCached(context, page) }
         phase = if (onDisk) PagePhase.LOADING else PagePhase.DOWNLOADING
         value = withContext(Dispatchers.IO) {
+            val lines = PageLayoutDb.get(context).lines(page)
+            val db = QuranDb.get(context)
+            val surahs = db.surahs().associateBy { it.id }
             PageContent(
-                lines = PageLayoutDb.get(context).lines(page),
+                lines = lines,
                 fontFamily = PageFontStore.ensure(context, page),
-                basmala = QuranDb.get(context).basmala())
+                basmala = db.basmala(),
+                ayahs = pageAyahs(db, lines, surahs),
+                headerNames = lines.mapNotNull { line ->
+                    when (val kind = line.kind) {
+                        is LineKind.SurahHeader -> kind.surahId
+                        is LineKind.SurahHeaderWithBasmala -> kind.surahId
+                        else -> null
+                    }
+                }.associateWith { id -> surahs[id]?.displayName() ?: id.toString() })
         }
         // Prefetch ahead for smooth swiping and follow-along page flips.
         launch(Dispatchers.IO) {
@@ -876,7 +949,9 @@ private fun MadaniPageBody(
         // Short pages (1, 2) keep printed row height and sit centered
         // rather than stretching a handful of lines over the whole screen.
         Column(
-            modifier = Modifier.fillMaxSize(),
+            // The printed glyphs are not readable text: TalkBack reads the
+            // per-ayah layer below instead.
+            modifier = Modifier.fillMaxSize().clearAndSetSemantics {},
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center
         ) {
             content.lines.forEachIndexed { lineIndex, line ->
@@ -980,6 +1055,63 @@ private fun MadaniPageBody(
                         }
                     }
                 }
+            }
+        }
+        // TalkBack layer (iOS MadaniPageView parity): one node per ayah in
+        // reading order, spanning the rows it is printed on, reading
+        // "Al-Baqarah · Ayah 5" then the verified DB text in Arabic. Double
+        // tap opens that ayah's actions. No pointer input here — touches go
+        // straight through to the page's tap/long-press handling.
+        val a11yTop = (maxHeight - rowHeight * content.lines.size) / 2
+        val ayahActions = stringResource(R.string.feat_a11y_ayah_actions)
+        val arabic = androidx.compose.ui.text.intl.LocaleList("ar")
+        Box(Modifier.fillMaxSize().semantics { isTraversalGroup = true }) {
+            content.lines.forEachIndexed { row, line ->
+                val surahId = when (val kind = line.kind) {
+                    is LineKind.SurahHeader -> kind.surahId
+                    is LineKind.SurahHeaderWithBasmala -> kind.surahId
+                    else -> null
+                }
+                val name = surahId?.let { content.headerNames[it] } ?: return@forEachIndexed
+                Box(
+                    Modifier
+                        .offset(y = a11yTop + rowHeight * row)
+                        .fillMaxWidth()
+                        .height(rowHeight)
+                        .semantics {
+                            contentDescription = name
+                            heading()
+                            traversalIndex = row * 1000f
+                        }
+                )
+            }
+            content.ayahs.forEachIndexed { index, ayah ->
+                val label = stringResource(
+                    R.string.g2_ayah_ref, ayah.surahName, ayah.ref.ayah.localizedDigits())
+                Box(
+                    Modifier
+                        .offset(y = a11yTop + rowHeight * ayah.firstRow)
+                        .fillMaxWidth()
+                        .height(rowHeight * (ayah.lastRow - ayah.firstRow + 1))
+                        .semantics(mergeDescendants = true) {
+                            text = androidx.compose.ui.text.buildAnnotatedString {
+                                append(label)
+                                if (ayah.text.isNotEmpty()) {
+                                    append("\n")
+                                    pushStyle(androidx.compose.ui.text.SpanStyle(localeList = arabic))
+                                    append(ayah.text)
+                                    pop()
+                                }
+                            }
+                            if (highlight == ayah.ref) this.selected = true
+                            // After its first row's surah header (if any),
+                            // in reading order among ayat starting on one row.
+                            traversalIndex = ayah.firstRow * 1000f + 1f + index
+                            onClick(label = ayahActions) {
+                                onAyahLongPress(listOf(ayah.ref)); true
+                            }
+                        }
+                )
             }
         }
     }

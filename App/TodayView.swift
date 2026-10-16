@@ -372,7 +372,7 @@ struct TodayView: View {
                         Image(systemName: "square.and.arrow.up")
                             .font(.system(size: 18, weight: .medium))
                             .foregroundStyle(NoorColor.accentPrimary)
-                            .frame(width: 40, height: 40)
+                            .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
@@ -425,7 +425,7 @@ struct TodayView: View {
                             Image(systemName: "square.and.arrow.up")
                                 .font(.system(size: 18, weight: .medium))
                                 .foregroundStyle(NoorColor.accentPrimary)
-                                .frame(width: 40, height: 40)
+                                .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.borderless)
@@ -473,7 +473,7 @@ struct TodayView: View {
                             Image(systemName: "square.and.arrow.up")
                                 .font(.system(size: 18, weight: .medium))
                                 .foregroundStyle(NoorColor.accentPrimary)
-                                .frame(width: 40, height: 40)
+                                .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.borderless)
@@ -564,7 +564,7 @@ struct TodayView: View {
                         Image(systemName: "square.and.arrow.up")
                             .font(.system(size: 18, weight: .medium))
                             .foregroundStyle(NoorColor.accentPrimary)
-                            .frame(width: 40, height: 40)
+                            .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
@@ -782,7 +782,8 @@ struct TodayView: View {
         if streak > 1 {
             HStack(spacing: 3) {
                 Image(systemName: "flame.fill")
-                    .font(.system(size: 11))
+                    .font(.noorSystemScaled(11))
+                    .accessibilityHidden(true)
                 Text(verbatim: isArabicUI ? streak.arabicIndic : "\(streak)")
                     .font(.noorScaled(12, weight: .bold).monospacedDigit())
             }
@@ -803,7 +804,8 @@ struct TodayView: View {
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "sparkles")
-                        .font(.system(size: 16))
+                        .font(.noorSystemScaled(16))
+                        .accessibilityHidden(true)
                         .foregroundStyle(NoorColor.accentGold)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: isArabicUI ? "جمعة مباركة" : "Blessed Jumu'ah")
@@ -905,7 +907,7 @@ struct TodayView: View {
                             Image(systemName: "slider.horizontal.3")
                                 .font(.system(size: 14))
                                 .foregroundStyle(NoorColor.inkSecondary)
-                                .frame(width: 34, height: 34)
+                                .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.borderless)
@@ -976,7 +978,8 @@ struct TodayView: View {
             Button { showKhatmahGoal = true } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "flag.checkered")
-                        .font(.system(size: 15))
+                        .font(.noorSystemScaled(15))
+                        .accessibilityHidden(true)
                         .foregroundStyle(NoorColor.accentPrimary)
                     Text("Start a khatmah plan")
                         .font(.noorScaled(15, weight: .semibold))
@@ -984,7 +987,8 @@ struct TodayView: View {
                     streakBadge(now: now)
                     Spacer()
                     Image(systemName: "chevron.forward")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.noorSystemScaled(13, weight: .semibold))
+                        .accessibilityHidden(true)
                         .foregroundStyle(NoorColor.inkSecondary.opacity(0.6))
                 }
                 .padding(16)
@@ -1025,7 +1029,8 @@ struct TodayView: View {
                     }
                     Spacer()
                     Image(systemName: "play.circle.fill")
-                        .font(.system(size: 26))
+                        .font(.noorSystemScaled(26))
+                        .accessibilityHidden(true)
                         .foregroundStyle(NoorColor.accentPrimary)
                 }
                 .padding(14)
@@ -1079,7 +1084,7 @@ struct TodayView: View {
                         .noorTracking(0.8)
                         .foregroundStyle(NoorColor.inkSecondary)
                     Text(verbatim: surah?.displayName(arabicUI: isArabicUI) ?? "")
-                        .font(isArabicUI ? NoorFont.quran(size: 18) : .system(size: 16, weight: .semibold))
+                        .font(isArabicUI ? NoorFont.quran(size: 18) : .noorScaled(16, weight: .semibold))
                         .foregroundStyle(NoorColor.inkPrimary)
                     if let marker {
                         Label {
@@ -1110,7 +1115,8 @@ struct TodayView: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.forward")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.noorSystemScaled(14, weight: .semibold))
+                    .accessibilityHidden(true)
                     .foregroundStyle(NoorColor.inkSecondary)
             }
             .padding(.leading, 16)
@@ -1157,7 +1163,7 @@ struct TodayView: View {
                         Image(systemName: "square.and.arrow.up")
                             .font(.system(size: 18, weight: .medium))
                             .foregroundStyle(NoorColor.accentPrimary)
-                            .frame(width: 40, height: 40)
+                            .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
@@ -1217,7 +1223,8 @@ struct EventDetailSheet: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     HStack(spacing: 8) {
                         Image(systemName: "calendar")
-                            .font(.system(size: 13))
+                            .font(.noorSystemScaled(13))
+                            .accessibilityHidden(true)
                         Text(verbatim: dateLine)
                             .font(.noorScaled(14, weight: .semibold))
                     }
@@ -1233,7 +1240,8 @@ struct EventDetailSheet: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Image(systemName: "text.book.closed")
-                            .font(.system(size: 12))
+                            .font(.noorSystemScaled(12))
+                            .accessibilityHidden(true)
                         Text(verbatim: isArabicUI
                              ? "المصدر: \(event.sourceArabic)"
                              : "Source: \(event.sourceEnglish)")

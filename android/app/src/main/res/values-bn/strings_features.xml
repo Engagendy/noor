@@ -89,4 +89,18 @@
     <string name="feat_qdl_section">অফলাইন তিলাওয়াত</string>
     <string name="feat_qdl_by_reciter">কারি অনুযায়ী তিলাওয়াত</string>
     <string name="feat_qdl_reciter">কারি</string>
+    <!-- Accessibility (TalkBack) labels -->
+    <string name="feat_a11y_ayah_actions">আয়াতের অপশন</string>
+    <string name="feat_a11y_ayah_actions_n">আয়াত %1$s-এর অপশন</string>
+    <string name="feat_a11y_reveal_ayah">আয়াত দেখান</string>
+    <string name="feat_a11y_reader_options">পাঠের অপশন</string>
+    <string name="feat_a11y_decrease">%1$s, কমান</string>
+    <string name="feat_a11y_increase">%1$s, বাড়ান</string>
+    <string name="feat_a11y_choose_reciter">ক্বারী বেছে নিন</string>
+    <string name="feat_a11y_loading">লোড হচ্ছে</string>
+    <string name="feat_a11y_playing">চলছে</string>
+    <string name="feat_a11y_paused">বিরতি</string>
+    <string name="feat_a11y_sleep_minutes">%1$s মিনিট পরে থামান</string>
+    <string name="feat_a11y_bell_for">%1$s আযানের সতর্কতা</string>
+    <string name="feat_a11y_passed">অতিক্রান্ত</string>
 </resources>

@@ -74,14 +74,14 @@ public struct PrayerTimesView: View {
                     binding.wrappedValue.toggle()
                 } label: {
                     Image(systemName: binding.wrappedValue ? "bell" : "bell.slash")
-                        .font(.system(size: 15))
+                        .font(.noorSystemScaled(15))
                         .foregroundStyle(binding.wrappedValue ? NoorColor.accentPrimary : NoorColor.inkSecondary.opacity(0.5))
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel("Notification")
-                .accessibilityAddTraits(binding.wrappedValue ? .isSelected : [])
+                .accessibilityValue(binding.wrappedValue ? Text("On") : Text("Off"))
             }
         }
     }
@@ -147,7 +147,8 @@ public struct PrayerTimesView: View {
     private var cityLine: some View {
         HStack(spacing: 6) {
             Image(systemName: useCustomLocation ? "location.fill" : "mappin.and.ellipse")
-                .font(.system(size: 12))
+                .font(.noorSystemScaled(12))
+                .accessibilityHidden(true)
             Group {
                 if useCustomLocation {
                     Text("Near \(location.displayName(arabicUI: isArabicUI))")
@@ -180,7 +181,8 @@ public struct PrayerTimesView: View {
                 .foregroundStyle(isSelected ? NoorColor.bgPrimary : NoorColor.inkSecondary)
                 .contentShape(Rectangle())
                 .onTapGesture { dayOffset = offset }
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             }
         }
     }
@@ -212,13 +214,19 @@ public struct PrayerTimesView: View {
                             }
                         }
                         .frame(width: 10, height: 10)
+                        .accessibilityHidden(true)
+                        // VoiceOver: "Dhuhr, 12:15" as one stop; the bell
+                        // stays its own button after it.
                         Text(entry.name)
                             .font(.noorScaled(isSunrise ? 15 : 16))
                             .foregroundStyle(isSunrise ? NoorColor.inkSecondary : NoorColor.inkPrimary)
+                            .accessibilityLabel(Text(entry.name) + Text(verbatim: ", ")
+                                                + Text(entry.time, format: timeFormat))
                         Spacer()
                         Text(entry.time, format: timeFormat)
                             .font(.noorScaled(15).monospacedDigit())
                             .foregroundStyle(NoorColor.inkSecondary)
+                            .accessibilityHidden(true)
                         bellToggle(for: entry.prayer)
                     }
                     .padding(.vertical, 13)
@@ -227,7 +235,6 @@ public struct PrayerTimesView: View {
                     .overlay(alignment: .top) {
                         Divider().opacity(0.4)
                     }
-                    .accessibilityElement(children: .combine)
                 }
             }
         }
@@ -240,16 +247,24 @@ public struct PrayerTimesView: View {
                     .fill(NoorColor.accentPrimary)
                     .frame(width: 10, height: 10)
                     .shadow(color: NoorColor.accentPrimary.opacity(0.4), radius: 4)
+                    .accessibilityHidden(true)
+                // VoiceOver: "Dhuhr, 12:15, next · in 2 hours" as one stop.
                 Text(entry.name)
                     .font(.noorScaled(19, weight: .semibold))
                     .foregroundStyle(NoorColor.inkPrimary)
+                    .accessibilityLabel(Text(entry.name) + Text(verbatim: ", ")
+                                        + Text(entry.time, format: timeFormat) + Text(verbatim: ", ")
+                                        + Text("next · \(entry.time, format: .relative(presentation: .numeric))"))
+                    .accessibilityAddTraits(.isHeader)
                 Text("next · \(entry.time, format: .relative(presentation: .numeric))")
                     .font(.noorScaled(13, weight: .semibold))
                     .foregroundStyle(NoorColor.accentPrimary)
+                    .accessibilityHidden(true)
                 Spacer()
                 Text(entry.time, format: timeFormat)
                     .font(.noorScaled(19, weight: .semibold).monospacedDigit())
                     .foregroundStyle(NoorColor.inkPrimary)
+                    .accessibilityHidden(true)
                 bellToggle(for: entry.prayer)
             }
             soundChips
@@ -272,7 +287,8 @@ public struct PrayerTimesView: View {
                     HStack(spacing: 5) {
                         if sound.fileName != nil {
                             Image(systemName: "speaker.wave.2")
-                                .font(.system(size: 10))
+                                .font(.noorSystemScaled(10))
+                                .accessibilityHidden(true)
                         }
                         Text(sound.displayName)
                     }
@@ -293,7 +309,8 @@ public struct PrayerTimesView: View {
                         soundRaw = sound.rawValue
                         AdhanPreviewPlayer.shared.play(sound)
                     }
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
                 }
             }
         }
@@ -312,7 +329,8 @@ public struct PrayerTimesView: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: liveActivityOn ? "clock.badge.checkmark" : "clock.badge")
-                    .font(.system(size: 15))
+                    .font(.noorSystemScaled(15))
+                    .accessibilityHidden(true)
                     .foregroundStyle(liveActivityOn ? NoorColor.accentGold : NoorColor.accentPrimary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Live countdown")
@@ -328,11 +346,13 @@ public struct PrayerTimesView: View {
                     .labelsHidden()
                     .allowsHitTesting(false)
                     .tint(NoorColor.accentPrimary)
+                    .accessibilityHidden(true)
             }
             .padding(16)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityValue(liveActivityOn ? Text("On") : Text("Off"))
         .noorCard()
         #endif
     }
@@ -343,7 +363,8 @@ public struct PrayerTimesView: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "speaker.wave.2")
-                    .font(.system(size: 15))
+                    .font(.noorSystemScaled(15))
+                    .accessibilityHidden(true)
                     .foregroundStyle(NoorColor.accentPrimary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Adhan sound")
@@ -355,7 +376,8 @@ public struct PrayerTimesView: View {
                 }
                 Spacer()
                 Image(systemName: "chevron.forward")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.noorSystemScaled(13, weight: .semibold))
+                    .accessibilityHidden(true)
                     .foregroundStyle(NoorColor.inkSecondary.opacity(0.6))
             }
             .padding(16)
@@ -372,7 +394,8 @@ public struct PrayerTimesView: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "moon.stars")
-                    .font(.system(size: 15))
+                    .font(.noorSystemScaled(15))
+                    .accessibilityHidden(true)
                     .foregroundStyle(NoorColor.accentGold)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Nawafil")
@@ -384,7 +407,8 @@ public struct PrayerTimesView: View {
                 }
                 Spacer()
                 Image(systemName: "chevron.forward")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.noorSystemScaled(13, weight: .semibold))
+                    .accessibilityHidden(true)
                     .foregroundStyle(NoorColor.inkSecondary.opacity(0.6))
             }
             .padding(16)
@@ -400,7 +424,8 @@ public struct PrayerTimesView: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: "gearshape")
-                    .font(.system(size: 15))
+                    .font(.noorSystemScaled(15))
+                    .accessibilityHidden(true)
                     .foregroundStyle(NoorColor.accentPrimary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Prayer settings")
@@ -412,7 +437,8 @@ public struct PrayerTimesView: View {
                 }
                 Spacer()
                 Image(systemName: "chevron.forward")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.noorSystemScaled(13, weight: .semibold))
+                    .accessibilityHidden(true)
                     .foregroundStyle(NoorColor.inkSecondary.opacity(0.6))
             }
             .padding(16)

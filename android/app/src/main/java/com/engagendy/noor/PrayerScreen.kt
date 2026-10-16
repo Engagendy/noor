@@ -5,6 +5,12 @@ import android.media.MediaPlayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -245,7 +251,8 @@ private fun WeekStrip(now: Date, dayOffset: Int, onSelect: (Int) -> Unit) {
                     .background(
                         if (selected) NoorColor.accentPrimary else NoorColor.bgPrimary,
                         RoundedCornerShape(12.dp))
-                    .clickable { onSelect(offset) }
+                    .selectable(selected = selected, onClick = { onSelect(offset) })
+                    .heightIn(min = 48.dp)
                     .padding(vertical = 8.dp)
             ) {
                 Text(weekdayFormat.format(date.time), fontSize = 12.sp,
@@ -260,12 +267,17 @@ private fun WeekStrip(now: Date, dayOffset: Int, onSelect: (Int) -> Unit) {
 }
 
 @Composable
-private fun BellToggle(on: Boolean, onClick: () -> Unit) {
+private fun BellToggle(on: Boolean, prayerName: String, onClick: () -> Unit) {
+    // A switch to TalkBack ("Dhuhr adhan alert, on, switch"), 48dp target.
     Icon(
         painterResource(if (on) R.drawable.ic_bell else R.drawable.ic_bell_off),
-        contentDescription = stringResource(R.string.g1_bell),
+        contentDescription = stringResource(R.string.feat_a11y_bell_for, prayerName),
         tint = if (on) NoorColor.accentPrimary else NoorColor.inkSecondary.copy(alpha = 0.5f),
-        modifier = Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onClick).padding(13.dp))
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .toggleable(value = on, role = Role.Switch, onValueChange = { onClick() })
+            .padding(15.dp))
 }
 
 /// `isSunrise`: Shorouk is a boundary, not a prayer — a sun glyph instead
@@ -281,9 +293,17 @@ private fun TimelineRow(
 ) {
     Column {
         HorizontalDivider(color = NoorColor.inkSecondary.copy(alpha = 0.15f))
+        // One TalkBack stop per prayer — "Asr, 15:30, passed" — with the
+        // bell as its own switch after it.
+        val passedLabel = stringResource(R.string.feat_a11y_passed)
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 9.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 9.dp)
+                .semantics(mergeDescendants = true) {
+                    if (passed) stateDescription = passedLabel
+                }
         ) {
             if (isSunrise) {
                 Icon(painterResource(R.drawable.ic_sun), contentDescription = null,
@@ -305,7 +325,7 @@ private fun TimelineRow(
                  modifier = Modifier.weight(1f))
             Text(timeString, fontSize = 15.sp,
                  color = NoorColor.inkSecondary.copy(alpha = if (passed) 0.6f else 1f))
-            BellToggle(on = bellOn, onClick = onBell)
+            BellToggle(on = bellOn, prayerName = entry.displayName(), onClick = onBell)
         }
     }
 }
@@ -358,7 +378,9 @@ private fun NextPrayerCard(
             .border(1.dp, NoorColor.accentPrimary.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
             .padding(18.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // Read as one: "Dhuhr, next · in 1 h 20 min, 12:15", then the bell.
+        Row(verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.semantics(mergeDescendants = true) {}) {
             Box(Modifier.size(10.dp).background(NoorColor.accentPrimary, CircleShape))
             Spacer(Modifier.width(10.dp))
             Text(entry.displayName(), fontSize = 19.sp, fontWeight = FontWeight.SemiBold,
@@ -370,7 +392,7 @@ private fun NextPrayerCard(
                  color = NoorColor.accentPrimary, modifier = Modifier.weight(1f))
             Text(timeString, fontSize = 19.sp, fontWeight = FontWeight.SemiBold,
                  color = NoorColor.inkPrimary)
-            BellToggle(on = bellOn, onClick = onBell)
+            BellToggle(on = bellOn, prayerName = entry.displayName(), onClick = onBell)
         }
         Spacer(Modifier.height(10.dp))
         // Sound chips: tapping stores the choice AND plays a preview.
@@ -391,7 +413,8 @@ private fun NextPrayerCard(
                                 if (on) NoorColor.accentPrimary.copy(alpha = 0.5f)
                                 else NoorColor.inkSecondary.copy(alpha = 0.25f),
                                 RoundedCornerShape(50))
-                        .clickable { onSound(choice) }
+                        .selectable(selected = on, role = Role.RadioButton) { onSound(choice) }
+                        .heightIn(min = 44.dp)
                         .padding(horizontal = 13.dp, vertical = 7.dp)
                 ) {
                     if (choice.rawRes != null) {
@@ -463,7 +486,7 @@ private fun AdhanSoundSheet(
                         .background(
                             if (on) NoorColor.stateReciting else NoorColor.bgPrimary,
                             RoundedCornerShape(12.dp))
-                        .clickable { onSelect(choice) }
+                        .selectable(selected = on, role = Role.RadioButton) { onSelect(choice) }
                         .padding(horizontal = 12.dp, vertical = 12.dp)
                 ) {
                     Icon(

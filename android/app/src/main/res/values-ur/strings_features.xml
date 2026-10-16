@@ -89,4 +89,18 @@
     <string name="feat_qdl_section">آف لائن تلاوت</string>
     <string name="feat_qdl_by_reciter">قاری کے لحاظ سے تلاوتیں</string>
     <string name="feat_qdl_reciter">قاری</string>
+    <!-- Accessibility (TalkBack) labels -->
+    <string name="feat_a11y_ayah_actions">آیت کے اختیارات</string>
+    <string name="feat_a11y_ayah_actions_n">آیت %1$s کے اختیارات</string>
+    <string name="feat_a11y_reveal_ayah">آیت دکھائیں</string>
+    <string name="feat_a11y_reader_options">پڑھنے کے اختیارات</string>
+    <string name="feat_a11y_decrease">%1$s، کم کریں</string>
+    <string name="feat_a11y_increase">%1$s، بڑھائیں</string>
+    <string name="feat_a11y_choose_reciter">قاری منتخب کریں</string>
+    <string name="feat_a11y_loading">لوڈ ہو رہا ہے</string>
+    <string name="feat_a11y_playing">چل رہا ہے</string>
+    <string name="feat_a11y_paused">موقوف</string>
+    <string name="feat_a11y_sleep_minutes">%1$s منٹ بعد روکیں</string>
+    <string name="feat_a11y_bell_for">%1$s اذان کی اطلاع</string>
+    <string name="feat_a11y_passed">گزر گیا</string>
 </resources>

@@ -15,6 +15,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
@@ -166,6 +172,15 @@ fun QiblaScreen(onClose: () -> Unit) {
 
     val green = NoorColor.accentPrimary
     val gold = NoorColor.accentGold
+    // TalkBack: the drawn dial is one element whose state is the live
+    // instruction ("Turn right, 23°" / "Facing the Qibla" / the bearing).
+    val compassLabel = stringResource(R.string.g1_qibla)
+    val compassState = when {
+        isAligned -> stringResource(R.string.g1_facing_qibla)
+        hasCompass -> "${stringResource(if (smoothTurn >= 0) R.string.g1_turn_right else R.string.g1_turn_left)}, " +
+            "°${abs(smoothTurn).roundToInt().localizedDigits()}"
+        else -> "°${bearing.roundToInt().localizedDigits()} ${stringResource(R.string.g1_bearing_true_north)}"
+    }
 
     Column(
         Modifier.fillMaxSize().background(NoorColor.bgPrimary),
@@ -180,7 +195,7 @@ fun QiblaScreen(onClose: () -> Unit) {
                  color = NoorColor.inkPrimary)
             Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.g1_close),
                  tint = NoorColor.inkSecondary,
-                 modifier = Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onClose).padding(10.dp))
+                 modifier = Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onClose).padding(12.dp))
         }
         Spacer(Modifier.height(8.dp))
         Text(locationLabel, fontSize = 13.sp, color = NoorColor.inkSecondary)
@@ -188,7 +203,13 @@ fun QiblaScreen(onClose: () -> Unit) {
 
         // Compass never mirrors, even in RTL.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Box(Modifier.size(330.dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.size(330.dp).clearAndSetSemantics {
+                    contentDescription = compassLabel
+                    stateDescription = compassState
+                },
+                contentAlignment = Alignment.Center
+            ) {
                 // The Kaaba — the target, fixed at the top, centered on the
                 // dial axis exactly like iOS (offset -150 from center).
                 Text("🕋", fontSize = 44.sp,
@@ -261,12 +282,15 @@ fun QiblaScreen(onClose: () -> Unit) {
         Spacer(Modifier.height(10.dp))
         when {
             isAligned -> Text(stringResource(R.string.g1_facing_qibla), fontSize = 24.sp,
-                fontWeight = FontWeight.SemiBold, color = green)
+                fontWeight = FontWeight.SemiBold, color = green,
+                // Announced as it happens, without moving TalkBack focus.
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             hasCompass -> {
                 Text(if (smoothTurn >= 0) stringResource(R.string.g1_turn_right)
                      else stringResource(R.string.g1_turn_left),
                      fontSize = 22.sp, fontWeight = FontWeight.SemiBold,
-                     color = NoorColor.inkPrimary)
+                     color = NoorColor.inkPrimary,
+                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 Spacer(Modifier.height(5.dp))
                 Text("°${abs(smoothTurn).roundToInt().localizedDigits()}",
                      fontSize = 16.sp, color = NoorColor.inkSecondary)

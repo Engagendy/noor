@@ -489,9 +489,11 @@ public struct SurahReaderView: View {
                 Spacer()
                 VStack(spacing: 0) {
                     Text(verbatim: titleSurah?.displayName(arabicUI: isArabicUI) ?? "")
-                        .font(isArabicUI ? NoorFont.quran(size: 16) : .system(size: 15, weight: .semibold))
+                        .font(isArabicUI ? NoorFont.quran(size: 16) : .noorScaled(15, weight: .semibold))
                         .foregroundStyle(NoorColor.inkPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityAddTraits(.isHeader)
                     Button {
                         if mode != .ayah { showGoToPage = true }
                     } label: {
@@ -509,7 +511,11 @@ public struct SurahReaderView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .frame(minHeight: 22)
                     .accessibilityLabel("Go to page")
+                    .accessibilityValue(mode != .ayah && currentPage > 0
+                        ? Text("Juz \(viewModel.juz(forPage: currentPage)) · Page \(currentPage)")
+                        : Text("Juz \(viewModel.juz)"))
                 }
                 Spacer()
                 if let player {
@@ -527,7 +533,7 @@ public struct SurahReaderView: View {
                               ? "pause.fill" : "play.fill")
                             .font(.noorScaled(16))
                             .foregroundStyle(NoorColor.accentPrimary)
-                            .frame(width: 36, height: 40)
+                            .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -535,7 +541,7 @@ public struct SurahReaderView: View {
                                         ? "Pause" : "Play recitation")
                 }
                 readerMenu
-                    .frame(width: 40, height: 40)
+                    .frame(width: 44, height: 44)
             }
             .opacity(chromeVisible ? 1 : 0)
             // A zero-opacity SwiftUI view still takes taps. Without this the
@@ -617,7 +623,13 @@ public struct SurahReaderView: View {
                 markerLine: marker?.page == page ? marker?.line : nil,
                 hasMarker: marker != nil,
                 onPlaceMarker: { line in placeMarker(page: page, line: line) },
-                onJumpToMarker: jumpToMarker
+                onJumpToMarker: jumpToMarker,
+                ayahTitle: { ref in
+                    let name = viewModel.surahInfo(ref.surahId)?.displayName(arabicUI: isArabicUI) ?? ""
+                    return String(localized: "\(name), ayah \(ref.ayah)")
+                },
+                ayahText: { viewModel.text(surahId: $0.surahId, ayah: $0.ayah) },
+                surahDisplayName: { viewModel.surahInfo($0)?.displayName(arabicUI: isArabicUI) ?? "" }
             ) { refs in
                 let verses = viewModel.sections(forPage: page)
                     .flatMap(\.verses)
@@ -805,6 +817,36 @@ public struct SurahReaderView: View {
         }
         .environment(\.layoutDirection, .leftToRight)  // layout places RTL itself
         .frame(maxWidth: .infinity)
+        // VoiceOver: per-word fragments laid out by hand would be read one
+        // word at a time and, under the LTR layout environment, left to
+        // right. Replace them with one synthetic element per AYAH, in
+        // mushaf order, carrying its DB text and the ayah actions.
+        .accessibilityElement(children: .contain)
+        .accessibilityChildren {
+            VStack(spacing: 0) {
+                ForEach(section.verses) { verse in
+                    flowAyahAccessibility(verse)
+                }
+            }
+        }
+    }
+
+    /// One VoiceOver stop for an ayah of the flow mushaf.
+    private func flowAyahAccessibility(_ verse: Verse) -> some View {
+        let key = verse.surahId * 1000 + verse.ayah
+        let name = viewModel.surahInfo(verse.surahId)?.displayName(arabicUI: isArabicUI) ?? ""
+        var value = AttributedString(viewModel.text(surahId: verse.surahId, ayah: verse.ayah) ?? "")
+        value.languageIdentifier = "ar"
+        return Rectangle()
+            .fill(Color.clear)
+            .accessibilityElement()
+            .accessibilityLabel(Text("\(name), ayah \(verse.ayah)"))
+            .accessibilityValue(Text(value))
+            .accessibilityAddTraits(selectedKey == key || recitingKey == key ? .isSelected : [])
+            .accessibilityAction {
+                selectedKey = selectedKey == key ? nil : key
+            }
+            .accessibilityActions { contextActions(for: verse) }
     }
 
     /// Long-press context menu actions for one ayah.
@@ -990,6 +1032,9 @@ public struct SurahReaderView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Ayah \(verse.ayah)")
         .accessibilityValue(displayText(verse))
+        .accessibilityAddTraits(isSelected || isReciting ? .isSelected : [])
+        // The long-press menu, reachable from the VoiceOver actions rotor.
+        .accessibilityActions { contextActions(for: verse) }
     }
 
     /// The translation line under one ayah — and, when there is not one yet,
@@ -1232,11 +1277,12 @@ public struct SurahReaderView: View {
             Text(verbatim: "Aa")
                 .font(.noorScaled(17, weight: .semibold))
                 .foregroundStyle(showOptions ? NoorColor.accentGold : NoorColor.accentPrimary)
-                .frame(width: 40, height: 40)
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Reader options")
+        .accessibilityAddTraits(showOptions ? .isSelected : [])
         .onChange(of: showTranslation) { _, enabled in
             if enabled {
                 modeRaw = DisplayMode.ayah.rawValue
@@ -1415,7 +1461,9 @@ public struct SurahReaderView: View {
                     quranFontSize = max(NoorMetrics.quranSizeRange.lowerBound, quranFontSize - 2)
                 } label: {
                     Image(systemName: "minus.circle")
-                        .font(.system(size: 22))
+                        .font(.noorSystemScaled(22))
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Smaller")
@@ -1426,7 +1474,9 @@ public struct SurahReaderView: View {
                     quranFontSize = min(NoorMetrics.quranSizeRange.upperBound, quranFontSize + 2)
                 } label: {
                     Image(systemName: "plus.circle")
-                        .font(.system(size: 22))
+                        .font(.noorSystemScaled(22))
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Larger")

@@ -92,4 +92,18 @@
     <string name="feat_qdl_section">التلاوة دون اتصال</string>
     <string name="feat_qdl_by_reciter">التلاوات حسب القارئ</string>
     <string name="feat_qdl_reciter">القارئ</string>
+    <!-- Accessibility (TalkBack) labels -->
+    <string name="feat_a11y_ayah_actions">إجراءات الآية</string>
+    <string name="feat_a11y_ayah_actions_n">إجراءات الآية %1$s</string>
+    <string name="feat_a11y_reveal_ayah">إظهار الآية</string>
+    <string name="feat_a11y_reader_options">خيارات القراءة</string>
+    <string name="feat_a11y_decrease">%1$s، إنقاص</string>
+    <string name="feat_a11y_increase">%1$s، زيادة</string>
+    <string name="feat_a11y_choose_reciter">اختيار القارئ</string>
+    <string name="feat_a11y_loading">جارٍ التحميل</string>
+    <string name="feat_a11y_playing">قيد التشغيل</string>
+    <string name="feat_a11y_paused">متوقف مؤقتًا</string>
+    <string name="feat_a11y_sleep_minutes">الإيقاف بعد %1$s دقيقة</string>
+    <string name="feat_a11y_bell_for">تنبيه أذان %1$s</string>
+    <string name="feat_a11y_passed">انقضت</string>
 </resources>

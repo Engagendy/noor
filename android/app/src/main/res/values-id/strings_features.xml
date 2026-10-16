@@ -89,4 +89,18 @@
     <string name="feat_qdl_section">Tilawah luring</string>
     <string name="feat_qdl_by_reciter">Tilawah per qari</string>
     <string name="feat_qdl_reciter">Qari</string>
+    <!-- Accessibility (TalkBack) labels -->
+    <string name="feat_a11y_ayah_actions">Tindakan ayat</string>
+    <string name="feat_a11y_ayah_actions_n">Tindakan ayat %1$s</string>
+    <string name="feat_a11y_reveal_ayah">Tampilkan ayat</string>
+    <string name="feat_a11y_reader_options">Opsi membaca</string>
+    <string name="feat_a11y_decrease">%1$s, kurangi</string>
+    <string name="feat_a11y_increase">%1$s, tambah</string>
+    <string name="feat_a11y_choose_reciter">Pilih qari</string>
+    <string name="feat_a11y_loading">Memuat</string>
+    <string name="feat_a11y_playing">Sedang diputar</string>
+    <string name="feat_a11y_paused">Dijeda</string>
+    <string name="feat_a11y_sleep_minutes">Berhenti setelah %1$s menit</string>
+    <string name="feat_a11y_bell_for">Pengingat azan %1$s</string>
+    <string name="feat_a11y_passed">Sudah lewat</string>
 </resources>

@@ -2,6 +2,11 @@ package com.engagendy.noor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -159,7 +164,9 @@ private fun TranslationSummaryRow(expanded: Boolean, onClick: () -> Unit) {
 private fun SectionHeader(title: String) {
     Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
          color = NoorColor.inkSecondary,
-         modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 6.dp))
+         modifier = Modifier
+             .padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 6.dp)
+             .semantics { heading() })
 }
 
 @Composable
@@ -178,7 +185,9 @@ private fun ReciterRow(reciter: ReciterA, onDismiss: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable { NoorPlayer.selectReciter(reciter); onDismiss() }
+            .selectable(selected = selected, role = Role.RadioButton) {
+                NoorPlayer.selectReciter(reciter); onDismiss()
+            }
             .background(
                 if (selected) NoorColor.stateReciting
                 else NoorColor.bgPrimary,
@@ -193,7 +202,9 @@ private fun ReciterRow(reciter: ReciterA, onDismiss: () -> Unit) {
                 tint = NoorColor.accentPrimary,
                 modifier = Modifier.size(20.dp))
         } else {
-            Text(reciter.flag, fontSize = 20.sp)
+            // Decorative: the name says who it is; TalkBack would
+            // otherwise read out "flag: …" before every reciter.
+            Text(reciter.flag, fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics {})
         }
         Column(Modifier.weight(1f)) {
             Text(reciter.localizedName, fontSize = 15.sp,
@@ -222,7 +233,9 @@ private fun TranslationRow(voice: TranslationVoice, onSelected: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable { NoorPlayer.selectTranslation(voice); onSelected() }
+            .selectable(selected = selected, role = Role.RadioButton) {
+                NoorPlayer.selectTranslation(voice); onSelected()
+            }
             .background(
                 if (selected) NoorColor.stateReciting
                 else NoorColor.bgPrimary,

@@ -6,6 +6,11 @@ import android.icu.util.ULocale
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -203,22 +208,22 @@ private fun TodayHeader(now: Date, onCalendar: () -> Unit, onSettings: () -> Uni
             tint = NoorColor.accentPrimary,
             modifier = Modifier
                 .padding(start = 6.dp)
-                .size(44.dp)
+                .size(48.dp)
                 .clip(CircleShape)
                 .background(NoorColor.accentPrimary.copy(alpha = 0.12f), CircleShape)
                 .clickable(onClick = onCalendar)
-                .padding(11.dp))
+                .padding(13.dp))
         Icon(
             painterResource(R.drawable.ic_gear),
             contentDescription = stringResource(R.string.g1_settings),
             tint = NoorColor.inkSecondary,
             modifier = Modifier
                 .padding(start = 6.dp)
-                .size(44.dp)
+                .size(48.dp)
                 .clip(CircleShape)
                 .background(NoorColor.inkPrimary.copy(alpha = 0.06f), CircleShape)
                 .clickable(onClick = onSettings)
-                .padding(11.dp))
+                .padding(13.dp))
     }
     Text(stringResource(R.string.g1_salam), fontSize = 28.sp, fontWeight = FontWeight.Bold,
          color = NoorColor.inkPrimary,
@@ -463,7 +468,7 @@ private fun ContinueReadingCard(openResume: () -> Unit) {
             // Clip before clickable so the ripple stays inside the circle.
             modifier = Modifier
                 .padding(start = 6.dp)
-                .size(44.dp)
+                .size(48.dp)
                 .clip(CircleShape)
                 .clickable { scope.launch { playFromResumePoint(context) } }
         ) {
@@ -610,7 +615,10 @@ private fun KhatmahCard(openPage: (Int) -> Unit) {
                     tint = NoorColor.inkSecondary,
                     modifier = Modifier
                         .padding(start = 4.dp)
+                        // 48dp touch target around the 34dp glyph box.
+                        .minimumInteractiveComponentSize()
                         .size(34.dp)
+                        .clip(CircleShape)
                         .clickable { showGoal = true }
                         .padding(8.dp))
             }
@@ -651,6 +659,8 @@ private fun KhatmahCard(openPage: (Int) -> Unit) {
                                 KhatmahPlan.start(context, plan.goalDays)
                                 version += 1
                             }
+                            .heightIn(min = 44.dp)
+                            .wrapContentHeight(Alignment.CenterVertically)
                             .padding(horizontal = 14.dp, vertical = 7.dp))
                 }
                 left == 0 -> Text(
@@ -748,7 +758,7 @@ private fun KhatmahGoalDialog(
                             .background(
                                 if (on) NoorColor.accentPrimary else NoorColor.bgElevated,
                                 RoundedCornerShape(12.dp))
-                            .clickable { days = preset }
+                            .selectable(selected = on) { days = preset }
                             .padding(vertical = 12.dp))
                 }
             }
@@ -761,13 +771,16 @@ private fun KhatmahGoalDialog(
                     Text(stringResource(R.string.g1_reached_page, reachedPage.localizedDigits()),
                          fontSize = 15.sp, color = NoorColor.inkPrimary,
                          modifier = Modifier.weight(1f))
-                    StepperText("−", enabled = reachedPage > 0) {
+                    val reachedLabel = stringResource(R.string.g1_reached_page, reachedPage.localizedDigits())
+                    StepperText("−", stringResource(R.string.feat_a11y_decrease, reachedLabel),
+                                enabled = reachedPage > 0) {
                         reachedPage -= 1
                         KhatmahPlan.prefs(context).edit()
                             .putInt("khatmah.page", minOf(reachedPage + 1, 604)).apply()
                         onPageChanged()
                     }
-                    StepperText("+", enabled = reachedPage < 604) {
+                    StepperText("+", stringResource(R.string.feat_a11y_increase, reachedLabel),
+                                enabled = reachedPage < 604) {
                         reachedPage += 1
                         KhatmahPlan.prefs(context).edit()
                             .putInt("khatmah.page", minOf(reachedPage + 1, 604)).apply()
@@ -804,7 +817,7 @@ private fun KhatmahGoalDialog(
 }
 
 @Composable
-private fun StepperText(label: String, enabled: Boolean, onClick: () -> Unit) {
+private fun StepperText(label: String, description: String, enabled: Boolean, onClick: () -> Unit) {
     Text(
         label,
         fontSize = 18.sp,
@@ -813,10 +826,13 @@ private fun StepperText(label: String, enabled: Boolean, onClick: () -> Unit) {
                 else NoorColor.inkSecondary.copy(alpha = 0.4f),
         modifier = Modifier
             .padding(start = 8.dp)
+            // 48dp touch target around the 32dp disc.
+            .minimumInteractiveComponentSize()
             .size(32.dp)
             .clip(CircleShape)
             .background(NoorColor.bgElevated, CircleShape)
             .clickable(enabled = enabled, onClick = onClick)
+            .semantics { contentDescription = description }
             .padding(top = 3.dp))
 }
 
@@ -1127,6 +1143,8 @@ private fun OnThisDayCard(
                      .clip(CircleShape)
                      .background(NoorColor.accentPrimary, CircleShape)
                      .clickable { openEventDetail(first) }
+                     .heightIn(min = 44.dp)
+                     .wrapContentHeight(Alignment.CenterVertically)
                      .padding(horizontal = 14.dp, vertical = 6.dp))
             Text(stringResource(R.string.g1_all_events), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold,
                  color = NoorColor.accentPrimary,
@@ -1134,6 +1152,8 @@ private fun OnThisDayCard(
                      .clip(CircleShape)
                      .background(NoorColor.accentPrimary.copy(alpha = 0.1f), CircleShape)
                      .clickable(onClick = openAllEvents)
+                     .heightIn(min = 44.dp)
+                     .wrapContentHeight(Alignment.CenterVertically)
                      .padding(horizontal = 14.dp, vertical = 6.dp))
         }
     }
@@ -1153,6 +1173,10 @@ private fun ProgressBar(
             .fillMaxWidth()
             .height(height)
             .background(NoorColor.inkPrimary.copy(alpha = 0.07f), CircleShape)
+            // TalkBack reads it as a progress bar ("40 percent").
+            .semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(fraction.coerceIn(0f, 1f), 0f..1f)
+            }
     ) {
         Box(
             Modifier

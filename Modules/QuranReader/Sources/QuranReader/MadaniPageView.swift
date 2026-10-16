@@ -27,6 +27,13 @@ struct MadaniPageView: View {
     var onPlaceMarker: ((PageLine) -> Void)?
     /// Tap on the parked ribbon of a page that does not hold the marker.
     var onJumpToMarker: (() -> Void)?
+    /// VoiceOver label of an ayah on this page ("Al-Baqarah, ayah 5").
+    var ayahTitle: (PageLine.Ref) -> String = { String(localized: "Ayah \($0.ayah)") }
+    /// VoiceOver value of an ayah: its verified text from the bundled DB
+    /// (the page-font glyph codes are not readable text). Never generated.
+    var ayahText: (PageLine.Ref) -> String? = { _ in nil }
+    /// Surah name read by VoiceOver on a surah's header row.
+    var surahDisplayName: (Int) -> String = { _ in "" }
     /// Long-pressing a line reports exactly the ayat on that line.
     var onLongPressLine: (([PageLine.Ref]) -> Void)?
 
@@ -319,6 +326,7 @@ struct MadaniPageView: View {
                                     .minimumScaleFactor(0.5)
                                     .frame(maxWidth: .infinity)
                                     .frame(height: rowHeight)
+                                    .accessibilityHidden(true)
                             case .basmala:
                                 Text(verbatim: basmala ?? "")
                                     .font(NoorFont.quran(size: rowHeight * 0.45))
@@ -327,6 +335,7 @@ struct MadaniPageView: View {
                                     .minimumScaleFactor(0.5)
                                     .frame(maxWidth: .infinity)
                                     .frame(height: rowHeight)
+                                    .accessibilityHidden(true)
                             case .words:
                                 justifiedLine(line,
                                               fontSize: fontSize,
@@ -341,7 +350,10 @@ struct MadaniPageView: View {
                                     )
                                     .contentShape(Rectangle())
                                     .onLongPressGesture { onLongPressLine?(line.ayahRefs) }
-                                    .accessibilityLabel(lineLabel(line))
+                                    // Glyph codes are unreadable: VoiceOver
+                                    // gets one element per AYAH from the
+                                    // overlay below instead.
+                                    .accessibilityHidden(true)
                             }
                         }
                     }
@@ -351,6 +363,11 @@ struct MadaniPageView: View {
                     .onTapGesture { onTap?() }
                     // Rows are centred as a block, so a row's top is pure
                     // geometry off that offset (the long-press math too).
+                    .overlay(alignment: .topLeading) {
+                        ayahAccessibilityLayer(
+                            rowHeight: rowHeight,
+                            top: (geometry.size.height - rowHeight * CGFloat(lines.count)) / 2)
+                    }
                     .overlay(alignment: .topLeading) {
                         markerRibbon(
                             rowHeight: rowHeight,
@@ -403,7 +420,104 @@ struct MadaniPageView: View {
             await fontStore.ensure(page: page + 1)
             await fontStore.ensure(page: page - 1)
         }
+        .accessibilityElement(children: .contain)
         .accessibilityLabel("Page \(page)")
+    }
+
+    /// One VoiceOver stop in the overlay: a surah header row or an ayah.
+    private struct AccessibleItem: Identifiable {
+        let id: String
+        let firstRow: Int
+        var lastRow: Int
+        let header: Int?
+        let ref: PageLine.Ref?
+        var isBasmala = false
+    }
+
+    /// Headers and ayat in reading order, each spanning the rows it is
+    /// printed on (an ayah may start mid-line and run over several lines).
+    private var accessibleItems: [AccessibleItem] {
+        var items: [AccessibleItem] = []
+        var index: [PageLine.Ref: Int] = [:]
+        for (row, line) in lines.enumerated() {
+            switch line.kind {
+            case .surahHeader(let surahId):
+                items.append(AccessibleItem(id: "h\(surahId)", firstRow: row, lastRow: row,
+                                            header: surahId, ref: nil))
+            case .surahHeaderWithBasmala(let surahId):
+                items.append(AccessibleItem(id: "h\(surahId)", firstRow: row, lastRow: row,
+                                            header: surahId, ref: nil))
+                items.append(AccessibleItem(id: "b\(row)", firstRow: row, lastRow: row,
+                                            header: nil, ref: nil, isBasmala: true))
+            case .basmala:
+                items.append(AccessibleItem(id: "b\(row)", firstRow: row, lastRow: row,
+                                            header: nil, ref: nil, isBasmala: true))
+            case .words:
+                for ref in line.ayahRefs {
+                    if let existing = index[ref] {
+                        items[existing].lastRow = row
+                    } else {
+                        index[ref] = items.count
+                        items.append(AccessibleItem(id: "\(ref.surahId):\(ref.ayah)", firstRow: row,
+                                                    lastRow: row, header: nil, ref: ref))
+                    }
+                }
+            }
+        }
+        return items
+    }
+
+    /// Invisible VoiceOver layer over the drawn page: one element per ayah,
+    /// framed over the rows it occupies, read in mushaf order (sort
+    /// priority, since two short ayat can share a row and a frame top).
+    /// Touches pass straight through to the page; the visual rendering is
+    /// untouched.
+    private func ayahAccessibilityLayer(rowHeight: CGFloat, top: CGFloat) -> some View {
+        let items = accessibleItems
+        return ZStack(alignment: .topLeading) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { position, item in
+                let element = Rectangle()
+                    .fill(Color.clear)
+                    .frame(height: rowHeight * CGFloat(item.lastRow - item.firstRow + 1))
+                    .frame(maxWidth: .infinity)
+                    .offset(y: top + rowHeight * CGFloat(item.firstRow))
+                    .accessibilitySortPriority(Double(items.count - position))
+                if let surahId = item.header {
+                    element
+                        .accessibilityElement()
+                        .accessibilityLabel(Text(verbatim: surahDisplayName(surahId)))
+                        .accessibilityAddTraits(.isHeader)
+                } else if let ref = item.ref {
+                    element
+                        .accessibilityElement()
+                        .accessibilityLabel(Text(verbatim: ayahTitle(ref)))
+                        .accessibilityValue(ayahValue(ref))
+                        .accessibilityAddTraits(
+                            highlightKey == ref.surahId * 1000 + ref.ayah ? .isSelected : [])
+                        .accessibilityHint("Double-tap for ayah actions")
+                        .accessibilityAction { onLongPressLine?([ref]) }
+                } else if item.isBasmala, let basmala {
+                    element
+                        .accessibilityElement()
+                        .accessibilityLabel(arabic(basmala))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// The ayah's DB text, tagged Arabic so VoiceOver reads it with an
+    /// Arabic voice under any interface language.
+    private func ayahValue(_ ref: PageLine.Ref) -> Text {
+        arabic(ayahText(ref) ?? "")
+    }
+
+    private func arabic(_ string: String) -> Text {
+        var text = AttributedString(string)
+        text.languageIdentifier = "ar"
+        return Text(text)
     }
 
 }

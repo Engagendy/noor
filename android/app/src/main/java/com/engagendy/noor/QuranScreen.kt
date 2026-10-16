@@ -22,7 +22,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.padding
@@ -1054,7 +1062,10 @@ fun ReaderScreen(
                 // title opens go-to-page (mode != .ayah on iOS).
                 modifier = Modifier
                     .weight(1f)
-                    .clickable(enabled = mode != "ayah" && onOpenReference != null) {
+                    .clickable(
+                        enabled = mode != "ayah" && onOpenReference != null,
+                        onClickLabel = stringResource(R.string.g2_go_to_page)
+                    ) {
                         showGoToPage = true
                     }
             ) {
@@ -1078,20 +1089,32 @@ fun ReaderScreen(
                 painterResource(
                     if (NoorPlayer.currentSurah != 0 && NoorPlayer.isPlaying)
                         R.drawable.ic_pause_fill else R.drawable.ic_play_fill),
-                contentDescription = stringResource(R.string.g2_play),
+                contentDescription = stringResource(
+                    if (NoorPlayer.currentSurah != 0 && NoorPlayer.isPlaying)
+                        R.string.g2_pause else R.string.g2_play),
                 tint = NoorColor.accentPrimary,
-                modifier = Modifier.clip(CircleShape).clickable {
+                // 48dp touch target around the 17dp glyph.
+                modifier = Modifier.minimumInteractiveComponentSize().clip(CircleShape).clickable {
                     if (NoorPlayer.currentSurah != 0) NoorPlayer.toggle()
                     else startPlayback(currentSurah)
                 }.padding(10.dp).size(17.dp)
             )
             // "Aa" opens the reader-options floating panel.
+            val readerOptions = stringResource(R.string.feat_a11y_reader_options)
             Text(
                 "Aa",
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = if (showOptions) NoorColor.accentGold else NoorColor.accentPrimary,
-                modifier = Modifier.clip(CircleShape).clickable { showOptions = !showOptions }.padding(10.dp)
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .clip(CircleShape)
+                    .clickable { showOptions = !showOptions }
+                    .padding(10.dp)
+                    .semantics {
+                        contentDescription = readerOptions
+                        selected = showOptions
+                    }
             )
         }
         Box(Modifier.weight(1f)) {
@@ -1350,6 +1373,14 @@ private fun SurahPage(
                         // their memorisation (iOS blur + revealedKeys).
                         val hidden = hifzMode && key !in revealedKeys &&
                             verse.ayah != recitingAyah
+                        // TalkBack: announce the selected/recited ayah, name
+                        // what a double tap does, and keep a hidden (hifz)
+                        // ayah's text unspoken until it is revealed.
+                        val ayahRef = stringResource(
+                            R.string.g2_ayah_ref, surah.displayName(), verse.ayah.localizedDigits())
+                        val tapLabel = stringResource(
+                            if (hidden) R.string.feat_a11y_reveal_ayah
+                            else R.string.feat_a11y_ayah_actions)
                         Column(
                             Modifier
                                 .fillMaxWidth()
@@ -1357,10 +1388,14 @@ private fun SurahPage(
                                 .background(
                                     if (verse.ayah == highlightAyah) NoorColor.stateReciting
                                     else NoorColor.bgPrimary.copy(alpha = 0f))
-                                .clickable {
+                                .clickable(onClickLabel = tapLabel) {
                                     // First tap on a hidden ayah reveals it;
                                     // the actions sheet needs a second tap.
                                     if (hidden) onReveal(key) else onAyahTap(surah, verse)
+                                }
+                                .semantics {
+                                    if (verse.ayah == highlightAyah) selected = true
+                                    if (hidden) contentDescription = ayahRef
                                 }
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
                                 .hifzHidden(hidden)
@@ -1430,6 +1465,7 @@ private fun SurahPage(
                 }
             } else {
                 item("flow") {
+                    val flowActionLabel = stringResource(R.string.feat_a11y_ayah_actions_n)
                     Text(
                         flow,
                         fontFamily = QuranFont,
@@ -1442,6 +1478,17 @@ private fun SurahPage(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 40.dp)
+                            // TalkBack cannot tap inside one long text, so
+                            // every ayah's actions are offered as custom
+                            // actions on it (ayah-by-ayah mode gives one
+                            // focusable node per ayah).
+                            .semantics {
+                                customActions = verses.map { verse ->
+                                    CustomAccessibilityAction(
+                                        flowActionLabel.format(verse.ayah.localizedDigits())
+                                    ) { onAyahTap(surah, verse); true }
+                                }
+                            }
                             .onGloballyPositioned { geometry.flowY = it.positionInRoot().y }
                             .pointerInput(surah.id, flow) {
                                 fun pick(position: Offset) {
@@ -1567,7 +1614,10 @@ fun ReaderOptionsPanel(
                         color = NoorColor.inkSecondary,
                         modifier = Modifier.weight(1f)
                     )
-                    SizeButton("−") { onFontSize((fontSize - 2f).coerceAtLeast(20f)) }
+                    val sizeLabel = stringResource(R.string.g2_quran_text_size)
+                    SizeButton("−", stringResource(R.string.feat_a11y_decrease, sizeLabel)) {
+                        onFontSize((fontSize - 2f).coerceAtLeast(20f))
+                    }
                     Text(
                         fontSize.toInt().localizedDigits(),
                         fontSize = 15.sp,
@@ -1576,7 +1626,9 @@ fun ReaderOptionsPanel(
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 12.dp)
                     )
-                    SizeButton("+") { onFontSize((fontSize + 2f).coerceAtMost(40f)) }
+                    SizeButton("+", stringResource(R.string.feat_a11y_increase, sizeLabel)) {
+                        onFontSize((fontSize + 2f).coerceAtMost(40f))
+                    }
                 }
             }
         }
@@ -1691,7 +1743,8 @@ private fun ModeSegment(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
             .background(if (selected) NoorColor.accentPrimary else NoorColor.bgPrimary)
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .heightIn(min = 48.dp)
             .padding(vertical = 8.dp)
     ) {
         Text(
@@ -1704,14 +1757,21 @@ private fun ModeSegment(
 }
 
 @Composable
-private fun SizeButton(symbol: String, onClick: () -> Unit) {
+private fun SizeButton(symbol: String, description: String, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
+            // 48dp touch target around the 34dp disc.
+            .minimumInteractiveComponentSize()
             .size(34.dp)
             .clip(CircleShape)
             .background(NoorColor.bgPrimary)
             .clickable(onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = description
+                role = Role.Button
+                onClick { onClick(); true }
+            }
     ) {
         Text(symbol, fontSize = 18.sp, color = NoorColor.accentPrimary)
     }

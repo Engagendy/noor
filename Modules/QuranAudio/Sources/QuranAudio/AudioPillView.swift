@@ -33,6 +33,16 @@ public struct AudioPillView: View {
         }
     }
 
+    /// VoiceOver value of the playback-mode button.
+    private var modeName: LocalizedStringKey {
+        switch player.mode {
+        case .continuous: "Continuous"
+        case .repeatAyah: "Repeat ayah"
+        case .pageOnly: "This page only"
+        case .memorize: "Memorize a range"
+        }
+    }
+
     public var body: some View {
         if let current = player.current {
             HStack(spacing: 12) {
@@ -49,7 +59,9 @@ public struct AudioPillView: View {
                         .foregroundStyle(NoorColor.accentPrimary)
                         .frame(width: 38, height: 38)
                         .background(Circle().fill(NoorColor.accentPrimary.opacity(0.15)))
-                        .contentShape(Circle())
+                        // 44 pt target around the 38 pt disc.
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(player.isPlayingTranslation
@@ -125,9 +137,12 @@ public struct AudioPillView: View {
                         }
                     }
                     .frame(width: 40, height: 40)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
                 }
                 .accessibilityLabel(player.isBuffering && player.isPlaying ? "Loading recitation"
                                     : player.isPlaying ? "Pause" : "Play")
+                .accessibilityValue(player.isPlaying ? Text("Playing") : Text("Paused"))
 
                 Button { player.next() } label: {
                     Image(systemName: "forward.fill").font(.system(size: 14))
@@ -144,6 +159,7 @@ public struct AudioPillView: View {
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Playback mode")
+                .accessibilityValue(Text(modeName))
 
                 Button { player.stop() } label: {
                     Image(systemName: "xmark").font(.system(size: 13, weight: .semibold))
@@ -285,6 +301,7 @@ public struct ReciterPickerSheet: View {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 14))
                 .foregroundStyle(NoorColor.inkSecondary)
+                .accessibilityHidden(true)
             TextField("", text: $searchText)
                 .textFieldStyle(.plain)
                 .font(.noorScaled(15))
@@ -308,6 +325,8 @@ public struct ReciterPickerSheet: View {
                         .foregroundStyle(NoorColor.inkSecondary)
                 }
                 .buttonStyle(.plain)
+                .frame(minWidth: 44)
+                .contentShape(Rectangle())
                 .accessibilityLabel("Clear search")
             }
         }
@@ -329,6 +348,7 @@ extension ReciterPickerSheet {
                 if !reciter.flag.isEmpty {
                     Text(verbatim: reciter.flag)
                         .font(.noorScaled(18))
+                        .accessibilityHidden(true)
                 }
                 Text(verbatim: reciter.displayName(arabicUI: isArabicUI))
                     .font(.noorScaled(16, weight: selection == reciter.rawValue ? .semibold : .regular))
@@ -347,12 +367,14 @@ extension ReciterPickerSheet {
                     Image(systemName: "checkmark")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(NoorColor.accentPrimary)
+                        .accessibilityHidden(true)
                 }
             }
             .padding(.vertical, 6)
             .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
+        .accessibilityAddTraits(selection == reciter.rawValue ? .isSelected : [])
         .listRowBackground(Color.clear)
     }
 
@@ -530,6 +552,7 @@ struct PlaybackModeSheet: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(player.mode == option.0 ? .isSelected : [])
                     Divider()
                 }
                 // Playback speed
@@ -537,6 +560,7 @@ struct PlaybackModeSheet: View {
                     Image(systemName: "speedometer")
                         .font(.system(size: 14))
                         .foregroundStyle(NoorColor.inkSecondary)
+                        .accessibilityLabel("Playback speed")
                     ForEach([0.75, 1.0, 1.25, 1.5, 2.0], id: \.self) { speed in
                         let isOn = abs(selectedRate - speed) < 0.01
                         Button {
@@ -550,8 +574,11 @@ struct PlaybackModeSheet: View {
                                 .padding(.vertical, 6)
                                 .background(Capsule().fill(isOn ? NoorColor.accentPrimary : NoorColor.bgElevated))
                                 .foregroundStyle(isOn ? NoorColor.bgPrimary : NoorColor.inkPrimary)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityAddTraits(isOn ? .isSelected : [])
                     }
                     Spacer()
                 }
@@ -560,6 +587,7 @@ struct PlaybackModeSheet: View {
                     Image(systemName: "moon.zzz")
                         .font(.system(size: 14))
                         .foregroundStyle(NoorColor.inkSecondary)
+                        .accessibilityLabel("Sleep timer")
                     ForEach([15, 30, 60], id: \.self) { minutes in
                         Button {
                             player.setSleepTimer(minutes: minutes)
@@ -570,8 +598,11 @@ struct PlaybackModeSheet: View {
                                 .padding(.vertical, 6)
                                 .background(Capsule().fill(NoorColor.bgElevated))
                                 .foregroundStyle(NoorColor.inkPrimary)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(Text("\(minutes) minutes"))
                     }
                     Button {
                         player.stopAfterSurah.toggle()
@@ -582,8 +613,11 @@ struct PlaybackModeSheet: View {
                             .padding(.vertical, 6)
                             .background(Capsule().fill(player.stopAfterSurah ? NoorColor.accentPrimary : NoorColor.bgElevated))
                             .foregroundStyle(player.stopAfterSurah ? NoorColor.bgPrimary : NoorColor.inkPrimary)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(player.stopAfterSurah ? .isSelected : [])
                     if let deadline = player.sleepDeadline {
                         Button {
                             player.setSleepTimer(minutes: nil)
@@ -595,8 +629,12 @@ struct PlaybackModeSheet: View {
                                     .font(.system(size: 12))
                             }
                             .foregroundStyle(NoorColor.accentGold)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("Cancel sleep timer")
                     }
                     Spacer()
                 }
@@ -611,6 +649,7 @@ struct PlaybackModeSheet: View {
                         Spacer()
                         if player.mode == .memorize {
                             Image(systemName: "checkmark")
+                                .accessibilityHidden(true)
                                 .font(.system(size: 14, weight: .semibold))
                         }
                     }

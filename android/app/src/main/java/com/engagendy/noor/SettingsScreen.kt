@@ -10,6 +10,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -580,13 +587,13 @@ private fun NotificationLogSheet(onDismiss: () -> Unit) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.feat_notification_log), fontSize = 17.sp, fontWeight = FontWeight.Bold,
-                     color = NoorColor.inkPrimary)
+                     color = NoorColor.inkPrimary, modifier = Modifier.semantics { heading() })
                 Spacer(Modifier.weight(1f))
                 if (lines.isNotEmpty()) {
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .height(44.dp)
+                            .height(48.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .clickable {
                                 val clipboard = context.getSystemService(ClipboardManager::class.java)
@@ -633,10 +640,16 @@ private fun ToggleRow(
     subtitle: String? = null,
     onChange: (Boolean) -> Unit,
 ) {
+    // The whole row is the switch: TalkBack reads its title with the on/off
+    // state as ONE element, and the label is a 48dp+ target too.
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 16.dp, vertical = 6.dp)
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, fontSize = 15.sp, color = NoorColor.inkPrimary)
@@ -647,7 +660,8 @@ private fun ToggleRow(
         }
         Switch(
             checked = checked,
-            onCheckedChange = onChange,
+            // The row owns the gesture and the accessibility state.
+            onCheckedChange = null,
             colors = SwitchDefaults.colors(
                 checkedTrackColor = NoorColor.accentPrimary,
                 checkedThumbColor = NoorColor.bgElevated))
@@ -687,6 +701,7 @@ private fun NavRow(title: String, value: String? = null, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
+            .heightIn(min = 48.dp)
             .padding(horizontal = 16.dp, vertical = 13.dp)
     ) {
         Text(title, fontSize = 15.sp, color = NoorColor.inkPrimary)
@@ -783,28 +798,31 @@ private fun HijriOffsetRow(title: String, offset: Int, today: String, onChange: 
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(title, fontSize = 15.sp, color = NoorColor.inkPrimary, modifier = Modifier.weight(1f))
             @Composable
-            fun StepButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+            fun StepButton(label: String, description: String, enabled: Boolean, onClick: () -> Unit) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
                         .background(NoorColor.bgPrimary)
                         .clickable(enabled = enabled, onClick = onClick)
+                        .semantics { contentDescription = description }
                 ) {
                     Text(label, fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
                          color = if (enabled) NoorColor.accentPrimary
                                  else NoorColor.inkSecondary.copy(alpha = 0.4f))
                 }
             }
-            StepButton("−", offset > Hijri.OFFSET_RANGE.first) { onChange(offset - 1) }
+            StepButton("−", stringResource(R.string.feat_a11y_decrease, title),
+                       offset > Hijri.OFFSET_RANGE.first) { onChange(offset - 1) }
             Text(
                 (if (offset > 0) "+" else "") + offset.localizedDigits(),
                 fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
                 color = if (offset == 0) NoorColor.inkSecondary else NoorColor.accentPrimary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.width(40.dp))
-            StepButton("+", offset < Hijri.OFFSET_RANGE.last) { onChange(offset + 1) }
+            StepButton("+", stringResource(R.string.feat_a11y_increase, title),
+                       offset < Hijri.OFFSET_RANGE.last) { onChange(offset + 1) }
         }
         Text(today, fontSize = 13.sp, color = NoorColor.inkSecondary,
              modifier = Modifier.padding(top = 4.dp))
@@ -838,7 +856,9 @@ private fun ChoiceRow(
                         .background(
                             if (selected) NoorColor.stateReciting else NoorColor.bgPrimary,
                             RoundedCornerShape(10.dp))
-                        .clickable { onSelect(id) }
+                        .selectable(selected = selected, role = Role.RadioButton) { onSelect(id) }
+                        .heightIn(min = 44.dp)
+                        .wrapContentHeight(Alignment.CenterVertically)
                         .padding(horizontal = 10.dp, vertical = 6.dp))
             }
         }
@@ -859,7 +879,9 @@ private fun FontSizeRow(prefs: android.content.SharedPreferences) {
             Text(stringResource(R.string.g1_quran_font_size), fontSize = 15.sp, color = NoorColor.inkPrimary)
             Text(size.toInt().localizedDigits(), fontSize = 13.sp, color = NoorColor.inkSecondary)
         }
+        val sliderLabel = stringResource(R.string.g1_quran_font_size)
         Slider(
+            modifier = Modifier.semantics { contentDescription = sliderLabel },
             value = size,
             onValueChange = { size = it },
             // Writing on release keeps drags cheap; the drag itself is a
