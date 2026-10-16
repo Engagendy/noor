@@ -14,6 +14,12 @@ public struct AudioPillView: View {
 
     private var isArabicUI: Bool { locale.language.languageCode?.identifier == "ar" }
 
+    /// A Warsh recitation is shown with a badge while it plays (not during the
+    /// translated reading, which has its own voice name).
+    private var showsWarshBadge: Bool {
+        !player.isPlayingTranslation && player.reciter.riwayah == .warsh
+    }
+
     public init(player: QuranAudioPlayer) {
         self.player = player
     }
@@ -54,15 +60,32 @@ public struct AudioPillView: View {
                     // During the translated reading the voice's name replaces
                     // the reciter's.
                     Button { showReciterPicker = true } label: {
-                        Text(verbatim: player.isPlayingTranslation
-                             ? player.translationVoice.displayName(arabicUI: isArabicUI)
-                             : player.reciter.displayName(arabicUI: isArabicUI))
-                            .font(.noorScaled(14, weight: .semibold))
-                            .foregroundStyle(NoorColor.inkPrimary)
-                            .lineLimit(1)
-                            .contentShape(Rectangle())
+                        HStack(spacing: 6) {
+                            Text(verbatim: player.isPlayingTranslation
+                                 ? player.translationVoice.displayName(arabicUI: isArabicUI)
+                                 : player.reciter.displayName(arabicUI: isArabicUI))
+                                .font(.noorScaled(14, weight: .semibold))
+                                .foregroundStyle(NoorColor.inkPrimary)
+                                .lineLimit(1)
+                            // The mushaf text follows Hafs; a Warsh recitation
+                            // differs from it, so say so next to the name.
+                            if showsWarshBadge {
+                                Text("Warsh")
+                                    .font(.noorScaled(10, weight: .semibold))
+                                    .foregroundStyle(NoorColor.accentPrimary)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(Capsule().fill(NoorColor.accentPrimary.opacity(0.15)))
+                            }
+                        }
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(showsWarshBadge
+                                        ? Text("The mushaf text shown follows Hafs; the recitation follows Warsh.")
+                                        : Text(verbatim: player.isPlayingTranslation
+                                               ? player.translationVoice.displayName(arabicUI: isArabicUI)
+                                               : player.reciter.displayName(arabicUI: isArabicUI)))
                     Button { player.requestResync() } label: {
                         Text("\(player.surahTitle) · \(String(localized: "Ayah \(current.ayah)", locale: locale))")
                             .font(.noorScaled(11.5, weight: .medium))

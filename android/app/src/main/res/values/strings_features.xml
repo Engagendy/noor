@@ -63,4 +63,5 @@
     <string name="feat_hijri_today">اليوم: %1$s</string>
     <string name="feat_notification_log">سجل الإشعارات</string>
     <string name="feat_notification_log_empty">لم يصل أي إشعار بعد.</string>
+    <string name="feat_warsh_badge">ورش</string>
 </resources>

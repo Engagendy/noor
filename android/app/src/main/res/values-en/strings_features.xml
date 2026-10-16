@@ -61,4 +61,5 @@
     <string name="feat_hijri_today">Today: %1$s</string>
     <string name="feat_notification_log">Notification log</string>
     <string name="feat_notification_log_empty">No notifications delivered yet.</string>
+    <string name="feat_warsh_badge">Warsh</string>
 </resources>

@@ -60,4 +60,5 @@
     <string name="feat_hijri_today">Bugün: %1$s</string>
     <string name="feat_notification_log">Bildirim günlüğü</string>
     <string name="feat_notification_log_empty">Henüz bildirim alınmadı.</string>
+    <string name="feat_warsh_badge">Verş</string>
 </resources>

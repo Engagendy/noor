@@ -60,4 +60,5 @@
     <string name="feat_hijri_today">আজ: %1$s</string>
     <string name="feat_notification_log">নোটিফিকেশন লগ</string>
     <string name="feat_notification_log_empty">এখনও কোনো নোটিফিকেশন আসেনি।</string>
+    <string name="feat_warsh_badge">ওয়ারশ</string>
 </resources>

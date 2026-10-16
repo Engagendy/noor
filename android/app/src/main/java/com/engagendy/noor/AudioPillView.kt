@@ -83,13 +83,30 @@ fun AudioPillView() {
                      tint = NoorColor.accentPrimary, modifier = Modifier.size(18.dp))
             }
             Column {
-                Text(
-                    NoorPlayer.nowPlayingName,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = NoorColor.inkPrimary,
-                    maxLines = 1
-                )
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        NoorPlayer.nowPlayingName,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = NoorColor.inkPrimary,
+                        maxLines = 1
+                    )
+                    // The mushaf text follows Hafs; a Warsh recitation differs
+                    // from it, so say so next to the name (iOS shows the same).
+                    if (NoorPlayer.reciter.riwayah == Riwayah.WARSH && !NoorPlayer.isPlayingTranslation) {
+                        Text(
+                            stringResource(R.string.feat_warsh_badge),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = NoorColor.accentPrimary,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .background(NoorColor.accentPrimary.copy(alpha = 0.15f), RoundedCornerShape(50))
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
                 // The reference itself is "take me back to what is playing":
                 // after swiping away from the recitation, tapping it returns
                 // the reader to the ayah being recited (the transport buttons
