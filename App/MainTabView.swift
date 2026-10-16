@@ -70,6 +70,8 @@ struct MainTabView: View {
     @AppStorage("app.language") private var appLanguage = "system"
     @AppStorage("prayer.customLabel") private var customLabel = ""
     @AppStorage("fasting.reminders") private var fastingReminders = false
+    /// Shifts the white-days fasting reminders, so it is watched below.
+    @AppStorage(HijriCalendar.offsetKey) private var hijriOffset = 0
     @AppStorage("prayer.prealert") private var preAlertMinutes = 0
     // Manual per-prayer minute offsets: PrayerDay.compute applies them, so
     // a change must reschedule or the adhan fires at the unadjusted time.
@@ -136,7 +138,8 @@ struct MainTabView: View {
                           String(cityId), selectedCityName, selectedCityNameAr,
                           selectedCityCountry, String(selectedCityLat),
                           String(selectedCityLon), selectedCityTz, customLabelAr,
-                          String(athkarAfterSalah), String(athkarAfterSalahMinutes)]))
+                          String(athkarAfterSalah), String(athkarAfterSalahMinutes),
+                          String(hijriOffset)]))
     }
 
     private var mainTabs: some View {

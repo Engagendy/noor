@@ -1,4 +1,5 @@
 import Foundation
+import PrayerTimes
 import UserNotifications
 
 /// Evening-before reminders for sunnah fasting days: Mondays, Thursdays,
@@ -14,12 +15,13 @@ public struct FastingReminderScheduler {
     /// (fireDate, arabic reason, english reason) for the next `days` days.
     public static func plan(from now: Date = .now, days: Int = 10) -> [(Date, String, String)] {
         let gregorian = Calendar.current
-        let hijri = Calendar(identifier: .islamicUmmAlQura)
+        let hijri = HijriCalendar.calendar()
         var result: [(Date, String, String)] = []
         for offset in 1...days {
             guard let day = gregorian.date(byAdding: .day, value: offset, to: now) else { continue }
             let weekday = gregorian.component(.weekday, from: day)
-            let hijriDay = hijri.component(.day, from: day)
+            // White days follow the user's Hijri adjustment (HijriCalendar).
+            let hijriDay = hijri.component(.day, from: HijriCalendar.adjusted(day))
             var reasonAr: String?
             var reasonEn: String?
             if (13...15).contains(hijriDay) {

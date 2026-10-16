@@ -53,4 +53,7 @@
     <string name="feat_marker_place">Placer le marque-page ici</string>
     <string name="feat_marker_remove">Retirer le marque-page</string>
     <string name="feat_marker_page">Marque-page · page %1$s</string>
+    <!-- Hijri date adjustment (Settings › Prayer): Umm al-Qura ± days. -->
+    <string name="feat_hijri_offset">Ajustement de la date hégirienne</string>
+    <string name="feat_hijri_offset_footer">Les dates hégiriennes suivent le calendrier Umm al-Qura. Si votre pays annonce le mois un jour plus tôt ou plus tard, ajustez la date ici ; les rappels de jeûne des jours blancs la suivront.</string>
 </resources>

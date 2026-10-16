@@ -53,4 +53,7 @@
     <string name="feat_marker_place">Okuma işaretini buraya koy</string>
     <string name="feat_marker_remove">Okuma işaretini kaldır</string>
     <string name="feat_marker_page">Okuma işareti · sayfa %1$s</string>
+    <!-- Hijri date adjustment (Settings › Prayer): Umm al-Qura ± days. -->
+    <string name="feat_hijri_offset">Hicri tarih ayarı</string>
+    <string name="feat_hijri_offset_footer">Hicri tarihler Ümmü\'l-Kurâ takvimini izler. Ülkeniz ayı bir gün önce veya sonra ilan ediyorsa tarihi buradan kaydırın; eyyâm-ı bîd oruç hatırlatmaları da buna uyar.</string>
 </resources>

@@ -59,4 +59,7 @@
     <string name="feat_marker_place">Letakkan penanda bacaan di sini</string>
     <string name="feat_marker_remove">Hapus penanda bacaan</string>
     <string name="feat_marker_page">Penanda bacaan · halaman %1$s</string>
+    <!-- Hijri date adjustment (Settings › Prayer): Umm al-Qura ± days. -->
+    <string name="feat_hijri_offset">Penyesuaian tanggal Hijriah</string>
+    <string name="feat_hijri_offset_footer">Tanggal Hijriah mengikuti kalender Umm al-Qura. Jika negara Anda mengumumkan bulan sehari lebih awal atau lebih lambat, sesuaikan tanggalnya di sini; pengingat puasa Ayyamul Bidh akan mengikutinya.</string>
 </resources>

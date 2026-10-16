@@ -53,4 +53,7 @@
     <string name="feat_marker_place">Poner el marcador de lectura aquí</string>
     <string name="feat_marker_remove">Quitar el marcador de lectura</string>
     <string name="feat_marker_page">Marcador de lectura · página %1$s</string>
+    <!-- Hijri date adjustment (Settings › Prayer): Umm al-Qura ± days. -->
+    <string name="feat_hijri_offset">Ajuste de la fecha hiyrí</string>
+    <string name="feat_hijri_offset_footer">Las fechas hiyríes siguen el calendario Umm al-Qura. Si tu país anuncia el mes un día antes o después, ajusta la fecha aquí; los recordatorios de ayuno de los días blancos la seguirán.</string>
 </resources>

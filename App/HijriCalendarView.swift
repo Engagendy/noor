@@ -1,4 +1,5 @@
 import DesignSystem
+import PrayerTimes
 import SwiftUI
 
 /// Hijri month grid (Umm al-Qura): today ringed, sunnah fasting days
@@ -13,9 +14,7 @@ struct HijriCalendarView: View {
     @State private var detailEvent: IslamicEvent?
 
     private var calendar: Calendar {
-        var calendar = Calendar(identifier: .islamicUmmAlQura)
-        calendar.locale = locale
-        return calendar
+        HijriCalendar.calendar(locale: locale)
     }
 
     private struct DayCell: Identifiable {
@@ -28,8 +27,10 @@ struct HijriCalendarView: View {
 
     private func monthStart() -> Date {
         let calendar = self.calendar
-        let components = calendar.dateComponents([.year, .month], from: Date())
-        let start = calendar.date(from: components) ?? Date()
+        // The user's Hijri "today" (Settings › Hijri date adjustment).
+        let today = HijriCalendar.adjusted()
+        let components = calendar.dateComponents([.year, .month], from: today)
+        let start = calendar.date(from: components) ?? today
         return calendar.date(byAdding: .month, value: monthOffset, to: start) ?? start
     }
 
@@ -51,13 +52,16 @@ struct HijriCalendarView: View {
 
         let days: [DayCell] = range.compactMap { day in
             guard let date = calendar.date(byAdding: .day, value: day - 1, to: start) else { return nil }
-            let weekday = Calendar(identifier: .gregorian).component(.weekday, from: date)
+            // The civil day this Hijri date falls on for the user — the
+            // Mon/Thu tint and the cell's date follow the adjustment.
+            let civil = HijriCalendar.gregorian(date)
+            let weekday = Calendar(identifier: .gregorian).component(.weekday, from: civil)
             let isMonThu = weekday == 2 || weekday == 5
             let isWhite = (13...15).contains(day)
             return DayCell(
                 id: day,
-                date: date,
-                isToday: calendar.isDate(date, inSameDayAs: Date()),
+                date: civil,
+                isToday: calendar.isDate(date, inSameDayAs: HijriCalendar.adjusted()),
                 isFastingSunnah: isMonThu || isWhite,
                 events: IslamicEvent.events(day: day, month: hijriMonth))
         }

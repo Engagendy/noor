@@ -105,6 +105,7 @@ private fun SettingsMain(
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     val notificationsEnabled = remember(version) { prefs.getBoolean("notifications.enabled", true) }
     val fastingReminders = remember(version) { prefs.getBoolean("fasting.reminders", false) }
+    val hijriOffset = remember(version) { Hijri.offsetDays }
     val athkarAfterSalah = remember(version) { prefs.getBoolean("athkar.afterSalah", false) }
     val athkarMinutes = remember(version) { prefs.getInt("athkar.afterSalahMinutes", 20) }
     val sound = remember(version) { PrayerPrefs(context).sound }
@@ -259,6 +260,22 @@ private fun SettingsMain(
                 AdhanScheduler.reschedule(context)
             }
             HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
+            // Umm al-Qura ± up to two days, for countries whose moon sighting
+            // differs from Saudi Arabia (iOS "hijri.offset"). The white-days
+            // fasting reminders follow it, hence the reschedule.
+            ChoiceRow(
+                title = stringResource(R.string.feat_hijri_offset),
+                options = Hijri.OFFSET_RANGE.map { days ->
+                    days.toString() to
+                        (if (days > 0) "+" else "") + days.localizedDigits()
+                },
+                selectedId = hijriOffset.toString(),
+                onSelect = { id ->
+                    Hijri.setOffset(context, id.toInt())
+                    version++
+                    AdhanScheduler.reschedule(context)
+                })
+            HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
             // After-salah athkar nudge (iOS "athkar.afterSalah" keys) —
             // scheduled independently of the adhan master toggle.
             ToggleRow(stringResource(R.string.feat_athkar_after_salah), athkarAfterSalah) { on ->
@@ -286,6 +303,7 @@ private fun SettingsMain(
                    onClick = { showAdhanSounds = true })
         }
         Footer(stringResource(R.string.g1_prayer_footer))
+        Footer(stringResource(R.string.feat_hijri_offset_footer))
 
         SectionTitle(stringResource(R.string.g1_section_tools))
         SettingsCard {

@@ -1,5 +1,6 @@
 package com.engagendy.noor
 
+import android.content.Context
 import android.icu.util.Calendar
 import android.icu.util.ULocale
 import androidx.compose.foundation.background
@@ -41,15 +42,54 @@ import java.util.Date
 import kotlinx.coroutines.launch
 
 /// Umm al-Qura hijri arithmetic via ICU — the same calendar the iOS app
-/// uses (Calendar(identifier: .islamicUmmAlQura)).
+/// uses (HijriCalendar in the PrayerTimes module), with the user's day
+/// adjustment applied. Umm al-Qura is Saudi Arabia's official calendar;
+/// countries that rely on local moon sighting (Egypt, Morocco, Pakistan, …)
+/// can run a day ahead or behind it. "hijri.offset" (−2…+2, Settings ›
+/// Prayer) shifts EVERY conversion: the Today header, the calendar grid,
+/// the "on this day" card and the white-days fasting reminders.
 object Hijri {
     private const val LOCALE = "ar-SA@calendar=islamic-umalqura"
+    const val OFFSET_KEY = "hijri.offset"
+    val OFFSET_RANGE = -2..2
 
-    fun calendar(): Calendar = Calendar.getInstance(ULocale(LOCALE))
+    /// Day shift applied to every conversion. Loaded once at process start
+    /// (NoorApplication) so the alarm receiver and widgets see it too, and
+    /// updated by `setOffset` from the Settings click handler.
+    @Volatile var offsetDays: Int = 0
+        private set
 
-    /// (day, month 1-based, year) for a date.
+    fun load(context: Context) {
+        offsetDays = KhatmahPlan.prefs(context).getInt(OFFSET_KEY, 0).coerceIn(OFFSET_RANGE)
+    }
+
+    fun setOffset(context: Context, days: Int) {
+        val clamped = days.coerceIn(OFFSET_RANGE)
+        KhatmahPlan.prefs(context).edit().putInt(OFFSET_KEY, clamped).apply()
+        offsetDays = clamped
+    }
+
+    /// The instant whose Umm al-Qura date is the user's Hijri date for
+    /// `date`. Shifts by civil days (DST-safe), never by 24-hour spans.
+    fun adjusted(date: Date = Date()): Date = shifted(date, offsetDays)
+
+    /// Inverse of `adjusted`: the civil date on which the user's calendar
+    /// shows the Hijri date that Umm al-Qura assigns to `hijriDate`.
+    fun gregorian(hijriDate: Date): Date = shifted(hijriDate, -offsetDays)
+
+    private fun shifted(date: Date, days: Int): Date =
+        if (days == 0) date
+        else java.util.Calendar.getInstance().apply {
+            time = date
+            add(java.util.Calendar.DAY_OF_YEAR, days)
+        }.time
+
+    /// An Umm al-Qura calendar positioned on the user's Hijri "today".
+    fun calendar(): Calendar = Calendar.getInstance(ULocale(LOCALE)).apply { time = adjusted() }
+
+    /// (day, month 1-based, year) of the user's Hijri date for `date`.
     fun components(date: Date = Date()): Triple<Int, Int, Int> {
-        val cal = calendar().apply { time = date }
+        val cal = Calendar.getInstance(ULocale(LOCALE)).apply { time = adjusted(date) }
         return Triple(
             cal.get(Calendar.DAY_OF_MONTH),
             cal.get(Calendar.MONTH) + 1,
@@ -91,7 +131,9 @@ private fun buildMonth(monthOffset: Int): HijriMonth {
     val greg = java.util.Calendar.getInstance()
     val days = (1..dayCount).map { day ->
         cal.set(Calendar.DAY_OF_MONTH, day)
-        val date = cal.time
+        // The civil day this Hijri date falls on for the user — the Mon/Thu
+        // tint and the cell's date follow the adjustment.
+        val date = Hijri.gregorian(cal.time)
         greg.time = date
         val weekday = greg.get(java.util.Calendar.DAY_OF_WEEK)
         val isMonThu = weekday == java.util.Calendar.MONDAY ||

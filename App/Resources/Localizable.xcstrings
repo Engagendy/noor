@@ -9188,6 +9188,134 @@
         }
       }
     },
+    "Hijri date adjustment": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعديل التاريخ الهجري"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "হিজরি তারিখ সমন্বয়"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hijri date adjustment"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuste de la fecha hiyrí"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنظیم تاریخ هجری قمری"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustement de la date hégirienne"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penyesuaian tanggal Hijriah"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pelarasan tarikh Hijrah"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hicri tarih ayarı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہجری تاریخ کی ترمیم"
+          }
+        }
+      }
+    },
+    "Hijri dates follow the Umm al-Qura calendar. If your country announces the month a day earlier or later, shift the date here; the white-days fasting reminders follow it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتبع التواريخ الهجرية تقويم أم القرى. إن أعلنت بلدك الشهر قبله بيوم أو بعده، فعدّل التاريخ هنا؛ وتتبعه تذكيرات صيام الأيام البيض."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "হিজরি তারিখ উম্মুল কুরা ক্যালেন্ডার অনুসরণ করে। আপনার দেশে মাস এক দিন আগে বা পরে ঘোষিত হলে এখানে তারিখ সমন্বয় করুন; আইয়ামে বীজের রোজার রিমাইন্ডারও এটি অনুসরণ করবে।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hijri dates follow the Umm al-Qura calendar. If your country announces the month a day earlier or later, shift the date here; the white-days fasting reminders follow it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las fechas hiyríes siguen el calendario Umm al-Qura. Si tu país anuncia el mes un día antes o después, ajusta la fecha aquí; los recordatorios de ayuno de los días blancos la seguirán."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاریخ‌های هجری قمری از تقویم ام‌القری پیروی می‌کنند. اگر کشور شما ماه را یک روز زودتر یا دیرتر اعلام می‌کند، تاریخ را اینجا تنظیم کنید؛ یادآوری روزهٔ ایام بیض نیز از آن پیروی می‌کند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les dates hégiriennes suivent le calendrier Umm al-Qura. Si votre pays annonce le mois un jour plus tôt ou plus tard, ajustez la date ici ; les rappels de jeûne des jours blancs la suivront."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanggal Hijriah mengikuti kalender Umm al-Qura. Jika negara Anda mengumumkan bulan sehari lebih awal atau lebih lambat, sesuaikan tanggalnya di sini; pengingat puasa Ayyamul Bidh akan mengikutinya."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarikh Hijrah mengikut kalendar Umm al-Qura. Jika negara anda mengumumkan bulan sehari lebih awal atau lewat, laraskan tarikh di sini; peringatan puasa Ayyamul Bidh akan mengikutinya."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hicri tarihler Ümmü'l-Kurâ takvimini izler. Ülkeniz ayı bir gün önce veya sonra ilan ediyorsa tarihi buradan kaydırın; eyyâm-ı bîd oruç hatırlatmaları da buna uyar."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہجری تاریخیں اُمّ القریٰ کیلنڈر کے مطابق ہیں۔ اگر آپ کے ملک میں مہینے کا اعلان ایک دن پہلے یا بعد میں ہوتا ہے تو یہاں تاریخ بدلیں؛ ایامِ بیض کے روزوں کی یاددہانیاں بھی اسی کے مطابق ہوں گی۔"
+          }
+        }
+      }
+    },
     "Hisn al-Muslim recordings": {
       "extractionState": "manual",
       "localizations": {

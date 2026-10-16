@@ -56,4 +56,7 @@
     <string name="feat_marker_place">ضع علامة القراءة هنا</string>
     <string name="feat_marker_remove">إزالة علامة القراءة</string>
     <string name="feat_marker_page">علامة القراءة · صفحة %1$s</string>
+    <!-- Hijri date adjustment (Settings › Prayer): Umm al-Qura ± days. -->
+    <string name="feat_hijri_offset">تعديل التاريخ الهجري</string>
+    <string name="feat_hijri_offset_footer">تتبع التواريخ الهجرية تقويم أم القرى. إن أعلنت بلدك الشهر قبله بيوم أو بعده، فعدّل التاريخ هنا؛ وتتبعه تذكيرات صيام الأيام البيض.</string>
 </resources>

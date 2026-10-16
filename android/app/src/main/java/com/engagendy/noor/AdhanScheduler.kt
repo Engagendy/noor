@@ -11,6 +11,7 @@ import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -80,6 +81,38 @@ object AdhanScheduler {
                Uri.parse("package:${context.packageName}"))
     const val PREALERT_CHANNEL_ID = "prealert"
     const val REMINDER_CHANNEL_ID = "reminders"
+
+    /// Two deliveries of the same prayer's adhan inside this window are one
+    /// adhan: the second is dropped by `claimAdhan`. Prayers are never this
+    /// close to each other, so a real adhan can never be swallowed.
+    private const val DUPLICATE_WINDOW_MS = 3 * 60_000L
+    /// Ring of the last alarm deliveries (newest last), for support: users
+    /// who report a doubled adhan can be read from it.
+    const val LOG_KEY = "adhan.log"
+    private const val LOG_LINES = 40
+
+    /// Records that `prayerKey`'s adhan is being posted now. Returns false —
+    /// and logs the drop — when the same prayer was already posted within
+    /// DUPLICATE_WINDOW_MS, whatever delivered it a second time (a clock
+    /// correction re-arming a just-fired slot, an OEM redelivery, …).
+    fun claimAdhan(context: Context, prayerKey: String, at: Long): Boolean {
+        val prefs = KhatmahPlan.prefs(context)
+        val key = "adhan.lastFired.$prayerKey"
+        val last = prefs.getLong(key, 0L)
+        val duplicate = at - last in 0 until DUPLICATE_WINDOW_MS
+        if (!duplicate) prefs.edit().putLong(key, at).apply()
+        logDelivery(context, (if (duplicate) "DROPPED duplicate " else "adhan ") + prayerKey, at)
+        return !duplicate
+    }
+
+    fun logDelivery(context: Context, what: String, at: Long = System.currentTimeMillis()) {
+        val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(Date(at))
+        val line = "$stamp $what"
+        Log.i("NoorAdhan", line)
+        val prefs = KhatmahPlan.prefs(context)
+        val lines = (prefs.getString(LOG_KEY, null) ?: "").lines().filter { it.isNotBlank() }
+        prefs.edit().putString(LOG_KEY, (lines + line).takeLast(LOG_LINES).joinToString("\n")).apply()
+    }
 
     fun ensureChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -222,6 +255,7 @@ object AdhanScheduler {
                 val enabled = notificationsEnabled && prefs.notificationEnabled(entry.key)
                 // Adhan itself.
                 val adhanPending = pending(adhanCode) {
+                    putExtra("prayerKey", entry.key)
                     putExtra("nameArabic", entry.displayName(context))
                     putExtra("timeString", formatter.format(entry.time))
                 }
@@ -448,6 +482,15 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 .notify("sunrise".hashCode(), notification)
             AdhanScheduler.reschedule(context)
             return
+        }
+        if (!isPreAlert) {
+            // Guard against a doubled adhan (same prayer, seconds apart):
+            // whatever delivered this slot twice, only the first one posts.
+            val prayerKey = intent.getStringExtra("prayerKey") ?: nameArabic
+            if (!AdhanScheduler.claimAdhan(context, prayerKey, System.currentTimeMillis())) {
+                AdhanScheduler.reschedule(context)
+                return
+            }
         }
         val channel = if (isPreAlert) AdhanScheduler.PREALERT_CHANNEL_ID
             else AdhanScheduler.channelId(PrayerPrefs(context).sound)

@@ -128,7 +128,7 @@ struct TodayView: View {
 
     /// Whether it is Ramadan (adds the countdown page).
     private func inRamadan(_ now: Date) -> Bool {
-        Calendar(identifier: .islamicUmmAlQura).component(.month, from: now) == 9
+        HijriCalendar.dayAndMonth(for: now).month == 9
     }
 
     private func pageCount(now: Date) -> Int { inRamadan(now) ? 7 : 6 }
@@ -545,10 +545,10 @@ struct TodayView: View {
     /// back to the next upcoming event.
     @ViewBuilder
     private func onThisDayCard(now: Date) -> some View {
-        let hijri = Calendar(identifier: .islamicUmmAlQura).dateComponents([.day, .month], from: now)
-        let todays = IslamicEvent.events(day: hijri.day ?? 0, month: hijri.month ?? 0)
+        let hijri = HijriCalendar.dayAndMonth(for: now)
+        let todays = IslamicEvent.events(day: hijri.day, month: hijri.month)
         let upcoming = todays.isEmpty
-            ? upcomingEvent(day: hijri.day ?? 0, month: hijri.month ?? 0) : nil
+            ? upcomingEvent(day: hijri.day, month: hijri.month) : nil
         let events = todays.isEmpty ? (upcoming.map { [$0.event] } ?? []) : todays
         if !events.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
@@ -637,12 +637,12 @@ struct TodayView: View {
 
     private func header(now: Date) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            var hijriStyle = Date.FormatStyle(date: .long, calendar: Calendar(identifier: .islamicUmmAlQura))
+            var hijriStyle = Date.FormatStyle(date: .long, calendar: HijriCalendar.calendar())
             let _ = hijriStyle.locale = locale
             var gregStyle = Date.FormatStyle().weekday(.wide).month(.abbreviated).day()
             let _ = gregStyle.locale = locale
             HStack {
-                Text("\(now.formatted(hijriStyle)) · \(now.formatted(gregStyle))")
+                Text("\(HijriCalendar.adjusted(now).formatted(hijriStyle)) · \(now.formatted(gregStyle))")
                     .font(NoorFont.caption)
                     .foregroundStyle(NoorColor.inkSecondary)
                 Spacer()
@@ -836,7 +836,7 @@ struct TodayView: View {
     /// Ramadan: suhoor/iftar countdown, visible only during the month.
     @ViewBuilder
     private func ramadanCard(now: Date) -> some View {
-        let hijri = Calendar(identifier: .islamicUmmAlQura).component(.month, from: now)
+        let hijri = HijriCalendar.dayAndMonth(for: now).month
         if hijri == 9, let day = prayerDay(date: now) {
             let times = Dictionary(uniqueKeysWithValues: day.entries.map { ($0.prayer, $0.time) })
             if let fajr = times[.fajr], let maghrib = times[.maghrib] {

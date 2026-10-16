@@ -53,4 +53,7 @@
     <string name="feat_marker_place">تلاوت کا نشان یہاں لگائیں</string>
     <string name="feat_marker_remove">تلاوت کا نشان ہٹائیں</string>
     <string name="feat_marker_page">تلاوت کا نشان · صفحہ %1$s</string>
+    <!-- Hijri date adjustment (Settings › Prayer): Umm al-Qura ± days. -->
+    <string name="feat_hijri_offset">ہجری تاریخ کی ترمیم</string>
+    <string name="feat_hijri_offset_footer">ہجری تاریخیں اُمّ القریٰ کیلنڈر کے مطابق ہیں۔ اگر آپ کے ملک میں مہینے کا اعلان ایک دن پہلے یا بعد میں ہوتا ہے تو یہاں تاریخ بدلیں؛ ایامِ بیض کے روزوں کی یاددہانیاں بھی اسی کے مطابق ہوں گی۔</string>
 </resources>

@@ -24,6 +24,9 @@ class NoorApplication : Application() {
         // The reading marker is Compose state shared by every reader and the
         // Today card — loaded once, before any of them composes.
         ReadingMarkers.load(this)
+        // The Hijri day adjustment is read by the alarm receiver and the
+        // widgets too, so it is loaded here rather than in MainActivity.
+        Hijri.load(this)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

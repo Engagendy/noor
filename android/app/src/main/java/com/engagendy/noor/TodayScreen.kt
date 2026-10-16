@@ -181,7 +181,8 @@ private fun TodayHeader(now: Date, onCalendar: () -> Unit, onSettings: () -> Uni
             ULocale.forLanguageTag(lang)
                 .setKeywordValue("calendar", "islamic-umalqura"))
         val greg = SimpleDateFormat("EEEE d MMM", Locale.getDefault())
-        "${hijri.format(now)} · ${greg.format(now)}"
+        // The user's Hijri date (Settings › Hijri date adjustment).
+        "${hijri.format(Hijri.adjusted(now))} · ${greg.format(now)}"
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,

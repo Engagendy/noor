@@ -35,6 +35,7 @@ struct SettingsView: View {
     @State private var showZakat = false
     @AppStorage("notifications.enabled") private var notificationsEnabled = false
     @AppStorage("fasting.reminders") private var fastingReminders = false
+    @AppStorage(HijriCalendar.offsetKey) private var hijriOffset = 0
     @AppStorage(AthkarReminderScheduler.enabledKey) private var athkarAfterSalah = false
     @AppStorage(AthkarReminderScheduler.minutesKey) private var athkarAfterSalahMinutes
         = AthkarReminderScheduler.defaultMinutes
@@ -182,6 +183,17 @@ struct SettingsView: View {
                 Toggle(isOn: $fastingReminders) {
                     Text("Sunnah fasting reminders")
                 }
+                // Umm al-Qura ± up to two days, for countries whose moon
+                // sighting differs from Saudi Arabia (HijriCalendar).
+                Picker(selection: $hijriOffset) {
+                    ForEach(Array(HijriCalendar.offsetRange), id: \.self) { days in
+                        Text(days > 0 ? "+\(days)" : "\(days)").tag(days)
+                    }
+                } label: {
+                    Text("Hijri date adjustment")
+                }
+                .pickerStyle(.segmented)
+                .accessibilityLabel("Hijri date adjustment")
                 Toggle(isOn: $athkarAfterSalah) {
                     Text("After-prayer athkar reminder")
                 }
@@ -220,7 +232,10 @@ struct SettingsView: View {
             } header: {
                 Text("Prayer")
             } footer: {
-                Text("Notifications are scheduled on your device for the next 12 days and roll forward automatically. Toggle individual prayers with the bell on the Prayer screen.")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Notifications are scheduled on your device for the next 12 days and roll forward automatically. Toggle individual prayers with the bell on the Prayer screen.")
+                    Text("Hijri dates follow the Umm al-Qura calendar. If your country announces the month a day earlier or later, shift the date here; the white-days fasting reminders follow it.")
+                }
             }
 
             Section {
