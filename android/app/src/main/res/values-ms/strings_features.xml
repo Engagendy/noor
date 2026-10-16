@@ -72,4 +72,21 @@
     <string name="feat_ongoing_remaining">Baki masa</string>
     <string name="feat_channel_nextprayer">Solat seterusnya</string>
     <string name="feat_channel_nextprayer_desc">Kad yang sentiasa kelihatan dengan solat seterusnya dan kiraan detik</string>
+    <string name="feat_qdl_title">Muat turun semua surah</string>
+    <string name="feat_qdl_complete">Semua surah telah dimuat turun</string>
+    <string name="feat_qdl_confirm_title">Muat turun semua surah?</string>
+    <string name="feat_qdl_stop">Hentikan muat turun</string>
+    <string name="feat_qdl_stopping">Berhenti selepas fail semasa…</string>
+    <string name="feat_qdl_progress">Surah %1$s daripada %2$s</string>
+    <string name="feat_qdl_downloaded_size">%1$s telah dimuat turun</string>
+    <string name="feat_qdl_busy">Qari lain sedang dimuat turun: %1$s</string>
+    <string name="feat_qdl_offline">Tersedia di luar talian</string>
+    <string name="feat_qdl_failed">Berhenti di surah %1$s: pelayan audio tidak dapat dicapai. Ketik untuk menyambung.</string>
+    <string name="feat_qdl_on_device">%1$s daripada %2$s surah pada peranti ini</string>
+    <string name="feat_qdl_estimate">Kira-kira %1$s keseluruhan (anggaran)</string>
+    <string name="feat_qdl_confirm_message">Kesemua %1$s surah bacaan %2$s, kira-kira %3$s. Saiznya anggaran. Surah yang sudah ada pada peranti ini dilangkau, dan anda boleh berhenti bila-bila masa.</string>
+    <string name="feat_qdl_mobile_data">Anda menggunakan data mudah alih. Sambung ke Wi-Fi untuk mengelakkan penggunaan pelan data anda.</string>
+    <string name="feat_qdl_section">Bacaan luar talian</string>
+    <string name="feat_qdl_by_reciter">Bacaan mengikut qari</string>
+    <string name="feat_qdl_reciter">Qari</string>
 </resources>

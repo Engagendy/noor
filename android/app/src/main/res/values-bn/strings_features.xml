@@ -72,4 +72,21 @@
     <string name="feat_ongoing_remaining">বাকি সময়</string>
     <string name="feat_channel_nextprayer">পরবর্তী নামাজ</string>
     <string name="feat_channel_nextprayer_desc">পরবর্তী নামাজ ও কাউন্টডাউনসহ সবসময় দৃশ্যমান কার্ড</string>
+    <string name="feat_qdl_title">সব সূরা ডাউনলোড করুন</string>
+    <string name="feat_qdl_complete">সব সূরা ডাউনলোড হয়েছে</string>
+    <string name="feat_qdl_confirm_title">সব সূরা ডাউনলোড করবেন?</string>
+    <string name="feat_qdl_stop">ডাউনলোড থামান</string>
+    <string name="feat_qdl_stopping">বর্তমান ফাইলের পর থামছে…</string>
+    <string name="feat_qdl_progress">%2$s-এর মধ্যে সূরা %1$s</string>
+    <string name="feat_qdl_downloaded_size">%1$s ডাউনলোড হয়েছে</string>
+    <string name="feat_qdl_busy">অন্য একজন কারির ডাউনলোড চলছে: %1$s</string>
+    <string name="feat_qdl_offline">অফলাইনে পাওয়া যাবে</string>
+    <string name="feat_qdl_failed">সূরা %1$s-এ থেমেছে: অডিও সার্ভারে পৌঁছানো যায়নি। আবার শুরু করতে ট্যাপ করুন।</string>
+    <string name="feat_qdl_on_device">এই ডিভাইসে %2$s-এর মধ্যে %1$s টি সূরা</string>
+    <string name="feat_qdl_estimate">মোট প্রায় %1$s (আনুমানিক)</string>
+    <string name="feat_qdl_confirm_message">%2$s-এর কণ্ঠে সব %1$s টি সূরা, প্রায় %3$s। আকারটি আনুমানিক। এই ডিভাইসে আগে থেকে থাকা সূরাগুলো বাদ দেওয়া হবে, আর আপনি যেকোনো সময় থামাতে পারবেন।</string>
+    <string name="feat_qdl_mobile_data">আপনি মোবাইল ডেটায় আছেন। ডেটা প্ল্যান খরচ এড়াতে Wi-Fi-তে যুক্ত হোন।</string>
+    <string name="feat_qdl_section">অফলাইন তিলাওয়াত</string>
+    <string name="feat_qdl_by_reciter">কারি অনুযায়ী তিলাওয়াত</string>
+    <string name="feat_qdl_reciter">কারি</string>
 </resources>

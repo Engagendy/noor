@@ -72,4 +72,21 @@
     <string name="feat_ongoing_remaining">Sisa waktu</string>
     <string name="feat_channel_nextprayer">Salat berikutnya</string>
     <string name="feat_channel_nextprayer_desc">Kartu yang selalu terlihat dengan salat berikutnya dan hitung mundur</string>
+    <string name="feat_qdl_title">Unduh semua surah</string>
+    <string name="feat_qdl_complete">Semua surah telah diunduh</string>
+    <string name="feat_qdl_confirm_title">Unduh semua surah?</string>
+    <string name="feat_qdl_stop">Hentikan unduhan</string>
+    <string name="feat_qdl_stopping">Berhenti setelah berkas ini…</string>
+    <string name="feat_qdl_progress">Surah %1$s dari %2$s</string>
+    <string name="feat_qdl_downloaded_size">%1$s telah diunduh</string>
+    <string name="feat_qdl_busy">Qari lain sedang diunduh: %1$s</string>
+    <string name="feat_qdl_offline">Tersedia secara luring</string>
+    <string name="feat_qdl_failed">Berhenti di surah %1$s: server audio tidak dapat dijangkau. Ketuk untuk melanjutkan.</string>
+    <string name="feat_qdl_on_device">%1$s dari %2$s surah di perangkat ini</string>
+    <string name="feat_qdl_estimate">Sekitar %1$s total (perkiraan)</string>
+    <string name="feat_qdl_confirm_message">Seluruh %1$s surah oleh %2$s, sekitar %3$s. Ukurannya perkiraan. Surah yang sudah ada di perangkat ini dilewati, dan Anda dapat berhenti kapan saja.</string>
+    <string name="feat_qdl_mobile_data">Anda menggunakan data seluler. Sambungkan ke Wi-Fi agar kuota data tidak terpakai.</string>
+    <string name="feat_qdl_section">Tilawah luring</string>
+    <string name="feat_qdl_by_reciter">Tilawah per qari</string>
+    <string name="feat_qdl_reciter">Qari</string>
 </resources>

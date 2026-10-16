@@ -72,4 +72,21 @@
     <string name="feat_ongoing_remaining">Tiempo restante</string>
     <string name="feat_channel_nextprayer">Próxima oración</string>
     <string name="feat_channel_nextprayer_desc">Tarjeta siempre visible con la próxima oración y una cuenta atrás</string>
+    <string name="feat_qdl_title">Descargar todas las suras</string>
+    <string name="feat_qdl_complete">Todas las suras descargadas</string>
+    <string name="feat_qdl_confirm_title">¿Descargar todas las suras?</string>
+    <string name="feat_qdl_stop">Detener la descarga</string>
+    <string name="feat_qdl_stopping">Se detendrá tras el archivo actual…</string>
+    <string name="feat_qdl_progress">Sura %1$s de %2$s</string>
+    <string name="feat_qdl_downloaded_size">%1$s descargados</string>
+    <string name="feat_qdl_busy">Se está descargando otro recitador: %1$s</string>
+    <string name="feat_qdl_offline">Disponible sin conexión</string>
+    <string name="feat_qdl_failed">Se detuvo en la sura %1$s: no se pudo contactar con el servidor de audio. Toca para reanudar.</string>
+    <string name="feat_qdl_on_device">%1$s de %2$s suras en este dispositivo</string>
+    <string name="feat_qdl_estimate">Unos %1$s en total (aproximado)</string>
+    <string name="feat_qdl_confirm_message">Las %1$s suras recitadas por %2$s, unos %3$s. El tamaño es aproximado. Las suras que ya están en este dispositivo se omiten y puedes detener la descarga en cualquier momento.</string>
+    <string name="feat_qdl_mobile_data">Estás usando datos móviles. Conéctate a una red Wi-Fi para no consumir tu plan de datos.</string>
+    <string name="feat_qdl_section">Recitación sin conexión</string>
+    <string name="feat_qdl_by_reciter">Recitaciones por recitador</string>
+    <string name="feat_qdl_reciter">Recitador</string>
 </resources>

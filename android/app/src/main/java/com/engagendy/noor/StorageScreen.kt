@@ -9,12 +9,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +31,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -44,8 +55,15 @@ fun StorageScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var items by remember { mutableStateOf<List<StorageItem>?>(null) }
-    LaunchedEffect(Unit) {
+    // Reciters with audio on disk, largest first.
+    var reciterSizes by remember { mutableStateOf<List<Pair<ReciterA, Long>>>(emptyList()) }
+    // Target of the whole-Quran row; starts on the player's reciter.
+    var downloadReciter by remember { mutableStateOf(NoorPlayer.reciter) }
+    var reciterMenuOpen by remember { mutableStateOf(false) }
+    // Re-measure as a whole-Quran download lands surahs or files are deleted.
+    LaunchedEffect(QuranDownloads.revision) {
         items = withContext(Dispatchers.IO) { scanStorage(context) }
+        reciterSizes = withContext(Dispatchers.IO) { scanReciters(context) }
     }
 
     Column(
@@ -68,6 +86,84 @@ fun StorageScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                      .padding(horizontal = 10.dp, vertical = 6.dp))
         }
 
+        StorageSectionLabel(stringResource(R.string.feat_qdl_section))
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(NoorColor.bgElevated, RoundedCornerShape(14.dp))
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+        ) {
+            // Reciter chooser: any reciter can be made fully offline here.
+            Box {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable(role = Role.Button) { reciterMenuOpen = true }
+                ) {
+                    Text(stringResource(R.string.feat_qdl_reciter), fontSize = 15.sp,
+                         color = NoorColor.inkPrimary, modifier = Modifier.weight(1f))
+                    Text(downloadReciter.localizedName, fontSize = 14.sp,
+                         color = NoorColor.accentPrimary, maxLines = 1)
+                    Icon(painterResource(NoorIcons.chevronForward()), contentDescription = null,
+                         tint = NoorColor.inkSecondary, modifier = Modifier.size(14.dp))
+                }
+                DropdownMenu(
+                    expanded = reciterMenuOpen,
+                    onDismissRequest = { reciterMenuOpen = false },
+                    containerColor = NoorColor.bgElevated,
+                ) {
+                    Reciters.all.forEach { reciter ->
+                        DropdownMenuItem(
+                            text = { Text(reciter.localizedName, color = NoorColor.inkPrimary) },
+                            onClick = { downloadReciter = reciter; reciterMenuOpen = false })
+                    }
+                }
+            }
+            HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
+            WholeQuranDownloadRow(downloadReciter)
+        }
+
+        if (reciterSizes.isNotEmpty()) {
+            StorageSectionLabel(stringResource(R.string.feat_qdl_by_reciter))
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(NoorColor.bgElevated, RoundedCornerShape(14.dp))
+            ) {
+                reciterSizes.forEachIndexed { index, (reciter, bytes) ->
+                    if (index > 0) HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
+                    val deleteLabel = stringResource(R.string.g1_delete) + " · " + reciter.localizedName
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 10.dp, top = 2.dp, bottom = 2.dp)
+                    ) {
+                        Text(reciter.localizedName, fontSize = 15.sp, color = NoorColor.inkPrimary,
+                             modifier = Modifier.weight(1f))
+                        Text(Formatter.formatFileSize(context, bytes),
+                             fontSize = 13.sp, color = NoorColor.inkSecondary)
+                        Text(stringResource(R.string.g1_delete), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                             color = Color(0xFFB3402E),
+                             modifier = Modifier
+                                 .heightIn(min = 48.dp)
+                                 .clip(RoundedCornerShape(8.dp))
+                                 .clickable(role = Role.Button) {
+                                     scope.launch { QuranDownloads.delete(context, reciter) }
+                                 }
+                                 .semantics { contentDescription = deleteLabel }
+                                 .padding(horizontal = 6.dp, vertical = 14.dp))
+                    }
+                }
+            }
+        }
+
+        StorageSectionLabel(null)
         Column(
             Modifier
                 .fillMaxWidth()
@@ -105,10 +201,15 @@ fun StorageScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                          scope.launch {
                                              // Dropping the recitation cache must not
                                              // leave the player holding a deleted file.
-                                             if (item.stopsPlayback) NoorPlayer.stop()
+                                             if (item.stopsPlayback) {
+                                                 NoorPlayer.stop()
+                                                 // Never delete under a running download.
+                                                 QuranDownloads.stop()
+                                             }
                                              if (item.stopsAthkarPlayback) AthkarPlayer.stop()
                                              withContext(Dispatchers.IO) { item.delete() }
                                              items = withContext(Dispatchers.IO) { scanStorage(context) }
+                                             reciterSizes = withContext(Dispatchers.IO) { scanReciters(context) }
                                          }
                                      }
                                      .padding(horizontal = 6.dp, vertical = 8.dp))
@@ -124,6 +225,24 @@ fun StorageScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         Spacer(Modifier.padding(bottom = 24.dp))
     }
 }
+
+/// Section caption above a storage card; null = just spacing.
+@Composable
+private fun StorageSectionLabel(text: String?) {
+    if (text == null) {
+        Spacer(Modifier.padding(top = 12.dp))
+        return
+    }
+    Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = NoorColor.inkSecondary,
+         modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 12.dp, bottom = 6.dp))
+}
+
+/// Per-reciter recitation sizes, largest first. Disk IO — Dispatchers.IO only.
+private fun scanReciters(context: Context): List<Pair<ReciterA, Long>> =
+    Reciters.all
+        .map { it to QuranDownloads.diskBytes(context, it) }
+        .filter { it.second > 0 }
+        .sortedByDescending { it.second }
 
 data class StorageItem(
     val title: Int,       // string resource

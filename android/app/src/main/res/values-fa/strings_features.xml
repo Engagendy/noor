@@ -72,4 +72,21 @@
     <string name="feat_ongoing_remaining">زمان باقی‌مانده</string>
     <string name="feat_channel_nextprayer">نماز بعدی</string>
     <string name="feat_channel_nextprayer_desc">کارت همیشه نمایان با نماز بعدی و شمارش معکوس</string>
+    <string name="feat_qdl_title">دانلود همهٔ سوره‌ها</string>
+    <string name="feat_qdl_complete">همهٔ سوره‌ها دانلود شد</string>
+    <string name="feat_qdl_confirm_title">همهٔ سوره‌ها دانلود شود؟</string>
+    <string name="feat_qdl_stop">توقف دانلود</string>
+    <string name="feat_qdl_stopping">پس از فایل فعلی متوقف می‌شود…</string>
+    <string name="feat_qdl_progress">سورهٔ %1$s از %2$s</string>
+    <string name="feat_qdl_downloaded_size">%1$s دانلود شده</string>
+    <string name="feat_qdl_busy">قاری دیگری در حال دانلود است: %1$s</string>
+    <string name="feat_qdl_offline">به‌صورت آفلاین در دسترس است</string>
+    <string name="feat_qdl_failed">در سورهٔ %1$s متوقف شد: دسترسی به سرور صوتی ممکن نشد. برای ادامه ضربه بزنید.</string>
+    <string name="feat_qdl_on_device">%1$s از %2$s سوره روی این دستگاه</string>
+    <string name="feat_qdl_estimate">در مجموع حدود %1$s (تقریبی)</string>
+    <string name="feat_qdl_confirm_message">همهٔ %1$s سوره با صدای %2$s، حدود %3$s. حجم تقریبی است. سوره‌هایی که روی این دستگاه هستند رد می‌شوند و هر زمان می‌توانید متوقف کنید.</string>
+    <string name="feat_qdl_mobile_data">به دادهٔ تلفن همراه متصل هستید. برای مصرف نشدن بستهٔ اینترنت، به Wi-Fi وصل شوید.</string>
+    <string name="feat_qdl_section">تلاوت آفلاین</string>
+    <string name="feat_qdl_by_reciter">تلاوت‌ها بر اساس قاری</string>
+    <string name="feat_qdl_reciter">قاری</string>
 </resources>

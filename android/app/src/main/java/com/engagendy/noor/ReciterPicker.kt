@@ -73,6 +73,14 @@ fun ReciterPickerSheet(onDismiss: () -> Unit) {
                     SectionFooter(stringResource(R.string.g2_translation_audio_note))
                 }
             } else {
+                // Whole-Quran download for the selected reciter (app-scoped
+                // job: it keeps running after the sheet closes).
+                WholeQuranDownloadRow(
+                    NoorPlayer.reciter,
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .background(NoorColor.bgElevated, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp))
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },

@@ -246,6 +246,16 @@ public struct ReciterPickerSheet: View {
                     if let translationSelection {
                         translationEntryRow(translationSelection)
                     }
+                    // Whole-Quran download for the selected reciter (shared
+                    // job: it keeps running after the sheet closes).
+                    if let current = Reciter(rawValue: selection) {
+                        WholeQuranDownloadRow(reciter: current, isArabicUI: isArabicUI)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 2)
+                            .background(RoundedRectangle(cornerRadius: 11).fill(NoorColor.bgElevated))
+                            .padding(.horizontal, 16)
+                            .padding(.top, 8)
+                    }
                     searchField
                 }
                 .background(NoorColor.bgPrimary)

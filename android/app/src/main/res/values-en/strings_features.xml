@@ -73,4 +73,21 @@
     <string name="feat_ongoing_remaining">Time remaining</string>
     <string name="feat_channel_nextprayer">Next prayer</string>
     <string name="feat_channel_nextprayer_desc">An always-visible card with the next prayer and a countdown</string>
+    <string name="feat_qdl_title">Download all surahs</string>
+    <string name="feat_qdl_complete">All surahs downloaded</string>
+    <string name="feat_qdl_confirm_title">Download all surahs?</string>
+    <string name="feat_qdl_stop">Stop download</string>
+    <string name="feat_qdl_stopping">Stopping after the current file…</string>
+    <string name="feat_qdl_progress">Surah %1$s of %2$s</string>
+    <string name="feat_qdl_downloaded_size">%1$s downloaded</string>
+    <string name="feat_qdl_busy">Another reciter is downloading: %1$s</string>
+    <string name="feat_qdl_offline">Available offline</string>
+    <string name="feat_qdl_failed">Stopped at surah %1$s: the audio server could not be reached. Tap to resume.</string>
+    <string name="feat_qdl_on_device">%1$s of %2$s surahs on this device</string>
+    <string name="feat_qdl_estimate">About %1$s in total (approximate)</string>
+    <string name="feat_qdl_confirm_message">All %1$s surahs recited by %2$s, about %3$s. The size is an estimate. Surahs already on this device are skipped, and you can stop at any time.</string>
+    <string name="feat_qdl_mobile_data">You are on mobile data. Connect to Wi-Fi to avoid using your data plan.</string>
+    <string name="feat_qdl_section">Offline recitation</string>
+    <string name="feat_qdl_by_reciter">Recitations by reciter</string>
+    <string name="feat_qdl_reciter">Reciter</string>
 </resources>

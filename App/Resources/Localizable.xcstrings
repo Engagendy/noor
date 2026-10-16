@@ -65,6 +65,70 @@
         }
       }
     },
+    "%@ downloaded": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تنزيل %@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ডাউনলোড হয়েছে"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ downloaded"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ descargados"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ دانلود شده"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ téléchargés"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ telah diunduh"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ telah dimuat turun"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ indirildi"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ڈاؤن لوڈ ہو چکا"
+          }
+        }
+      }
+    },
     "%@ min": {
       "localizations": {
         "ar": {
@@ -816,6 +880,70 @@
         }
       }
     },
+    "%lld of %lld surahs on this device": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld من %2$lld سورة على هذا الجهاز"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ডিভাইসে %2$lld-এর মধ্যে %1$lld টি সূরা"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld surahs on this device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %2$lld suras en este dispositivo"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld از %2$lld سوره روی این دستگاه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld sourates sur %2$lld sur cet appareil"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld dari %2$lld surah di perangkat ini"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld daripada %2$lld surah pada peranti ini"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihazda %2$lld surenin %1$lld tanesi var"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس ڈیوائس پر %2$lld میں سے %1$lld سورتیں"
+          }
+        }
+      }
+    },
     "%lld of 604 pages · ~350 MB total": {
       "extractionState": "stale",
       "localizations": {
@@ -1186,6 +1314,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "ایپ کے بارے میں"
+          }
+        }
+      }
+    },
+    "About %@ in total (approximate)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نحو %@ إجمالًا (تقديري)"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "মোট প্রায় %@ (আনুমানিক)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %@ in total (approximate)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unos %@ en total (aproximado)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در مجموع حدود %@ (تقریبی)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Environ %@ au total (approximatif)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekitar %@ total (perkiraan)"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kira-kira %@ keseluruhan (anggaran)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toplam yaklaşık %@ (tahmini)"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کل تقریباً %@ (اندازاً)"
           }
         }
       }
@@ -2070,6 +2262,70 @@
         }
       }
     },
+    "All %lld surahs recited by %@, about %@. The size is an estimate. Surahs already on this device are skipped, and you can stop at any time.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جميع السور الـ%1$lld بصوت %2$@، نحو %3$@. الحجم تقديري. تُتخطّى السور الموجودة على هذا الجهاز، ويمكنك الإيقاف في أي وقت."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@-এর কণ্ঠে সব %1$lld টি সূরা, প্রায় %3$@। আকারটি আনুমানিক। এই ডিভাইসে আগে থেকে থাকা সূরাগুলো বাদ দেওয়া হবে, আর আপনি যেকোনো সময় থামাতে পারবেন।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All %1$lld surahs recited by %2$@, about %3$@. The size is an estimate. Surahs already on this device are skipped, and you can stop at any time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las %1$lld suras recitadas por %2$@, unos %3$@. El tamaño es aproximado. Las suras que ya están en este dispositivo se omiten y puedes detener la descarga en cualquier momento."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "همهٔ %1$lld سوره با صدای %2$@، حدود %3$@. حجم تقریبی است. سوره‌هایی که روی این دستگاه هستند رد می‌شوند و هر زمان می‌توانید متوقف کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les %1$lld sourates récitées par %2$@, environ %3$@. La taille est une estimation. Les sourates déjà présentes sur cet appareil sont ignorées, et vous pouvez arrêter à tout moment."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seluruh %1$lld surah oleh %2$@, sekitar %3$@. Ukurannya perkiraan. Surah yang sudah ada di perangkat ini dilewati, dan Anda dapat berhenti kapan saja."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kesemua %1$lld surah bacaan %2$@, kira-kira %3$@. Saiznya anggaran. Surah yang sudah ada pada peranti ini dilangkau, dan anda boleh berhenti bila-bila masa."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ okumasıyla %1$lld surenin tamamı, yaklaşık %3$@. Boyut tahminidir. Bu cihazda zaten bulunan sureler atlanır ve istediğiniz zaman durdurabilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ کی آواز میں تمام %1$lld سورتیں، تقریباً %3$@۔ حجم اندازاً ہے۔ اس ڈیوائس پر پہلے سے موجود سورتیں چھوڑ دی جائیں گی، اور آپ کسی بھی وقت روک سکتے ہیں۔"
+          }
+        }
+      }
+    },
     "All 604 pages are offline": {
       "extractionState": "stale",
       "localizations": {
@@ -2193,6 +2449,70 @@
         }
       }
     },
+    "All surahs downloaded": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تنزيل جميع السور"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সব সূরা ডাউনলোড হয়েছে"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All surahs downloaded"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las suras descargadas"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "همهٔ سوره‌ها دانلود شد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les sourates sont téléchargées"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua surah telah diunduh"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua surah telah dimuat turun"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm sureler indirildi"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمام سورتیں ڈاؤن لوڈ ہو گئیں"
+          }
+        }
+      }
+    },
     "Allow location access in Settings, or pick a city manually.": {
       "extractionState": "stale",
       "localizations": {
@@ -2248,6 +2568,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "ترتیبات میں مقام کی اجازت دیں، یا خود کوئی شہر منتخب کریں۔"
+          }
+        }
+      }
+    },
+    "Another reciter is downloading: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجري تنزيل قارئ آخر: %@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অন্য একজন কারির ডাউনলোড চলছে: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another reciter is downloading: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se está descargando otro recitador: %@"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قاری دیگری در حال دانلود است: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un autre récitant est en cours de téléchargement : %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qari lain sedang diunduh: %@"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qari lain sedang dimuat turun: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka bir kâri indiriliyor: %@"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایک اور قاری ڈاؤن لوڈ ہو رہا ہے: %@"
           }
         }
       }
@@ -6720,6 +7104,134 @@
           "stringUnit": {
             "state": "translated",
             "value": "تلاش کے لیے تمام ۱۱۴ سورتیں ڈاؤن لوڈ کریں"
+          }
+        }
+      }
+    },
+    "Download all surahs": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنزيل جميع السور"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সব সূরা ডাউনলোড করুন"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download all surahs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargar todas las suras"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دانلود همهٔ سوره‌ها"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger toutes les sourates"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unduh semua surah"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muat turun semua surah"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm sureleri indir"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمام سورتیں ڈاؤن لوڈ کریں"
+          }
+        }
+      }
+    },
+    "Download all surahs?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنزيل جميع السور؟"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সব সূরা ডাউনলোড করবেন?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download all surahs?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Descargar todas las suras?"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "همهٔ سوره‌ها دانلود شود؟"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger toutes les sourates ?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unduh semua surah?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muat turun semua surah?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm sureler indirilsin mi?"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمام سورتیں ڈاؤن لوڈ کریں؟"
           }
         }
       }
@@ -14080,6 +14592,70 @@
         }
       }
     },
+    "Offline recitation": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التلاوة دون اتصال"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অফলাইন তিলাওয়াত"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline recitation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recitación sin conexión"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تلاوت آفلاین"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récitation hors ligne"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilawah luring"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacaan luar talian"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çevrimdışı tilavet"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آف لائن تلاوت"
+          }
+        }
+      }
+    },
     "Offline tafsir texts": {
       "localizations": {
         "ar": {
@@ -16881,6 +17457,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "تلاوتیں"
+          }
+        }
+      }
+    },
+    "Recitations by reciter": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التلاوات حسب القارئ"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কারি অনুযায়ী তিলাওয়াত"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recitations by reciter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recitaciones por recitador"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تلاوت‌ها بر اساس قاری"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récitations par récitant"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilawah per qari"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacaan mengikut qari"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kâriye göre tilavetler"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قاری کے لحاظ سے تلاوتیں"
           }
         }
       }
@@ -20254,6 +20894,134 @@
         }
       }
     },
+    "Stopped at surah %lld: the audio server could not be reached. Tap to resume.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توقف عند السورة %lld: تعذّر الوصول إلى خادم الصوت. اضغط للمتابعة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সূরা %lld-এ থেমেছে: অডিও সার্ভারে পৌঁছানো যায়নি। আবার শুরু করতে ট্যাপ করুন।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped at surah %lld: the audio server could not be reached. Tap to resume."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se detuvo en la sura %lld: no se pudo contactar con el servidor de audio. Toca para reanudar."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در سورهٔ %lld متوقف شد: دسترسی به سرور صوتی ممکن نشد. برای ادامه ضربه بزنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêté à la sourate %lld : le serveur audio est injoignable. Touchez pour reprendre."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berhenti di surah %lld: server audio tidak dapat dijangkau. Ketuk untuk melanjutkan."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berhenti di surah %lld: pelayan audio tidak dapat dicapai. Ketik untuk menyambung."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld. surede durdu: ses sunucusuna ulaşılamadı. Devam etmek için dokunun."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سورت %lld پر رک گیا: آڈیو سرور تک رسائی نہ ہو سکی۔ دوبارہ شروع کرنے کے لیے تھپتھپائیں۔"
+          }
+        }
+      }
+    },
+    "Stopping after the current file…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيتوقف بعد الملف الحالي…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বর্তমান ফাইলের পর থামছে…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopping after the current file…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se detendrá tras el archivo actual…"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پس از فایل فعلی متوقف می‌شود…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêt après le fichier en cours…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berhenti setelah berkas ini…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berhenti selepas fail semasa…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçerli dosyadan sonra duruyor…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موجودہ فائل کے بعد رک جائے گا…"
+          }
+        }
+      }
+    },
     "Storage": {
       "localizations": {
         "ar": {
@@ -20554,6 +21322,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "سورتیں"
+          }
+        }
+      }
+    },
+    "Surah %lld of %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السورة %1$lld من %2$lld"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld-এর মধ্যে সূরা %1$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surah %1$lld of %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sura %1$lld de %2$lld"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سورهٔ %1$lld از %2$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sourate %1$lld sur %2$lld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surah %1$lld dari %2$lld"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surah %1$lld daripada %2$lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sure %1$lld / %2$lld"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld میں سے سورت %1$lld"
           }
         }
       }
@@ -23468,6 +24300,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "لفظی تتبع کے لیے سورتوں کی فائلیں"
+          }
+        }
+      }
+    },
+    "You are on mobile data. Connect to Wi-Fi to avoid using your data plan.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت متصل ببيانات الجوال. اتصل بشبكة Wi-Fi لتجنّب استهلاك باقة البيانات."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি মোবাইল ডেটায় আছেন। ডেটা প্ল্যান খরচ এড়াতে Wi-Fi-তে যুক্ত হোন।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are on mobile data. Connect to Wi-Fi to avoid using your data plan."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estás usando datos móviles. Conéctate a una red Wi-Fi para no consumir tu plan de datos."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "به دادهٔ تلفن همراه متصل هستید. برای مصرف نشدن بستهٔ اینترنت، به Wi-Fi وصل شوید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous utilisez les données mobiles. Connectez-vous au Wi-Fi pour ne pas consommer votre forfait."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda menggunakan data seluler. Sambungkan ke Wi-Fi agar kuota data tidak terpakai."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda menggunakan data mudah alih. Sambung ke Wi-Fi untuk mengelakkan penggunaan pelan data anda."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mobil veri kullanıyorsunuz. Veri paketinizi harcamamak için Wi-Fi'ye bağlanın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ موبائل ڈیٹا پر ہیں۔ ڈیٹا پلان کے استعمال سے بچنے کے لیے Wi-Fi سے جڑیں۔"
           }
         }
       }

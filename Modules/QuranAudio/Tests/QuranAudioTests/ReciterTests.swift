@@ -168,4 +168,17 @@ final class ReciterTests: XCTestCase {
         XCTAssertEqual(pairs[1].ayah, 1)
         XCTAssertEqual(pairs.last?.ayah, 7)
     }
+
+    /// Every reciter's folder carries a bitrate, so the whole-Quran size
+    /// estimate never falls back to a guess.
+    func testWholeQuranEstimate() {
+        for reciter in Reciter.allCases {
+            XCTAssertNotNil(QuranDownloadManager.bitrate(folder: reciter.folder), reciter.rawValue)
+        }
+        XCTAssertEqual(QuranDownloadManager.bitrate(folder: "warsh/warsh_ibrahim_aldosary_128kbps"), 128)
+        XCTAssertEqual(QuranDownloadManager.bitrate(folder: "translations/Fooladvand_Hedayatfar_40Kbps"), 40)
+        // 128 kbps x 6.5 h = 374.4 MB, rounded to 10 MB.
+        XCTAssertEqual(QuranDownloadManager.estimatedBytes(for: .dosaryWarsh), 370_000_000)
+        XCTAssertEqual(QuranDownloadManager.estimatedBytes(for: .abdulBasit), 560_000_000)
+    }
 }

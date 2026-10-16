@@ -72,4 +72,21 @@
     <string name="feat_ongoing_remaining">Temps restant</string>
     <string name="feat_channel_nextprayer">Prochaine prière</string>
     <string name="feat_channel_nextprayer_desc">Carte toujours visible avec la prochaine prière et un compte à rebours</string>
+    <string name="feat_qdl_title">Télécharger toutes les sourates</string>
+    <string name="feat_qdl_complete">Toutes les sourates sont téléchargées</string>
+    <string name="feat_qdl_confirm_title">Télécharger toutes les sourates ?</string>
+    <string name="feat_qdl_stop">Arrêter le téléchargement</string>
+    <string name="feat_qdl_stopping">Arrêt après le fichier en cours…</string>
+    <string name="feat_qdl_progress">Sourate %1$s sur %2$s</string>
+    <string name="feat_qdl_downloaded_size">%1$s téléchargés</string>
+    <string name="feat_qdl_busy">Un autre récitant est en cours de téléchargement : %1$s</string>
+    <string name="feat_qdl_offline">Disponible hors ligne</string>
+    <string name="feat_qdl_failed">Arrêté à la sourate %1$s : le serveur audio est injoignable. Touchez pour reprendre.</string>
+    <string name="feat_qdl_on_device">%1$s sourates sur %2$s sur cet appareil</string>
+    <string name="feat_qdl_estimate">Environ %1$s au total (approximatif)</string>
+    <string name="feat_qdl_confirm_message">Les %1$s sourates récitées par %2$s, environ %3$s. La taille est une estimation. Les sourates déjà présentes sur cet appareil sont ignorées, et vous pouvez arrêter à tout moment.</string>
+    <string name="feat_qdl_mobile_data">Vous utilisez les données mobiles. Connectez-vous au Wi-Fi pour ne pas consommer votre forfait.</string>
+    <string name="feat_qdl_section">Récitation hors ligne</string>
+    <string name="feat_qdl_by_reciter">Récitations par récitant</string>
+    <string name="feat_qdl_reciter">Récitant</string>
 </resources>

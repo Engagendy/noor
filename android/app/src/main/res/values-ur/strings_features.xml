@@ -72,4 +72,21 @@
     <string name="feat_ongoing_remaining">باقی وقت</string>
     <string name="feat_channel_nextprayer">اگلی نماز</string>
     <string name="feat_channel_nextprayer_desc">اگلی نماز اور الٹی گنتی کے ساتھ ہمیشہ نظر آنے والا کارڈ</string>
+    <string name="feat_qdl_title">تمام سورتیں ڈاؤن لوڈ کریں</string>
+    <string name="feat_qdl_complete">تمام سورتیں ڈاؤن لوڈ ہو گئیں</string>
+    <string name="feat_qdl_confirm_title">تمام سورتیں ڈاؤن لوڈ کریں؟</string>
+    <string name="feat_qdl_stop">ڈاؤن لوڈ روکیں</string>
+    <string name="feat_qdl_stopping">موجودہ فائل کے بعد رک جائے گا…</string>
+    <string name="feat_qdl_progress">%2$s میں سے سورت %1$s</string>
+    <string name="feat_qdl_downloaded_size">%1$s ڈاؤن لوڈ ہو چکا</string>
+    <string name="feat_qdl_busy">ایک اور قاری ڈاؤن لوڈ ہو رہا ہے: %1$s</string>
+    <string name="feat_qdl_offline">آف لائن دستیاب</string>
+    <string name="feat_qdl_failed">سورت %1$s پر رک گیا: آڈیو سرور تک رسائی نہ ہو سکی۔ دوبارہ شروع کرنے کے لیے تھپتھپائیں۔</string>
+    <string name="feat_qdl_on_device">اس ڈیوائس پر %2$s میں سے %1$s سورتیں</string>
+    <string name="feat_qdl_estimate">کل تقریباً %1$s (اندازاً)</string>
+    <string name="feat_qdl_confirm_message">%2$s کی آواز میں تمام %1$s سورتیں، تقریباً %3$s۔ حجم اندازاً ہے۔ اس ڈیوائس پر پہلے سے موجود سورتیں چھوڑ دی جائیں گی، اور آپ کسی بھی وقت روک سکتے ہیں۔</string>
+    <string name="feat_qdl_mobile_data">آپ موبائل ڈیٹا پر ہیں۔ ڈیٹا پلان کے استعمال سے بچنے کے لیے Wi-Fi سے جڑیں۔</string>
+    <string name="feat_qdl_section">آف لائن تلاوت</string>
+    <string name="feat_qdl_by_reciter">قاری کے لحاظ سے تلاوتیں</string>
+    <string name="feat_qdl_reciter">قاری</string>
 </resources>
