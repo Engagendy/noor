@@ -31,7 +31,12 @@ struct KidsReaderView: View {
     @AppStorage("reader.fontSize") private var baseFontSize = 26.0
     /// Listen (straight through) vs memorise (age-band repeats) — the
     /// child's own choice from the shell's Sound sheet.
-    @AppStorage(KidsMode.listenModeKey) private var listenMode = false
+    /// Per child, read from the active profile (observed via its key).
+    @AppStorage(KidsMode.profilesKey) private var profilesRaw = ""
+    private var listenMode: Bool {
+        _ = profilesRaw
+        return KidsMode.isListenMode()
+    }
     @Environment(\.locale) private var locale
 
     private var isArabicUI: Bool { locale.language.languageCode?.identifier == "ar" }

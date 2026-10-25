@@ -161,7 +161,7 @@ fun ParentalGate(onPass: () -> Unit, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun GateButton(
+internal fun GateButton(
     label: String,
     filled: Boolean,
     modifier: Modifier = Modifier,
@@ -246,7 +246,7 @@ fun KidsAgeDialog(
 }
 
 @Composable
-private fun AgeChip(
+internal fun AgeChip(
     value: Int,
     selected: Boolean,
     modifier: Modifier = Modifier,

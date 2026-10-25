@@ -133,7 +133,9 @@ final class KidsModeTests: XCTestCase {
     func testMemoriseIsTheDefaultPlaybackChoice() {
         XCTAssertFalse(KidsMode.isListenMode(defaults: defaults))
         KidsMode.setListenMode(true, defaults: defaults)
-        XCTAssertTrue(defaults.bool(forKey: KidsMode.listenModeKey))
+        // Stored in the active child's profile, never the legacy key.
+        XCTAssertNil(defaults.object(forKey: KidsMode.listenModeKey))
+        XCTAssertTrue(KidsMode.activeProfile(defaults: defaults).listenMode)
         XCTAssertTrue(KidsMode.isListenMode(defaults: defaults))
     }
 
@@ -160,12 +162,14 @@ final class KidsModeTests: XCTestCase {
         XCTAssertEqual(KidsMode.repeatCount(age: 40), 1)
     }
 
-    func testStoredAgeDefaultsToSevenAndClampsOnRead() {
+    func testStoredAgeDefaultsToSevenAndClamps() {
         XCTAssertEqual(KidsMode.age(defaults: defaults), 7)
-        defaults.set(99, forKey: KidsMode.ageKey)
+        KidsMode.setAge(99, defaults: defaults)
         XCTAssertEqual(KidsMode.age(defaults: defaults), 12)
         KidsMode.setAge(1, defaults: defaults)
-        XCTAssertEqual(defaults.integer(forKey: KidsMode.ageKey), 4)
+        XCTAssertEqual(KidsMode.activeProfile(defaults: defaults).age, 4)
+        // Age lives in the profile; the legacy key is never written.
+        XCTAssertNil(defaults.object(forKey: KidsMode.ageKey))
     }
 
     func testKidsModeIsOffByDefault() {

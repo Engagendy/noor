@@ -69,7 +69,6 @@ struct SettingsView: View {
     // Kids mode: the toggle never writes `kids.enabled` itself — turning it
     // on goes through the age sheet, turning it off through the gate.
     @AppStorage(KidsMode.enabledKey) private var kidsEnabled = false
-    @AppStorage(KidsMode.ageKey) private var kidsAge = KidsMode.defaultAge
     /// Screenshot/UI-test hooks: NOOR_KIDS_AGE_SHEET=1 / NOOR_KIDS_GATE=1
     /// present the two kids-mode sheets at launch.
     @State private var showKidsAge =
@@ -131,6 +130,11 @@ struct SettingsView: View {
                         if wants { showKidsAge = true } else { showKidsGate = true }
                     })) {
                     Text("Kids mode")
+                }
+                NavigationLink {
+                    KidsParentSettingsView()
+                } label: {
+                    Text("Children and parent PIN")
                 }
             } footer: {
                 Text("A simpler Quran for children, with a grown-up lock.")
@@ -510,9 +514,10 @@ struct SettingsView: View {
         .background(NoorColor.bgPrimary)
         .sheet(isPresented: $showKidsAge) {
             KidsAgeSheet(
-                age: kidsAge,
+                age: KidsMode.age(),
                 onStart: { age in
-                    kidsAge = KidsMode.clampAge(age)
+                    // The ACTIVE child's age (their profile).
+                    KidsMode.setAge(age)
                     // The recitation children learn from — applied on the
                     // FIRST enable only (kids.reciterApplied latches), so a
                     // parent's later choice survives disable/re-enable.
@@ -526,7 +531,7 @@ struct SettingsView: View {
                 .noorInterfaceDirection()
         }
         .sheet(isPresented: $showKidsGate) {
-            ParentalGateView(
+            KidsGateView(
                 onSuccess: {
                     kidsEnabled = false
                     showKidsGate = false

@@ -22,6 +22,8 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.reference</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID is used only to confirm a grown-up who has forgotten the kids mode PIN.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your location is used only on this device to calculate prayer times and qibla direction. It never leaves your device.</string>
 	<key>NSSupportsLiveActivities</key>

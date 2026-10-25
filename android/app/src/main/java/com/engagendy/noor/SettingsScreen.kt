@@ -159,10 +159,13 @@ private fun SettingsMain(
             onDismiss = { showKidsAge = false })  // cancelled → stays OFF
     }
     if (showKidsGate) {
-        ParentalGate(
+        // PIN pad when a parent PIN is set, the arithmetic question otherwise.
+        KidsGate(
             onPass = { KidsStore.disable(context) },
             onDismiss = { showKidsGate = false })
     }
+    var showKidsParent by remember { mutableStateOf(false) }
+    if (showKidsParent) KidsParentSheet(onDismiss = { showKidsParent = false })
 
     var showReciterPicker by remember { mutableStateOf(false) }
     var showAdhanSounds by remember { mutableStateOf(false) }
@@ -240,6 +243,13 @@ private fun SettingsMain(
             ) { on ->
                 if (on) showKidsAge = true else showKidsGate = true
             }
+            HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
+            // Parent PIN, children and backup. Reachable here only while kids
+            // mode is off (Settings is hidden behind the shell otherwise).
+            NavRow(
+                title = stringResource(R.string.kids_parent_title),
+                value = KidsStore.profiles.size.takeIf { it > 0 }?.localizedDigits(),
+                onClick = { showKidsParent = true })
         }
         // Kids mode has no footer or following SectionTitle, and it is the
         // SectionTitle's top padding that separates every other card, so

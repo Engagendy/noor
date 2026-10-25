@@ -32,10 +32,18 @@ struct KidsShellView: View {
     /// Bumped after every star award so the header and cards re-read the
     /// ledger (defaults are not observable).
     @State private var starsVersion = 0
-    @AppStorage(KidsMode.ageKey) private var storedAge = KidsMode.defaultAge
+    @State private var showSwitcher = false
+    /// Observed so the header, cards and age band follow the ACTIVE child
+    /// (stars, switches, iCloud pulls all write these keys).
+    @AppStorage(KidsMode.profilesKey) private var profilesRaw = ""
+    @AppStorage(KidsMode.activeProfileKey) private var activeRaw = ""
     @Environment(\.locale) private var locale
 
-    private var age: Int { KidsMode.clampAge(storedAge) }
+    private var child: KidsProfile {
+        _ = profilesRaw; _ = activeRaw
+        return KidsMode.activeProfile()
+    }
+    private var age: Int { child.age }
     private var isArabicUI: Bool { locale.language.languageCode?.identifier == "ar" }
 
     private var visibleSurahs: [Surah] {
@@ -60,6 +68,9 @@ struct KidsShellView: View {
         }
         .background(NoorColor.bgPrimary)
         .onAppear {
+            // The main tabs never appear while kids mode is on, so the
+            // iCloud mirror (profiles, PIN) is started from here too.
+            CloudSync.start()
             surahs = (try? database.allSurahs()) ?? []
             // Screenshot/UI-test hooks, same family as NOOR_TAB / NOOR_OPEN.
             if ProcessInfo.processInfo.environment["NOOR_KIDS_TAB"] == "athkar" {
@@ -75,7 +86,7 @@ struct KidsShellView: View {
             }
         }
         .sheet(isPresented: $showGate) {
-            ParentalGateView(
+            KidsGateView(
                 onSuccess: {
                     showGate = false
                     player.stop()
@@ -87,6 +98,11 @@ struct KidsShellView: View {
         }
         // The child's own controls (language, listen/memorise, reciter) —
         // never behind the gate.
+        .sheet(isPresented: $showSwitcher) {
+            KidsChildSwitcher(onDone: { showSwitcher = false })
+                .environment(\.locale, locale)
+                .noorInterfaceDirection()
+        }
         .sheet(isPresented: $showKidsSettings) {
             KidsSettingsSheet(age: age, onDone: { showKidsSettings = false })
                 .environment(\.locale, locale)
@@ -98,23 +114,46 @@ struct KidsShellView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            HStack(spacing: 8) {
-                EightPointStar()
-                    .fill(NoorColor.accentGold)
-                    .frame(width: 22, height: 22)
-                Text(verbatim: isArabicUI
-                     ? KidsMode.totalStars().arabicIndic
-                     : String(KidsMode.totalStars()))
-                    .font(.noorScaled(22, weight: .semibold))
-                    .foregroundStyle(NoorColor.inkPrimary)
-                Text("Your stars")
-                    .font(NoorFont.caption)
-                    .foregroundStyle(NoorColor.inkSecondary)
+            VStack(alignment: .leading, spacing: 0) {
+                // The active child; tapping lets a sibling take over (no
+                // gate — switching only, nothing is changed or removed).
+                Button {
+                    showSwitcher = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(verbatim: child.name)
+                            .font(.noorScaled(18, weight: .semibold))
+                            .foregroundStyle(NoorColor.inkPrimary)
+                            .lineLimit(1)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(NoorColor.inkSecondary)
+                    }
+                    .frame(minHeight: NoorMetrics.minTapTarget)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: child.name))
+                .accessibilityHint(Text("Choose who is reading"))
+
+                HStack(spacing: 8) {
+                    EightPointStar()
+                        .fill(NoorColor.accentGold)
+                        .frame(width: 18, height: 18)
+                    Text(verbatim: isArabicUI
+                         ? child.totalStars.arabicIndic
+                         : String(child.totalStars))
+                        .font(.noorScaled(18, weight: .semibold))
+                        .foregroundStyle(NoorColor.inkPrimary)
+                    Text("Your stars")
+                        .font(NoorFont.caption)
+                        .foregroundStyle(NoorColor.inkSecondary)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("Your stars"))
+                .accessibilityValue(Text(verbatim: String(child.totalStars)))
+                .id(starsVersion)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Your stars"))
-            .accessibilityValue(Text(verbatim: String(KidsMode.totalStars())))
-            .id(starsVersion)
 
             Spacer()
 
@@ -168,7 +207,7 @@ struct KidsShellView: View {
                     ForEach(visibleSurahs) { surah in
                         KidsSurahCard(
                             surah: surah,
-                            stars: KidsMode.stars(surahId: surah.id),
+                            stars: child.stars(surahId: surah.id),
                             isArabicUI: isArabicUI,
                             onOpen: { path.append(KidsReaderRoute(surahId: surah.id, autoplay: false)) },
                             onPlay: { path.append(KidsReaderRoute(surahId: surah.id, autoplay: true)) })

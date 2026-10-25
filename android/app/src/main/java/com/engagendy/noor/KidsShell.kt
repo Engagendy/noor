@@ -33,6 +33,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -77,6 +79,9 @@ fun KidsShell(onExit: () -> Unit, modifier: Modifier = Modifier) {
     var openCategoryTitle by rememberSaveable { mutableStateOf<String?>(null) }
     var showGate by rememberSaveable { mutableStateOf(false) }
     var showSound by rememberSaveable { mutableStateOf(false) }
+    var showGrownUp by rememberSaveable { mutableStateOf(false) }
+    var showParent by rememberSaveable { mutableStateOf(false) }
+    var showSwitcher by rememberSaveable { mutableStateOf(false) }
 
     // Age-filtered surahs and the curated athkar, both read off-main once.
     val surahs by produceState(emptyList<Surah>(), age) {
@@ -110,14 +115,24 @@ fun KidsShell(onExit: () -> Unit, modifier: Modifier = Modifier) {
         KidsSoundSheet(age = age, onDismiss = { showSound = false })
     }
     if (showGate) {
-        ParentalGate(
-            onPass = {
+        // PIN pad when a parent PIN is set, the arithmetic question otherwise.
+        KidsGate(
+            onPass = { showGrownUp = true },
+            onDismiss = { showGate = false })
+    }
+    if (showGrownUp) {
+        KidsGrownUpMenu(
+            onLeave = {
+                showGrownUp = false
                 NoorPlayer.stop()
                 KidsStore.disable(context)
                 onExit()
             },
-            onDismiss = { showGate = false })
+            onManage = { showGrownUp = false; showParent = true },
+            onDismiss = { showGrownUp = false })
     }
+    if (showParent) KidsParentSheet(onDismiss = { showParent = false })
+    if (showSwitcher) KidsChildSwitcher(onDismiss = { showSwitcher = false })
 
     val surah = surahs.firstOrNull { it.id == openSurahId }
     if (surah != null) {
@@ -145,7 +160,10 @@ fun KidsShell(onExit: () -> Unit, modifier: Modifier = Modifier) {
     }
 
     Column(modifier.fillMaxSize().background(NoorColor.bgPrimary)) {
-        KidsHeader(onSound = { showSound = true }, onGrownUp = { showGate = true })
+        KidsHeader(
+            onChild = { showSwitcher = true },
+            onSound = { showSound = true },
+            onGrownUp = { showGate = true })
         Box(Modifier.weight(1f)) {
             when (tab) {
                 "athkar" -> KidsAthkarList(
@@ -160,9 +178,13 @@ fun KidsShell(onExit: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/// Total stars + the grown-up door. No child-facing settings anywhere.
+/// The active child (tap to switch — no gate), their stars, the child's
+/// own settings and the grown-up door.
 @Composable
-private fun KidsHeader(onSound: () -> Unit, onGrownUp: () -> Unit) {
+private fun KidsHeader(onChild: () -> Unit, onSound: () -> Unit, onGrownUp: () -> Unit) {
+    val child = KidsStore.activeProfile
+    val switchLabel = stringResource(R.string.kids_switch_a11y, child?.name.orEmpty(),
+                                     KidsStore.totalStars.localizedDigits())
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -170,17 +192,35 @@ private fun KidsHeader(onSound: () -> Unit, onGrownUp: () -> Unit) {
             .statusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.weight(1f)
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .clickable(onClick = onChild)
+                .semantics(mergeDescendants = true) { contentDescription = switchLabel }
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.Center
         ) {
-            GoldStar(earned = true, size = 22.dp)
-            Text(
-                stringResource(R.string.kids_total_stars, KidsStore.totalStars.localizedDigits()),
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-                color = NoorColor.inkPrimary)
+            if (child != null) {
+                Text(
+                    child.name,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = NoorColor.accentPrimary,
+                    maxLines = 1)
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                GoldStar(earned = true, size = 18.dp)
+                Text(
+                    stringResource(R.string.kids_total_stars, KidsStore.totalStars.localizedDigits()),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = NoorColor.inkPrimary)
+            }
         }
         // The child's own settings: language, listen/memorise, reciter (no gate).
         Row(

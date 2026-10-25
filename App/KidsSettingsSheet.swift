@@ -14,7 +14,15 @@ struct KidsSettingsSheet: View {
     let age: Int
     let onDone: () -> Void
 
-    @AppStorage(KidsMode.listenModeKey) private var listenMode = false
+    /// The active child's own choice, stored in their profile.
+    @AppStorage(KidsMode.profilesKey) private var profilesRaw = ""
+    private var listenMode: Bool {
+        _ = profilesRaw
+        return KidsMode.isListenMode()
+    }
+    /// The grown-up section opens behind the gate (PIN or sum).
+    @State private var showGate = false
+    @State private var parentUnlocked = false
     /// The app's ONE language mechanism: RootView observes this key and
     /// re-applies the locale + layout direction to the whole tree (kids
     /// shell included), so nothing extra is needed here.
@@ -32,6 +40,21 @@ struct KidsSettingsSheet: View {
     }
 
     var body: some View {
+        if parentUnlocked {
+            NavigationStack {
+                KidsParentSettingsView()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(action: onDone) { Text("Done") }
+                        }
+                    }
+            }
+        } else {
+            childSettings
+        }
+    }
+
+    private var childSettings: some View {
         VStack(spacing: 0) {
             HStack {
                 Text("Settings")
@@ -56,12 +79,23 @@ struct KidsSettingsSheet: View {
                     languagePicker
                     modePicker
                     reciterList
+                    grownUpsButton
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 18)
             }
         }
         .background(NoorColor.bgPrimary)
+        .sheet(isPresented: $showGate) {
+            KidsGateView(
+                onSuccess: {
+                    showGate = false
+                    parentUnlocked = true
+                },
+                onCancel: { showGate = false })
+                .environment(\.locale, locale)
+                .noorInterfaceDirection()
+        }
         .task {
             // Screenshot/UI-test hook, same family as NOOR_TAB / NOOR_OPEN:
             // NOOR_KIDS_LANG=<language code> taps the card for us so the
@@ -135,7 +169,7 @@ struct KidsSettingsSheet: View {
                     detail: Text("Plays straight through"),
                     symbol: "speaker.wave.2",
                     selected: listenMode,
-                    action: { listenMode = true })
+                    action: { KidsMode.setListenMode(true) })
                 modeCard(
                     title: Text("Memorise"),
                     detail: KidsMode.repeatCount(age: age) > 1
@@ -143,7 +177,7 @@ struct KidsSettingsSheet: View {
                         : Text("Plays straight through"),
                     symbol: "repeat",
                     selected: !listenMode,
-                    action: { listenMode = false })
+                    action: { KidsMode.setListenMode(false) })
             }
         }
     }
@@ -179,6 +213,33 @@ struct KidsSettingsSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    // MARK: Grown-ups
+
+    /// Children and the parent PIN — behind the gate, so a child can change
+    /// their own language and reciter but not who exists or the lock.
+    private var grownUpsButton: some View {
+        Button {
+            showGate = true
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "lock")
+                    .font(.system(size: 15, weight: .semibold))
+                Text("Children and parent PIN")
+                    .font(.noorScaled(16, weight: .semibold))
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(NoorColor.accentPrimary)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 52)
+            .frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 14).fill(NoorColor.accentPrimary.opacity(0.1)))
+            .contentShape(RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 8)
+        .accessibilityHint(Text("Asks a grown-up first"))
     }
 
     // MARK: Reciter

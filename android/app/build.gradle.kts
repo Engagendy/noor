@@ -92,6 +92,9 @@ dependencies {
     // Background Madani page-font download that survives process death
     // (MushafDownloadWorker) — unique work, network-constrained, backoff.
     implementation("androidx.work:work-runtime-ktx:2.9.0")
+    // Kids mode "Forgot PIN": the device owner re-authenticates with their
+    // own biometrics / screen lock (on-device only, no network, no tracking).
+    implementation("androidx.biometric:biometric:1.1.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     // On-device checks (media codecs have no JVM equivalent).
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

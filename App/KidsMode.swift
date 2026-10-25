@@ -12,12 +12,14 @@ enum KidsMode {
 
     /// Bool, default false.
     static let enabledKey = "kids.enabled"
-    /// Int, default 7, valid 4…12.
+    /// LEGACY (single child): Int, default 7, valid 4…12. Read once by the
+    /// migration in `roster(defaults:)`, never written — age now lives in
+    /// each `KidsProfile` (`kids.profiles`).
     static let ageKey = "kids.age"
-    /// `[String surahId: Int stars]`, 0…3 per surah.
+    /// LEGACY: `[String surahId: Int stars]`, 0…3 per surah. Migration only.
     static let starsKey = "kids.stars"
-    /// Bool, default false — false = memorise (repeats), true = listen
-    /// (each ayah once, straight through).
+    /// LEGACY: Bool, default false — false = memorise (repeats), true =
+    /// listen (each ayah once, straight through). Migration only.
     static let listenModeKey = "kids.listenMode"
     /// Bool, default false. Latches true the first time kids mode is ever
     /// enabled and is NEVER reset — see `reciterOnEnable`.
@@ -102,13 +104,15 @@ enum KidsMode {
         defaults.bool(forKey: enabledKey)
     }
 
+    /// The ACTIVE child's age (see `KidsProfile`).
     static func age(defaults: UserDefaults = .standard) -> Int {
-        let stored = defaults.object(forKey: ageKey) as? Int
-        return clampAge(stored ?? defaultAge)
+        activeProfile(defaults: defaults).age
     }
 
     static func setAge(_ age: Int, defaults: UserDefaults = .standard) {
-        defaults.set(clampAge(age), forKey: ageKey)
+        updateRoster(defaults: defaults) { roster in
+            roster.updateActive { $0.age = clampAge(age) }
+        }
     }
 
     static func setEnabled(_ enabled: Bool, defaults: UserDefaults = .standard) {
@@ -134,45 +138,40 @@ enum KidsMode {
         return teaching
     }
 
-    /// Memorise is the default: the teaching behaviour leads.
+    /// Memorise is the default: the teaching behaviour leads. Per child.
     static func isListenMode(defaults: UserDefaults = .standard) -> Bool {
-        defaults.bool(forKey: listenModeKey)
+        activeProfile(defaults: defaults).listenMode
     }
 
     static func setListenMode(_ listening: Bool, defaults: UserDefaults = .standard) {
-        defaults.set(listening, forKey: listenModeKey)
-    }
-
-    // MARK: Stars
-
-    /// The whole ledger, surah id → stars earned (0…3).
-    static func allStars(defaults: UserDefaults = .standard) -> [Int: Int] {
-        let raw = defaults.dictionary(forKey: starsKey) as? [String: Int] ?? [:]
-        return raw.reduce(into: [Int: Int]()) { result, pair in
-            guard let surahId = Int(pair.key) else { return }
-            result[surahId] = min(max(pair.value, 0), maxStars)
+        updateRoster(defaults: defaults) { roster in
+            roster.updateActive { $0.listenMode = listening }
         }
     }
 
+    // MARK: Stars (the active child's ledger)
+
+    /// The whole ledger, surah id → stars earned (0…3).
+    static func allStars(defaults: UserDefaults = .standard) -> [Int: Int] {
+        activeProfile(defaults: defaults).allStars
+    }
+
     static func stars(surahId: Int, defaults: UserDefaults = .standard) -> Int {
-        allStars(defaults: defaults)[surahId] ?? 0
+        activeProfile(defaults: defaults).stars(surahId: surahId)
     }
 
     static func totalStars(defaults: UserDefaults = .standard) -> Int {
-        allStars(defaults: defaults).values.reduce(0, +)
+        activeProfile(defaults: defaults).totalStars
     }
 
     /// One completed play of a surah = one star, up to three. Returns the
     /// new count for that surah (unchanged once it is already at three).
     @discardableResult
     static func awardStar(surahId: Int, defaults: UserDefaults = .standard) -> Int {
-        var ledger = allStars(defaults: defaults)
-        let updated = min((ledger[surahId] ?? 0) + 1, maxStars)
-        ledger[surahId] = updated
-        let raw = ledger.reduce(into: [String: Int]()) { result, pair in
-            result[String(pair.key)] = pair.value
+        updateRoster(defaults: defaults) { roster in
+            var updated = 0
+            roster.updateActive { updated = $0.awardStar(surahId: surahId) }
+            return updated
         }
-        defaults.set(raw, forKey: starsKey)
-        return updated
     }
 }
