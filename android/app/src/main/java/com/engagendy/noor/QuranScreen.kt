@@ -92,26 +92,46 @@ fun QuranScreen(
     resumeAyah: Int = 0,
     onMushafClosed: () -> Unit = {},
     onSurahClosed: () -> Unit = {},
+    /// Bumped by the caller on every request from Today. A NEW request
+    /// overrides the tab's saved reader state (restored by MainActivity's
+    /// SaveableStateHolder); a plain tab switch keeps it.
+    requestSerial: Int = 0,
 ) {
     val context = LocalContext.current
     val db = remember { QuranDb.get(context) }
     val surahs = remember { db.surahs() }
     val prefs = remember { KhatmahPlan.prefs(context) }
     // Persisted reading mode — same raw values as iOS ("mushaf"/"page"/"ayah").
+    // Deliberately NOT saveable: prefs are the truth and Settings can change
+    // the mode while this tab is away, so re-read it on every entry.
     var readerMode by remember {
         mutableStateOf(prefs.getString("reader.mode", "mushaf") ?: "mushaf")
     }
     // Flow reader: opened from the list or from Today (continue reading).
-    var openSurah by remember(resumeSurahId, resumeAyah) {
+    // Saved by id (Surah is not Bundle-able); restored by lookup.
+    var openSurah by rememberSaveable(saver = surahStateSaver(surahs)) {
         mutableStateOf(surahs.firstOrNull { it.id == resumeSurahId })
     }
     // Exact arrival ayah (search hit, juz start, bookmark); 0 = surah start.
-    var openAyah by remember(resumeSurahId, resumeAyah) { mutableStateOf(resumeAyah) }
+    var openAyah by rememberSaveable { mutableStateOf(resumeAyah) }
     // Bumped on every navigation request into the reader, so re-opening the
     // SAME surah (picked from the reader's drawer) still resets it.
-    var openSerial by remember { mutableStateOf(0) }
+    var openSerial by rememberSaveable { mutableStateOf(0) }
     // Madani page mode: opened from Today (frontier) or the mushaf button.
-    var openMushafAt by remember(mushafPage) { mutableStateOf(mushafPage) }
+    var openMushafAt by rememberSaveable { mutableStateOf(mushafPage) }
+    // A request from Today wins over the saved state. Not done with
+    // rememberSaveable(keys): its inputs are NOT compared against the values
+    // at save time, so a request made while this tab was away would be
+    // silently replaced by the restored state. The handled serial is saved
+    // with the state instead, and a new one resets it right here (before
+    // anything below reads it, so no frame of the stale reader is drawn).
+    var handledRequest by rememberSaveable { mutableStateOf(requestSerial) }
+    if (handledRequest != requestSerial) {
+        handledRequest = requestSerial
+        openSurah = surahs.firstOrNull { it.id == resumeSurahId }
+        openAyah = resumeAyah
+        openMushafAt = mushafPage
+    }
     // Bookmarks live in prefs as "surah:ayah" strings; prefs are the source
     // of truth (MushafScreen toggles them too), state is a display mirror.
     var bookmarks by remember {
@@ -179,11 +199,15 @@ fun QuranScreen(
     DisposableEffect(Unit) { onDispose { ReaderChrome.readerDisappeared() } }
 
     if (openMushafAt > 0) {
-        MushafScreen(
-            startPage = openMushafAt,
-            onBack = { openMushafAt = 0; onMushafClosed() },
-            onSwitchMode = ::leaveMushaf,
-            modifier = modifier)
+        // Keyed on the request: a repeat of the same Today request opens a
+        // FRESH pager at the asked page instead of the saved swiped-to one.
+        androidx.compose.runtime.key(requestSerial) {
+            MushafScreen(
+                startPage = openMushafAt,
+                onBack = { openMushafAt = 0; onMushafClosed() },
+                onSwitchMode = ::leaveMushaf,
+                modifier = modifier)
+        }
         return
     }
 
@@ -201,7 +225,7 @@ fun QuranScreen(
                     else layout.firstPage(current.id)
                 }
             }
-            if (firstPage > 0) {
+            if (firstPage > 0) androidx.compose.runtime.key(requestSerial) {
                 MushafScreen(
                     startPage = firstPage,
                     onBack = { openSurah = null; openAyah = 0; onSurahClosed() },
@@ -221,7 +245,7 @@ fun QuranScreen(
                 }
             }
         } else {
-            ReaderScreen(
+            androidx.compose.runtime.key(requestSerial) { ReaderScreen(
                 surah = current,
                 mode = readerMode,
                 scrollToAyah = openAyah,
@@ -242,17 +266,17 @@ fun QuranScreen(
                     openSurah = surahs.firstOrNull { it.id == surahId }
                     openSerial++
                 },
-                modifier = modifier)
+                modifier = modifier) }
         }
         return
     }
 
     // ---- Surah index (iOS SurahListView): search + السور/الأجزاء/المحفوظات.
-    var searchText by remember { mutableStateOf("") }
+    var searchText by rememberSaveable { mutableStateOf("") }
     // On the index with active search results, back clears the search first.
     androidx.activity.compose.BackHandler(enabled = searchText.isNotEmpty()) { searchText = "" }
-    var indexTab by remember { mutableStateOf("surah") }
-    var expandedJuz by remember { mutableStateOf(setOf<Int>()) }
+    var indexTab by rememberSaveable { mutableStateOf("surah") }
+    var expandedJuz by rememberSaveable(saver = intSetStateSaver) { mutableStateOf(setOf<Int>()) }
     val juzStarts = remember { db.juzStarts() }
     val quarterStarts = remember { db.quarterStarts() }
     fun surahName(id: Int): String = surahs.firstOrNull { it.id == id }?.nameArabic ?: "$id"
@@ -885,7 +909,13 @@ fun ReaderScreen(
     ) { 114 }
     // Caller-driven navigation (search hit, bookmark, juz, go-to-page,
     // "continue reading") jumps the pager; the drawer scrolls it directly.
+    // Handled once per request: re-entering the tab re-runs effects, and the
+    // restored pager (the surah the reader swiped to) must not be yanked back.
+    var handledNav by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(surah.id, navToken) {
+        val request = "${surah.id}:$navToken"
+        if (handledNav == request) return@LaunchedEffect
+        handledNav = request
         if (pager.currentPage != surah.id - 1) pager.scrollToPage(surah.id - 1)
     }
     val currentSurah = surahs.firstOrNull { it.id == pager.currentPage + 1 } ?: surah
@@ -1307,10 +1337,36 @@ private fun SurahPage(
 
     // Open-at-ayah: waits for the verses (and, in flow mode, the paragraph
     // layout) before scrolling.
+    // Once per arrival (and per mode switch): back on the tab, the restored
+    // list position wins over a second jump to the arrival ayah.
+    var arrivalDone by rememberSaveable(surah.id, mode, scrollToAyah) { mutableStateOf(false) }
     LaunchedEffect(surah.id, mode, scrollToAyah, verses, textLayout) {
+        if (arrivalDone) return@LaunchedEffect
         if (scrollToAyah <= 0 || verses.isEmpty()) return@LaunchedEffect
         if (mode != "ayah" && textLayout == null) return@LaunchedEffect
         scrollTo(scrollToAyah, animate = false)
+        arrivalDone = true
+    }
+    // Tab-switch restore. The saved LazyListState alone is not enough: the
+    // verses load asynchronously, and the list (basmala only, no text yet)
+    // clamps the restored index to the top before they arrive. So the
+    // position is mirrored into saved state and re-applied once the content
+    // is laid out. Tracking starts only after that, so the empty first
+    // frames can never overwrite the saved position with the top.
+    var savedIndex by rememberSaveable(surah.id, mode) { mutableStateOf(0) }
+    var savedOffset by rememberSaveable(surah.id, mode) { mutableStateOf(0) }
+    var positionRestored by remember(surah.id, mode) { mutableStateOf(false) }
+    LaunchedEffect(surah.id, mode, verses, textLayout) {
+        if (positionRestored || verses.isEmpty()) return@LaunchedEffect
+        if (mode != "ayah" && textLayout == null) return@LaunchedEffect
+        if (savedIndex > 0 || savedOffset > 0) listState.scrollToItem(savedIndex, savedOffset)
+        positionRestored = true
+    }
+    LaunchedEffect(listState, positionRestored) {
+        if (!positionRestored) return@LaunchedEffect
+        androidx.compose.runtime.snapshotFlow {
+            listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
+        }.collect { (index, offset) -> savedIndex = index; savedOffset = offset }
     }
     // Follow-along scroll (iOS onChange(of: recitingKey) → scrollTo): as the
     // recitation advances, keep the playing ayah in view.
@@ -1482,8 +1538,14 @@ private fun SurahPage(
                             // every ayah's actions are offered as custom
                             // actions on it (ayah-by-ayah mode gives one
                             // focusable node per ayah).
+                            // Capped at 31: Compose has 32 custom-action ids
+                            // and THROWS at size >= 32 ("Can't have more than 32 custom
+                            // actions for one widget") while building the node
+                            // — any accessibility query (TalkBack, uiautomator)
+                            // on a surah of 32+ ayat killed the app.
+                            // Every ayah stays reachable in ayah-by-ayah mode.
                             .semantics {
-                                customActions = verses.map { verse ->
+                                customActions = verses.take(31).map { verse ->
                                     CustomAccessibilityAction(
                                         flowActionLabel.format(verse.ayah.localizedDigits())
                                     ) { onAyahTap(surah, verse); true }
@@ -1981,3 +2043,18 @@ private fun SurahMarkerLayer(
         },
         onJump = onJumpToMarker)
 }
+
+/// Saves an open [Surah] by id and restores it by lookup (Surah itself is
+/// not Bundle-able) — for the tab's per-tab saved state.
+internal fun surahStateSaver(surahs: List<Surah>) =
+    androidx.compose.runtime.saveable.Saver<
+        androidx.compose.runtime.MutableState<Surah?>, Int>(
+        save = { it.value?.id ?: 0 },
+        restore = { id -> mutableStateOf(surahs.firstOrNull { it.id == id }) })
+
+/// A `Set<Int>` state saved as an IntArray.
+internal val intSetStateSaver =
+    androidx.compose.runtime.saveable.Saver<
+        androidx.compose.runtime.MutableState<Set<Int>>, IntArray>(
+        save = { it.value.toIntArray() },
+        restore = { mutableStateOf(it.toSet()) })

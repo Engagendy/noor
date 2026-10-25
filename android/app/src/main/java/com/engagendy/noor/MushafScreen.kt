@@ -131,7 +131,10 @@ fun MushafScreen(
     // first when the line carries more than one).
     var actionRefs by remember { mutableStateOf<List<AyahRef>>(emptyList()) }
     // Highlighted when nothing is being recited (recitation wins).
-    var selected by remember(selectAyah) { mutableStateOf(selectAyah) }
+    // Saveable: back on the Quran tab, a highlight cleared by playback must
+    // not come back.
+    var selected by androidx.compose.runtime.saveable.rememberSaveable(
+        selectAyah, saver = ayahRefStateSaver) { mutableStateOf(selectAyah) }
     // Tafsir opened from that sheet (survives the sheet's self-dismiss).
     var tafsirRef by remember { mutableStateOf<AyahRef?>(null) }
 
@@ -1147,3 +1150,12 @@ private fun MadaniPageBody(
         onJump = onJumpToMarker)
     }
 }
+
+/// An `AyahRef?` state saved as [surahId, ayah] (empty = null).
+private val ayahRefStateSaver =
+    androidx.compose.runtime.saveable.Saver<
+        androidx.compose.runtime.MutableState<AyahRef?>, IntArray>(
+        save = { s -> s.value?.let { intArrayOf(it.surahId, it.ayah) } ?: IntArray(0) },
+        restore = { a ->
+            mutableStateOf(if (a.size == 2) AyahRef(a[0], a[1]) else null)
+        })

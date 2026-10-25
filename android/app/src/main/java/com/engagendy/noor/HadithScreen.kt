@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,13 +73,17 @@ fun HadithScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
 
     var forty by remember { mutableStateOf<List<BundledHadith>>(emptyList()) }
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     var results by remember { mutableStateOf<List<HadithSearchHit>>(emptyList()) }
 
-    var openForty by remember { mutableStateOf<String?>(null) }
-    var openSahih by remember { mutableStateOf<HadithCollection?>(null) }
-    var openBook by remember { mutableStateOf<HadithBook?>(null) }
-    var detail by remember { mutableStateOf<HadithDetail?>(null) }
+    // Drill-down state is saveable so it survives a tab switch (MainActivity's
+    // per-tab SaveableStateHolder). The collection is an enum (Bundle-able),
+    // the book is saved by its fields, and the detail — a whole book's hadith
+    // texts, too big for a Bundle — by an in-memory token.
+    var openForty by rememberSaveable { mutableStateOf<String?>(null) }
+    var openSahih by rememberSaveable { mutableStateOf<HadithCollection?>(null) }
+    var openBook by rememberSaveable(saver = bookStateSaver) { mutableStateOf<HadithBook?>(null) }
+    var detail by rememberSaveable(saver = detailStateSaver) { mutableStateOf<HadithDetail?>(null) }
 
     LaunchedEffect(Unit) {
         // Big files parse off the main thread. Pack states live in
@@ -376,7 +381,7 @@ private fun SahihBooksScreen(collection: HadithCollection, onBack: () -> Unit,
                              openBook: (HadithBook) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var books by remember { mutableStateOf<List<HadithBook>>(emptyList()) }
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(collection) {
         books = withContext(Dispatchers.IO) { HadithLibrary.books(context, collection) }
     }
@@ -417,7 +422,7 @@ private fun BookHadithsScreen(collection: HadithCollection, book: HadithBook, on
                               openDetail: (HadithDetail) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var hadithList by remember { mutableStateOf<List<LibraryHadith>>(emptyList()) }
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(collection, book.index) {
         hadithList = withContext(Dispatchers.IO) {
             HadithLibrary.hadiths(context, collection, book.index)
@@ -511,3 +516,35 @@ private fun HadithDetailScreen(detail: HadithDetail, onBack: () -> Unit,
         }
     }
 }
+
+/// A `HadithBook?` state saved as [index, title, count] (empty = null).
+private val bookStateSaver =
+    androidx.compose.runtime.saveable.Saver<
+        androidx.compose.runtime.MutableState<HadithBook?>, ArrayList<Any>>(
+        save = { s -> s.value?.let { arrayListOf<Any>(it.index, it.arabicTitle, it.count) } ?: arrayListOf() },
+        restore = { a ->
+            mutableStateOf(
+                if (a.size == 3) HadithBook(a[0] as Int, a[1] as String, a[2] as Int) else null)
+        })
+
+/// Open hadith details, by token, for the life of the process. A detail can
+/// carry every hadith of a book (the pager swipes the whole list), far too
+/// much for the saved-state Bundle — so only the token is saved. After a
+/// process death the token resolves to nothing and the reader lands on the
+/// (restored) list it came from.
+private object HadithDetailTokens {
+    private val details = HashMap<String, HadithDetail>()
+    fun put(detail: HadithDetail): String =
+        java.util.UUID.randomUUID().toString().also {
+            // One open detail per screen; keep the map from growing.
+            if (details.size > 8) details.clear()
+            details[it] = detail
+        }
+    fun get(token: String): HadithDetail? = details[token]
+}
+
+private val detailStateSaver =
+    androidx.compose.runtime.saveable.Saver<
+        androidx.compose.runtime.MutableState<HadithDetail?>, String>(
+        save = { s -> s.value?.let { HadithDetailTokens.put(it) } ?: "" },
+        restore = { token -> mutableStateOf(HadithDetailTokens.get(token)) })

@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -136,14 +137,21 @@ fun AthkarScreen(
 ) {
     val context = LocalContext.current
     val categories = remember { AthkarStore.load(context) }
-    var open by remember { mutableStateOf<DhikrCategory?>(null) }
-    var extra by remember { mutableStateOf<AthkarExtra?>(null) }
+    // Navigation state is saveable so it survives a tab switch (MainActivity's
+    // per-tab SaveableStateHolder). The chapter is saved by its Arabic title
+    // (the data key) and restored by lookup; the tool by its enum name.
+    var open by rememberSaveable(saver = categoryStateSaver(categories)) {
+        mutableStateOf<DhikrCategory?>(null)
+    }
+    var extra by rememberSaveable { mutableStateOf<AthkarExtra?>(null) }
     // The Favourites section; a chapter opened from one of its rows sits on
     // top of it, so back returns here first, then to the tab.
-    var favorites by remember { mutableStateOf(false) }
-    var searchText by remember { mutableStateOf("") }
+    var favorites by rememberSaveable { mutableStateOf(false) }
+    var searchText by rememberSaveable { mutableStateOf("") }
     // Item to scroll to + highlight when a category is opened from a dhikr
     // hit; the serial re-triggers it for a repeated tap on the same row.
+    // Plain remember ON PURPOSE: back on the tab the restored list position
+    // must win, not a second jump to the search hit.
     var targetItem by remember { mutableStateOf(-1) }
     var targetSerial by remember { mutableStateOf(0) }
     fun openCategory(category: DhikrCategory, itemIndex: Int = -1) {
@@ -367,7 +375,9 @@ fun DhikrListScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val progress = remember { mutableStateMapOf<Int, Int>() }
+    // Tap counts per dhikr — saveable, so a half-done chapter is still
+    // half-done after a visit to another tab.
+    val progress = rememberSaveable(saver = intIntMapSaver) { mutableStateMapOf<Int, Int>() }
     // Per-card offline caption, keyed like nowPlayingId; cleared on retry.
     val failed = remember { mutableStateMapOf<String, Boolean>() }
     // Leaving the chapter silences it — the recording belongs to this screen.
@@ -757,3 +767,21 @@ private fun DhikrPlayButton(playing: Boolean, loading: Boolean, onClick: () -> U
         }
     }
 }
+
+/// Saves an open [DhikrCategory] by its title; restored by lookup.
+private fun categoryStateSaver(categories: List<DhikrCategory>) =
+    androidx.compose.runtime.saveable.Saver<
+        androidx.compose.runtime.MutableState<DhikrCategory?>, String>(
+        save = { it.value?.title ?: "" },
+        restore = { title -> mutableStateOf(categories.firstOrNull { it.title == title }) })
+
+/// A `SnapshotStateMap<Int, Int>` saved as a flat [k0, v0, k1, v1, …] array.
+private val intIntMapSaver =
+    androidx.compose.runtime.saveable.Saver<
+        androidx.compose.runtime.snapshots.SnapshotStateMap<Int, Int>, IntArray>(
+        save = { m -> m.entries.flatMap { listOf(it.key, it.value) }.toIntArray() },
+        restore = { a ->
+            mutableStateMapOf<Int, Int>().apply {
+                for (i in 0 until a.size / 2) put(a[2 * i], a[2 * i + 1])
+            }
+        })

@@ -233,6 +233,16 @@ fun NoorApp(openRequest: OpenRequest? = null) {
     var quranSurah by rememberSaveable { mutableStateOf(0) }
     // Exact ayah to open [quranSurah] at (the reading marker); 0 = resume.
     var quranAyah by rememberSaveable { mutableStateOf(0) }
+    // Bumped on EVERY request from Today, so a repeat of the same request
+    // (same page / surah) still overrides the Quran tab's saved reader state.
+    var quranRequest by rememberSaveable { mutableStateOf(0) }
+    // Per-tab saved state (iOS TabView parity): leaving a tab disposes its
+    // composable, and without this every rememberSaveable inside it — open
+    // dhikr chapter, open surah, reader page, hadith book… — died with it,
+    // so coming back always landed on the tab's root. Only the CURRENT tab is
+    // composed (the Quran tab holds the Madani page renderer); the others
+    // keep just their saved values.
+    val tabStates = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
 
     // Continue reading: reopen the reader exactly where it was left —
     // last Madani page or last surah, whichever was read most recently.
@@ -240,6 +250,7 @@ fun NoorApp(openRequest: OpenRequest? = null) {
         val prefs = KhatmahPlan.prefs(context)
         // The reading marker is the reader's own "I stopped here": open AT
         // its ayah, in whatever mode is current.
+        quranRequest++
         ReadingMarkers.current?.let { marker ->
             mushafPage = 0
             quranAyah = marker.ayah
@@ -248,8 +259,14 @@ fun NoorApp(openRequest: OpenRequest? = null) {
             return
         }
         when (prefs.getString("reader.lastMode", null)) {
-            "surah" -> quranSurah = prefs.getInt("reader.lastSurah", 1).coerceAtLeast(1)
-            "page" -> mushafPage = prefs.getInt("reader.lastPage", 1).coerceAtLeast(1)
+            "surah" -> {
+                mushafPage = 0; quranAyah = 0
+                quranSurah = prefs.getInt("reader.lastSurah", 1).coerceAtLeast(1)
+            }
+            "page" -> {
+                quranSurah = 0; quranAyah = 0
+                mushafPage = prefs.getInt("reader.lastPage", 1).coerceAtLeast(1)
+            }
         }
         tab = Tab.QURAN
     }
@@ -340,17 +357,27 @@ fun NoorApp(openRequest: OpenRequest? = null) {
         }
     ) { padding ->
         val modifier = Modifier.padding(padding)
+        tabStates.SaveableStateProvider(tab.name) {
         when (tab) {
             Tab.TODAY -> TodayScreen(
                 modifier,
                 openResume = ::openResume,
-                openPage = { page -> mushafPage = page; tab = Tab.QURAN },
-                openSurah = { id -> quranAyah = 0; quranSurah = id; tab = Tab.QURAN },
+                // One request at a time: a page request clears a stale surah
+                // request (and vice versa) so the saved reader can't resurface it.
+                openPage = { page ->
+                    quranSurah = 0; quranAyah = 0; mushafPage = page
+                    quranRequest++; tab = Tab.QURAN
+                },
+                openSurah = { id ->
+                    mushafPage = 0; quranAyah = 0; quranSurah = id
+                    quranRequest++; tab = Tab.QURAN
+                },
                 openAthkar = { tab = Tab.ATHKAR },
                 openPrayer = { tab = Tab.PRAYER })
             Tab.QURAN -> QuranScreen(modifier, mushafPage = mushafPage,
                                      resumeSurahId = quranSurah,
                                      resumeAyah = quranAyah,
+                                     requestSerial = quranRequest,
                                      onMushafClosed = { mushafPage = 0 },
                                      onSurahClosed = { quranSurah = 0; quranAyah = 0 })
             Tab.PRAYER -> PrayerScreen(modifier)
@@ -358,6 +385,7 @@ fun NoorApp(openRequest: OpenRequest? = null) {
             Tab.ATHKAR -> AthkarScreen(modifier, openCategoryTitle = athkarCategory,
                                        openSerial = athkarSerial,
                                        onOpenConsumed = { athkarCategory = null; athkarSerial = 0 })
+        }
         }
     }
     // The reader's tab bar: it FLOATS over the page, outside the Scaffold, so

@@ -41,6 +41,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,11 +73,12 @@ fun PrayerScreen(modifier: Modifier = Modifier) {
         AdhanScheduler.reschedule(context)
     }
 
-    var dayOffset by remember { mutableIntStateOf(0) }
-    var showSettings by remember { mutableStateOf(false) }
+    // Saveable: survives a tab switch (MainActivity's per-tab state holder).
+    var dayOffset by rememberSaveable { mutableIntStateOf(0) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     var showNawafil by remember { mutableStateOf(false) }
     var showSounds by remember { mutableStateOf(false) }
-    var showQibla by remember { mutableStateOf(false) }
+    var showQibla by rememberSaveable { mutableStateOf(false) }
 
     // Minute-level clock, like the iOS TimelineView(.everyMinute).
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
