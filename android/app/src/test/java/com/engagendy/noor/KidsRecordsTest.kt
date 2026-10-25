@@ -149,4 +149,44 @@ class KidsRecordsTest {
         assertEquals(mapOf(112 to 9L), p.lastPracticed)
         assertNull(KidsBackup.decode(text.replace("\"version\":1", "\"version\":2")))
     }
+
+    @Test fun readerLayoutRoundTripsAndIsOptional() {
+        // Absent → null (band default), and not written back.
+        val plain = child()
+        assertNull(KidsProfile.fromJson(plain.toJson())!!.readerLayout)
+        assertFalse(plain.toJson().has("readerLayout"))
+        // Both values survive the profile JSON and the export file.
+        for (value in listOf("flow", "ayah")) {
+            val p = plain.copy(age = 11, readerLayout = value)
+            assertEquals(value, KidsProfile.fromJson(p.toJson())!!.readerLayout)
+            val decoded = KidsBackup.decode(KidsBackup.encode(listOf(p), p.id, ""))!!
+            assertEquals(value, decoded.profiles.single().readerLayout)
+        }
+        // Tolerant: unknown values and junk types read as null (band default).
+        val future = JSONObject(plain.toJson().toString()).put("readerLayout", "pages")
+        assertNull(KidsProfile.fromJson(future)!!.readerLayout)
+        val junk = JSONObject(plain.toJson().toString()).put("readerLayout", 3)
+        assertNull(KidsProfile.fromJson(junk)!!.readerLayout)
+        // Merge: an older file without the field keeps the device's choice.
+        val mine = plain.copy(readerLayout = "ayah")
+        assertEquals("ayah", KidsRecords.merge(mine, plain).readerLayout)
+        assertEquals("flow", KidsRecords.merge(mine, plain.copy(readerLayout = "flow")).readerLayout)
+    }
+
+    @Test fun readerLayoutRules() {
+        // Below 10 always ayah by ayah, whatever is stored.
+        assertEquals(KidsMode.LAYOUT_AYAH, KidsMode.readerLayout(7, "flow"))
+        assertEquals(KidsMode.LAYOUT_AYAH, KidsMode.readerLayout(9, null))
+        // 10–12: flowing by default (and for unknown values), ayah when chosen.
+        assertEquals(KidsMode.LAYOUT_FLOW, KidsMode.readerLayout(10, null))
+        assertEquals(KidsMode.LAYOUT_FLOW, KidsMode.readerLayout(12, "pages"))
+        assertEquals(KidsMode.LAYOUT_AYAH, KidsMode.readerLayout(11, "ayah"))
+    }
+
+    @Test fun childPickerOnlyWithMoreThanOneProfile() {
+        assertFalse(KidsMode.needsChildPicker(0))
+        assertFalse(KidsMode.needsChildPicker(1))
+        assertTrue(KidsMode.needsChildPicker(2))
+        assertTrue(KidsMode.needsChildPicker(5))
+    }
 }

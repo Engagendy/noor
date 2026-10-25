@@ -98,6 +98,36 @@ enum KidsMode {
         band(age: age) == .oldest
     }
 
+    /// The layout the kids reader opens in for this child: the younger
+    /// bands are always ayah by ayah; 10–12 follow their stored choice and
+    /// default to flowing text.
+    static func readerLayout(for profile: KidsProfile) -> KidsReaderLayout {
+        guard allowsFlowLayout(age: profile.age) else { return .ayah }
+        return profile.readerLayout ?? .flow
+    }
+
+    // MARK: Child picker on entry
+
+    /// Entering kids mode asks "Who is reading?" only when there is a
+    /// choice to make — one child goes straight into the shell.
+    static func needsChildPicker(profileCount: Int) -> Bool {
+        profileCount > 1
+    }
+
+    /// The Settings toggle confirms an age ONLY for a lone child nobody has
+    /// ever touched (the auto-created default, age 7): a roster the parent
+    /// edited, migrated or pulled from iCloud is `cloudReady`, and ages are
+    /// otherwise edited per child on the parent screen.
+    static func needsAgeConfirmation(profileCount: Int, cloudReady: Bool) -> Bool {
+        profileCount <= 1 && !cloudReady
+    }
+
+    static func needsAgeConfirmation(defaults: UserDefaults = .standard) -> Bool {
+        let count = roster(defaults: defaults).profiles.count
+        return needsAgeConfirmation(profileCount: count,
+                                    cloudReady: defaults.bool(forKey: cloudReadyKey))
+    }
+
     // MARK: Stored settings
 
     static func isEnabled(defaults: UserDefaults = .standard) -> Bool {
@@ -174,4 +204,11 @@ enum KidsMode {
             return updated
         }
     }
+}
+
+/// The kids reader's two layouts. Raw values are the JSON contract shared
+/// with Android (`KidsProfile.readerLayout`).
+enum KidsReaderLayout: String, Codable, CaseIterable, Hashable {
+    case flow
+    case ayah
 }

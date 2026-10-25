@@ -197,4 +197,10 @@
     <string name="kids_parent_note">یادداشت والدین</string>
     <string name="kids_show_notes">نمایش یادداشت‌ها به کودک</string>
     <string name="kids_show_notes_hint">نقطه‌ای کوچک آیه‌های دارای یادداشت باز را نشان می‌دهد. متن یادداشت خصوصی می‌ماند.</string>
+    <string name="kids_layout_flow">پیوسته</string>
+    <string name="kids_layout_ayah">آیه به آیه</string>
+    <string name="kids_picker_hint">برای شروع روی نامت بزن.</string>
+    <string name="kids_picker_row_a11y">%1$s، %2$s، ستاره‌ها: %3$s</string>
+    <string name="kids_note_add_ayah_n">افزودن یادداشت برای آیهٔ %1$s</string>
+    <string name="kids_note_add_ayah_noted_n">آیهٔ %1$s یادداشت والدین دارد. افزودن یادداشت</string>
 </resources>

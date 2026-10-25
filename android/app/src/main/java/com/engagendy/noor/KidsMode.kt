@@ -8,7 +8,8 @@ package com.engagendy.noor
 /// Bands (identical on iOS):
 ///   4–6   Al-Fatiha + 105…114, text ×1.35, ayah-by-ayah forced, 3 repeats
 ///   7–9   Al-Fatiha + 78…114 (Juz Amma), ×1.2, ayah-by-ayah forced, 2 repeats
-///   10–12 all 114 surahs, ×1.0, ayah-by-ayah by default (flow allowed), no repeat
+///   10–12 all 114 surahs, ×1.0, flowing by default (ayah-by-ayah allowed,
+///         remembered per child as "readerLayout"), no repeat
 object KidsMode {
     const val MIN_AGE = 4
     const val MAX_AGE = 12
@@ -57,6 +58,22 @@ object KidsMode {
     /// Younger children are held to ayah-by-ayah; only the oldest band may
     /// switch to the continuous flow layout.
     fun allowsFlowLayout(age: Int): Boolean = clampAge(age) >= 10
+
+    const val LAYOUT_FLOW = "flow"
+    const val LAYOUT_AYAH = "ayah"
+
+    /// The layout the reader opens in: ayah-by-ayah below 10 whatever is
+    /// stored; for 10–12 the child's stored choice, flowing when none (or
+    /// an unknown value from a later version).
+    fun readerLayout(age: Int, stored: String?): String = when {
+        !allowsFlowLayout(age) -> LAYOUT_AYAH
+        stored == LAYOUT_AYAH -> LAYOUT_AYAH
+        else -> LAYOUT_FLOW
+    }
+
+    /// Entering kids mode asks "Who is reading?" only when there is a
+    /// choice to make; a single child goes straight in.
+    fun needsChildPicker(profileCount: Int): Boolean = profileCount > 1
 
     /// One completed play of a surah earns one star, capped at three.
     fun awardStar(currentStars: Int): Int =

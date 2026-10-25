@@ -91,6 +91,75 @@ final class KidsProfilesTests: XCTestCase {
         XCTAssertEqual(decoded?.createdAt, 1_700_000_000)
     }
 
+    // MARK: Reader layout (per child)
+
+    func testReaderLayoutRoundTripsUnderTheSharedKey() throws {
+        let profile = KidsProfile(id: "r", name: "Maryam", age: 11, createdAt: 1,
+                                  readerLayout: .ayah)
+        let json = KidsMode.encodeProfiles([profile])
+        let object = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]]).first
+        XCTAssertEqual(object?["readerLayout"] as? String, "ayah")
+        XCTAssertEqual(KidsMode.decodeProfiles(json), [profile])
+
+        let flow = #"[{"id":"f","name":"Ali","age":10,"readerLayout":"flow"}]"#
+        XCTAssertEqual(KidsMode.decodeProfiles(flow)?.first?.readerLayout, .flow)
+    }
+
+    func testReaderLayoutIsOptionalAndToleratesUnknownValues() throws {
+        let absent = KidsProfile(id: "n", name: "Noor", age: 11, createdAt: 1)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(
+            with: Data(KidsMode.encodeProfiles([absent]).utf8)) as? [[String: Any]]).first
+        XCTAssertNil(object?["readerLayout"], "not written until the child picks one")
+
+        let odd = #"[{"id":"o","name":"Omar","age":11,"readerLayout":"pages"}]"#
+        let decoded = try XCTUnwrap(KidsMode.decodeProfiles(odd)?.first)
+        XCTAssertNil(decoded.readerLayout)
+        XCTAssertEqual(KidsMode.readerLayout(for: decoded), .flow)
+    }
+
+    func testReaderLayoutDefaultsPerAgeBand() {
+        for age in 4...9 {
+            let child = KidsProfile(name: "A", age: age, readerLayout: .flow)
+            XCTAssertEqual(KidsMode.readerLayout(for: child), .ayah,
+                           "age \(age) is always ayah by ayah")
+        }
+        for age in 10...12 {
+            XCTAssertEqual(KidsMode.readerLayout(for: KidsProfile(name: "A", age: age)), .flow)
+            XCTAssertEqual(KidsMode.readerLayout(for: KidsProfile(name: "A", age: age,
+                                                                  readerLayout: .ayah)), .ayah)
+        }
+    }
+
+    func testReaderLayoutIsStoredPerChild() throws {
+        var roster = KidsMode.roster(defaults: defaults, defaultName: { "A" })
+        let second = try XCTUnwrap(roster.add(name: "B", age: 11, id: "b"))
+        KidsMode.save(roster, defaults: defaults)
+        KidsMode.updateProfile(id: second.id, defaults: defaults) { $0.readerLayout = .ayah }
+        roster = KidsMode.roster(defaults: defaults)
+        XCTAssertEqual(roster.profile(id: "b")?.readerLayout, .ayah)
+        XCTAssertNil(roster.active.readerLayout, "the other child is untouched")
+    }
+
+    // MARK: Child picker on entry
+
+    func testChildPickerOnlyWithMoreThanOneProfile() {
+        XCTAssertFalse(KidsMode.needsChildPicker(profileCount: 0))
+        XCTAssertFalse(KidsMode.needsChildPicker(profileCount: 1))
+        XCTAssertTrue(KidsMode.needsChildPicker(profileCount: 2))
+        XCTAssertTrue(KidsMode.needsChildPicker(profileCount: 5))
+    }
+
+    func testAgeSheetOnlyForTheUntouchedLoneDefaultChild() throws {
+        XCTAssertTrue(KidsMode.needsAgeConfirmation(profileCount: 1, cloudReady: false))
+        XCTAssertFalse(KidsMode.needsAgeConfirmation(profileCount: 1, cloudReady: true))
+        XCTAssertFalse(KidsMode.needsAgeConfirmation(profileCount: 2, cloudReady: false))
+
+        XCTAssertTrue(KidsMode.needsAgeConfirmation(defaults: defaults), "fresh install")
+        KidsMode.setAge(9, defaults: defaults)
+        XCTAssertFalse(KidsMode.needsAgeConfirmation(defaults: defaults), "edited once")
+    }
+
     // MARK: CRUD invariants
 
     func testAddRenameAgeAndActivate() throws {

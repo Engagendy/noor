@@ -153,7 +153,8 @@ private fun SettingsMain(
             initialAge = KidsStore.age,
             onConfirm = { chosenAge ->
                 showKidsAge = false
-                // Writes kids.age + kids.enabled and enters the shell.
+                // First-ever enable only: confirms the default child's age,
+                // writes kids.enabled and enters the shell.
                 KidsStore.enable(context, chosenAge)
             },
             onDismiss = { showKidsAge = false })  // cancelled → stays OFF
@@ -241,7 +242,12 @@ private fun SettingsMain(
                 subtitle = stringResource(R.string.kids_subtitle),
                 checked = KidsStore.enabled,
             ) { on ->
-                if (on) showKidsAge = true else showKidsGate = true
+                // Age is per child now: only the first-ever enable, with the
+                // untouched default child, confirms the age; otherwise
+                // straight in (the shell asks "Who is reading?" when >1 child).
+                if (!on) showKidsGate = true
+                else if (KidsStore.needsAgeOnEnable(context)) showKidsAge = true
+                else KidsStore.enable(context)
             }
             HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
             // Parent PIN, children and backup. Reachable here only while kids

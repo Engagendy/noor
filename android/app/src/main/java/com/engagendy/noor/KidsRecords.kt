@@ -173,6 +173,8 @@ object KidsRecords {
             practiced[surah] = maxOf(at, practiced[surah] ?: Long.MIN_VALUE)
         }
         return incoming.copy(
+            // An older file without the layout keeps the device's choice.
+            readerLayout = incoming.readerLayout ?: existing.readerLayout,
             notes = notes.values.toList(),
             sessions = sessions.values.sortedBy { it.date },
             lastPracticed = practiced)

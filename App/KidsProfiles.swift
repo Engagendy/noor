@@ -11,10 +11,12 @@ import Foundation
 /// export file, so the coding keys below are a contract:
 /// `{"id","name","age","stars":{"112":3},"listenMode","createdAt",
 ///   "notes":[…],"sessions":[…],"lastPracticed":{"112":<unix s>},
-///   "showNotesToChild":false}`
+///   "showNotesToChild":false,"readerLayout":"flow"}`
 /// with every time in whole unix seconds. The last four fields (the
 /// parent's notes and listening log, see `KidsNotes.swift`) are optional on
 /// read, so files and iCloud values written before they existed still load.
+/// `readerLayout` ("flow" | "ayah") is optional too, and is written only once
+/// the child (10–12) has picked a layout — absent means the band default.
 struct KidsProfile: Codable, Equatable, Identifiable, Hashable {
     var id: String
     var name: String
@@ -32,12 +34,16 @@ struct KidsProfile: Codable, Equatable, Identifiable, Hashable {
     var lastPracticed: [String: Int]
     /// When true the kids reader shows a quiet dot on ayat with open notes.
     var showNotesToChild: Bool
+    /// The kids reader layout this child last chose; nil = the age band's
+    /// default (see `KidsMode.readerLayout(for:)`). Unknown values read as nil.
+    var readerLayout: KidsReaderLayout?
 
     init(id: String = UUID().uuidString.lowercased(), name: String, age: Int,
          stars: [String: Int] = [:], listenMode: Bool = false,
          createdAt: Int = Int(Date().timeIntervalSince1970),
          notes: [KidsNote] = [], sessions: [KidsSession] = [],
-         lastPracticed: [String: Int] = [:], showNotesToChild: Bool = false) {
+         lastPracticed: [String: Int] = [:], showNotesToChild: Bool = false,
+         readerLayout: KidsReaderLayout? = nil) {
         self.id = id
         self.name = name
         self.age = KidsMode.clampAge(age)
@@ -48,12 +54,13 @@ struct KidsProfile: Codable, Equatable, Identifiable, Hashable {
         self.sessions = sessions
         self.lastPracticed = KidsProfile.sanitizedPracticed(lastPracticed)
         self.showNotesToChild = showNotesToChild
+        self.readerLayout = readerLayout
         sanitizeLog()
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, name, age, stars, listenMode, createdAt
-        case notes, sessions, lastPracticed, showNotesToChild
+        case notes, sessions, lastPracticed, showNotesToChild, readerLayout
     }
 
     /// Tolerant on purpose: a file written by another build (or another
@@ -87,6 +94,8 @@ struct KidsProfile: Codable, Equatable, Identifiable, Hashable {
             lastPracticed = [:]
         }
         showNotesToChild = (try? c.decode(Bool.self, forKey: .showNotesToChild)) ?? false
+        readerLayout = (try? c.decode(String.self, forKey: .readerLayout))
+            .flatMap(KidsReaderLayout.init(rawValue:))
         sanitizeLog()
     }
 
@@ -102,6 +111,7 @@ struct KidsProfile: Codable, Equatable, Identifiable, Hashable {
         try c.encode(sessions, forKey: .sessions)
         try c.encode(lastPracticed, forKey: .lastPracticed)
         try c.encode(showNotesToChild, forKey: .showNotesToChild)
+        try c.encodeIfPresent(readerLayout?.rawValue, forKey: .readerLayout)
     }
 
     /// Drops keys that are not surah ids and clamps every count to 0…3.

@@ -110,6 +110,13 @@ fun KidsShell(onExit: () -> Unit, modifier: Modifier = Modifier) {
     // below (open reader / open chapter) win while they are on screen.
     BackHandler(enabled = true) { /* the shell is the root — nothing to pop */ }
 
+    // Entering kids mode with more than one child: "Who is reading?" first,
+    // full screen. Picking a child clears the flag and the shell appears.
+    if (KidsStore.needsChildPick) {
+        KidsChildPicker(modifier)
+        return
+    }
+
     if (showSound) {
         // Child-facing, never gated: listen vs memorise, and who recites.
         KidsSoundSheet(age = age, onDismiss = { showSound = false })

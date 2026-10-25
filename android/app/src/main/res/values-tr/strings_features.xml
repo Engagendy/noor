@@ -197,4 +197,10 @@
     <string name="kids_parent_note">Ebeveyn notu</string>
     <string name="kids_show_notes">Notları çocuğa göster</string>
     <string name="kids_show_notes_hint">Açık notu olan ayetlerde küçük bir nokta görünür. Notun kendisi gizli kalır.</string>
+    <string name="kids_layout_flow">Akışlı</string>
+    <string name="kids_layout_ayah">Ayet ayet</string>
+    <string name="kids_picker_hint">Başlamak için adına dokun.</string>
+    <string name="kids_picker_row_a11y">%1$s, %2$s, yıldız: %3$s</string>
+    <string name="kids_note_add_ayah_n">%1$s. ayete not ekle</string>
+    <string name="kids_note_add_ayah_noted_n">%1$s. ayette ebeveyn notu var. Not ekle</string>
 </resources>

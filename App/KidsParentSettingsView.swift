@@ -533,6 +533,10 @@ struct KidsProfileEditor: View {
 /// Siblings swap who is reading. Only switches — adding, renaming and
 /// deleting stay on the grown-up side.
 struct KidsChildSwitcher: View {
+    /// True for the full-screen "Who is reading?" shown on ENTERING kids
+    /// mode (RootView): no Done button — the child taps their own name,
+    /// the active one included, to go in.
+    var isEntry: Bool = false
     let onDone: () -> Void
 
     @AppStorage(KidsMode.profilesKey) private var profilesRaw = ""
@@ -551,19 +555,30 @@ struct KidsChildSwitcher: View {
                 Text("Who is reading?")
                     .font(NoorFont.screenTitle)
                     .foregroundStyle(NoorColor.inkPrimary)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button(action: onDone) {
-                    Text("Done")
-                        .font(.noorScaled(17, weight: .semibold))
-                        .foregroundStyle(NoorColor.accentPrimary)
-                        .frame(minWidth: NoorMetrics.minTapTarget,
-                               minHeight: NoorMetrics.minTapTarget)
-                        .contentShape(Rectangle())
+                if !isEntry {
+                    Button(action: onDone) {
+                        Text("Done")
+                            .font(.noorScaled(17, weight: .semibold))
+                            .foregroundStyle(NoorColor.accentPrimary)
+                            .frame(minWidth: NoorMetrics.minTapTarget,
+                                   minHeight: NoorMetrics.minTapTarget)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
             .padding(.horizontal, 20)
-            .padding(.top, 18)
+            .padding(.top, isEntry ? 40 : 18)
+            if isEntry {
+                Text("Tap your name to start.")
+                    .font(NoorFont.body)
+                    .foregroundStyle(NoorColor.inkSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 4)
+            }
 
             ScrollView {
                 VStack(spacing: 12) {
@@ -586,11 +601,22 @@ struct KidsChildSwitcher: View {
                 Image(systemName: "person.crop.circle.fill")
                     .font(.system(size: 34))
                     .foregroundStyle(active ? NoorColor.bgPrimary : NoorColor.accentPrimary)
-                Text(verbatim: profile.name)
-                    .font(.noorScaled(21, weight: .semibold))
-                    .foregroundStyle(active ? NoorColor.bgPrimary : NoorColor.inkPrimary)
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: profile.name)
+                        .font(.noorScaled(21, weight: .semibold))
+                        .foregroundStyle(active ? NoorColor.bgPrimary : NoorColor.inkPrimary)
+                        .lineLimit(1)
+                    Text("Age \(profile.age)")
+                        .font(.noorScaled(15))
+                        .foregroundStyle(active ? NoorColor.bgPrimary.opacity(0.85)
+                                                : NoorColor.inkSecondary)
+                }
                 Spacer(minLength: 0)
+                if active {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(NoorColor.bgPrimary)
+                }
                 HStack(spacing: 6) {
                     EightPointStar()
                         .fill(NoorColor.accentGold)
@@ -601,7 +627,8 @@ struct KidsChildSwitcher: View {
                 }
             }
             .padding(.horizontal, 18)
-            .frame(minHeight: 68)
+            .padding(.vertical, 8)
+            .frame(minHeight: isEntry ? 80 : 68)
             .background(RoundedRectangle(cornerRadius: 20)
                 .fill(active ? NoorColor.accentPrimary : NoorColor.bgElevated))
             .contentShape(RoundedRectangle(cornerRadius: 20))
@@ -609,7 +636,7 @@ struct KidsChildSwitcher: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: profile.name))
-        .accessibilityValue(Text("\(profile.totalStars) stars"))
+        .accessibilityValue(Text("Age \(profile.age), \(profile.totalStars) stars"))
         .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
     }
 }
@@ -622,6 +649,18 @@ struct KidsChildSwitcher: View {
 
 #Preview("Children — AR RTL") {
     NavigationStack { KidsParentSettingsView() }
+        .environment(\.locale, Locale(identifier: "ar"))
+        .environment(\.layoutDirection, .rightToLeft)
+}
+
+#Preview("Child picker on entry — EN LTR") {
+    KidsChildSwitcher(isEntry: true, onDone: {})
+        .environment(\.locale, Locale(identifier: "en"))
+        .environment(\.layoutDirection, .leftToRight)
+}
+
+#Preview("Child picker on entry — AR RTL") {
+    KidsChildSwitcher(isEntry: true, onDone: {})
         .environment(\.locale, Locale(identifier: "ar"))
         .environment(\.layoutDirection, .rightToLeft)
 }

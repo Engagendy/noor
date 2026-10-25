@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,8 +36,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -78,8 +82,10 @@ fun KidsReader(
     // Listen mode (the child's own choice, from the shell's sound sheet)
     // drops the repeats entirely; memorise keeps the age band's count.
     val repeat = KidsMode.repeatCount(age, KidsStore.listenMode)
-    // Ayah-by-ayah is forced below 10; the oldest band may switch to flow.
-    var flowLayout by remember(age) { mutableStateOf(false) }
+    val child = KidsStore.activeProfile
+    // Ayah-by-ayah is forced below 10; the oldest band reads flowing by
+    // default and may switch, remembered per child ("readerLayout").
+    val flowLayout = KidsMode.readerLayout(age, child?.readerLayout) == KidsMode.LAYOUT_FLOW
     var celebrate by remember(surah.id) { mutableStateOf(false) }
     // Parent note from a long-press: the ayah waiting on the PIN, and the
     // ayah whose note sheet is open (0 = none). Screen-level, so the
@@ -87,7 +93,6 @@ fun KidsReader(
     var pinForAyah by remember(surah.id) { mutableStateOf(0) }
     var noteAyah by remember(surah.id) { mutableStateOf(0) }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val child = KidsStore.activeProfile
     // Only when the parent chose to show notes; otherwise nothing at all.
     val dotAyat = KidsRecords.dotAyat(child, surah.id)
     val parentNoteLabel = stringResource(R.string.kids_parent_note)
@@ -198,28 +203,52 @@ fun KidsReader(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
                 LayoutChip(
-                    label = stringResource(R.string.g2_reading_mode_ayah),
-                    selected = !flowLayout,
-                    modifier = Modifier.weight(1f)) { flowLayout = false }
-                LayoutChip(
-                    label = stringResource(R.string.g2_reading_mode_mushaf),
+                    label = stringResource(R.string.kids_layout_flow),
                     selected = flowLayout,
-                    modifier = Modifier.weight(1f)) { flowLayout = true }
+                    modifier = Modifier.weight(1f)) {
+                    KidsStore.setReaderLayout(context, KidsMode.LAYOUT_FLOW)
+                }
+                LayoutChip(
+                    label = stringResource(R.string.kids_layout_ayah),
+                    selected = !flowLayout,
+                    modifier = Modifier.weight(1f)) {
+                    KidsStore.setReaderLayout(context, KidsMode.LAYOUT_AYAH)
+                }
             }
         }
 
         val listState = rememberLazyListState()
         val hasBasmala = surah.id != 1 && surah.id != 9
-        // Follow the recitation, ayah by ayah (no page flipping here).
+        // Flow layout: the surah in paragraphs of at most FLOW_CHUNK ayat.
+        // Each paragraph is one accessibility element whose custom actions
+        // are its ayat's note actions, so the 32-action limit (see the
+        // grown-up flow reader in QuranScreen) is never reached and EVERY
+        // ayah stays reachable from TalkBack.
+        val chunks = remember(verses) { verses.chunked(FLOW_CHUNK) }
+        val flowLayouts = remember(surah.id, flowLayout) {
+            androidx.compose.runtime.mutableStateMapOf<Int, androidx.compose.ui.text.TextLayoutResult>()
+        }
+        // Follow the recitation: ayah mode scrolls to the ayah's block,
+        // flow mode to the line the ayah starts on.
         LaunchedEffect(surah.id, flowLayout, verses) {
             androidx.compose.runtime.snapshotFlow {
                 if (NoorPlayer.currentSurah == surah.id) NoorPlayer.currentAyah else 0
             }.collect { ayah ->
-                if (ayah <= 0 || flowLayout || verses.isEmpty()) return@collect
+                if (ayah <= 0 || verses.isEmpty()) return@collect
                 val index = verses.indexOfFirst { it.ayah == ayah }
-                if (index >= 0) {
-                    listState.animateScrollToItem((if (hasBasmala) 1 else 0) + index)
+                if (index < 0) return@collect
+                val base = if (hasBasmala) 1 else 0
+                if (!flowLayout) {
+                    listState.animateScrollToItem(base + index)
+                    return@collect
                 }
+                val chunk = index / FLOW_CHUNK
+                val layout = flowLayouts[chunk] ?: return@collect
+                val start = layout.layoutInput.text
+                    .getStringAnnotations("ayah", 0, layout.layoutInput.text.length)
+                    .firstOrNull { it.item == ayah.toString() }?.start ?: return@collect
+                val top = layout.getLineTop(layout.getLineForOffset(start)).toInt()
+                listState.animateScrollToItem(base + chunk, (top - 40).coerceAtLeast(0))
             }
         }
 
@@ -242,24 +271,26 @@ fun KidsReader(
                     }
                 }
                 if (flowLayout) {
-                    item("flow") {
-                        // Same flow builder as the grown-up reader, with the
-                        // juz headers and hizb marks left out (no divisions
-                        // in kids mode) — the text itself is untouched.
-                        val flow = buildSurahFlow(
-                            context, db, surah.id, verses,
-                            juzAt = emptyMap(), quarterKeys = emptySet(),
-                            sajdaKeys = sajdaKeys, fontSize = fontSize,
-                            highlightAyah = recitingAyah)
-                        Text(
-                            flow,
-                            fontFamily = QuranFont,
-                            fontSize = fontSize.sp,
-                            lineHeight = (fontSize * 2.2f).sp,
-                            color = NoorColor.inkPrimary,
-                            textAlign = TextAlign.Justify,
-                            style = arabicText(TextAlign.Justify),
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 30.dp))
+                    chunks.forEachIndexed { chunkIndex, chunk ->
+                        item("flow-$chunkIndex") {
+                            KidsFlowParagraph(
+                                flow = buildSurahFlow(
+                                    context, db, surah.id, chunk,
+                                    // Same flow builder as the grown-up reader,
+                                    // with the juz headers and hizb marks left
+                                    // out (no divisions in kids mode) — the
+                                    // text itself is untouched.
+                                    juzAt = emptyMap(), quarterKeys = emptySet(),
+                                    sajdaKeys = sajdaKeys, fontSize = fontSize,
+                                    highlightAyah = recitingAyah,
+                                    notedAyat = dotAyat),
+                                chunk = chunk,
+                                notedAyat = dotAyat,
+                                fontSize = fontSize,
+                                last = chunkIndex == chunks.lastIndex,
+                                onLayout = { flowLayouts[chunkIndex] = it },
+                                onNote = ::requestNote)
+                        }
                     }
                 } else {
                     items(verses, key = { it.ayah }) { verse ->
@@ -358,6 +389,58 @@ fun KidsReader(
     }
 }
 
+/// Ayat per flowing paragraph — one under Compose's 32 custom actions.
+private const val FLOW_CHUNK = 31
+
+/// One flowing paragraph of the 10–12 kids reader: a single justified
+/// text, with the PARENT's long-press resolved to the ayah under the
+/// finger (`getOffsetForPosition` → the builder's "ayah" annotation, the
+/// technique the grown-up flow reader uses), and every ayah's add-note
+/// action exposed to TalkBack as a custom action (≤ 31 per paragraph).
+@Composable
+private fun KidsFlowParagraph(
+    flow: androidx.compose.ui.text.AnnotatedString,
+    chunk: List<Verse>,
+    notedAyat: Set<Int>,
+    fontSize: Float,
+    last: Boolean,
+    onLayout: (androidx.compose.ui.text.TextLayoutResult) -> Unit,
+    onNote: (Int) -> Unit,
+) {
+    var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+    val addLabel = stringResource(R.string.kids_note_add_ayah_n)
+    val notedLabel = stringResource(R.string.kids_note_add_ayah_noted_n)
+    Text(
+        flow,
+        fontFamily = QuranFont,
+        fontSize = fontSize.sp,
+        lineHeight = (fontSize * 2.2f).sp,
+        color = NoorColor.inkPrimary,
+        textAlign = TextAlign.Justify,
+        style = arabicText(TextAlign.Justify),
+        onTextLayout = { layout = it; onLayout(it) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = if (last) 30.dp else 6.dp)
+            .semantics {
+                customActions = chunk.take(FLOW_CHUNK).map { verse ->
+                    val label = if (verse.ayah in notedAyat) notedLabel else addLabel
+                    CustomAccessibilityAction(label.format(verse.ayah.localizedDigits())) {
+                        onNote(verse.ayah); true
+                    }
+                }
+            }
+            .pointerInput(flow) {
+                // No tap target: only the parent's long-press.
+                detectTapGestures(onLongPress = { position ->
+                    val result = layout ?: return@detectTapGestures
+                    val offset = result.getOffsetForPosition(position)
+                    flow.getStringAnnotations("ayah", offset, offset)
+                        .firstOrNull()?.item?.toIntOrNull()?.let(onNote)
+                })
+            })
+}
+
 @Composable
 private fun LayoutChip(
     label: String,
@@ -372,6 +455,8 @@ private fun LayoutChip(
             .clip(shape)
             .background(if (selected) NoorColor.accentPrimary else NoorColor.bgElevated, shape)
             .clickable(onClick = onClick)
+            .semantics { this.selected = selected }
+            .heightIn(min = 48.dp)
             .padding(vertical = 12.dp)
     ) {
         Text(

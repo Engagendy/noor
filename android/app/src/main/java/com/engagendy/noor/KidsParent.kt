@@ -14,7 +14,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -489,36 +492,107 @@ fun KidsChildSwitcher(onDismiss: () -> Unit) {
                 modifier = Modifier.semantics { heading() })
             val activeId = KidsStore.activeProfile?.id
             KidsStore.profiles.forEach { profile ->
-                val active = profile.id == activeId
-                val shape = RoundedCornerShape(20.dp)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 72.dp)
-                        .clip(shape)
-                        .background(if (active) NoorColor.accentPrimary else NoorColor.bgElevated, shape)
-                        .clickable {
-                            KidsStore.activate(context, profile.id)
-                            onDismiss()
-                        }
-                        .semantics { selected = active }
-                        .padding(horizontal = 18.dp, vertical = 14.dp)
-                ) {
-                    Text(
-                        profile.name,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (active) NoorColor.bgPrimary else NoorColor.inkPrimary,
-                        modifier = Modifier.weight(1f))
-                    GoldStar(earned = true, size = 22.dp)
-                    Text(
-                        profile.totalStars.localizedDigits(),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (active) NoorColor.bgPrimary else NoorColor.inkPrimary)
+                KidsChildRow(profile, active = profile.id == activeId) {
+                    KidsStore.activate(context, profile.id)
+                    onDismiss()
                 }
+            }
+        }
+    }
+}
+
+/// One child in "Who is reading?": name, age and star total, the active
+/// child filled with the accent and ticked. Shared by the in-shell
+/// switcher sheet and the full-screen entry picker. 72dp tall.
+@Composable
+internal fun KidsChildRow(profile: KidsProfile, active: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    val ink = if (active) NoorColor.bgPrimary else NoorColor.inkPrimary
+    val ageText = stringResource(R.string.kids_age_years, profile.age.localizedDigits())
+    val a11y = stringResource(R.string.kids_picker_row_a11y, profile.name, ageText,
+                              profile.totalStars.localizedDigits())
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 72.dp)
+            .clip(shape)
+            .background(if (active) NoorColor.accentPrimary else NoorColor.bgElevated, shape)
+            .clickable(onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                contentDescription = a11y
+                selected = active
+            }
+            .padding(horizontal = 18.dp, vertical = 14.dp)
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                profile.name,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = ink,
+                maxLines = 1)
+            Text(
+                ageText,
+                fontSize = 15.sp,
+                color = if (active) NoorColor.bgPrimary.copy(alpha = 0.85f) else NoorColor.inkSecondary)
+        }
+        GoldStar(earned = true, size = 22.dp)
+        Text(
+            profile.totalStars.localizedDigits(),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = ink)
+        if (active) {
+            Icon(
+                painterResource(R.drawable.ic_check),
+                contentDescription = null,
+                tint = NoorColor.bgPrimary,
+                modifier = Modifier.size(22.dp))
+        }
+    }
+}
+
+/// The full-screen "Who is reading?" shown on every entry into kids mode
+/// when there is more than one child (`KidsMode.needsChildPicker`). Never
+/// gated — choosing a child is not a way out. A tap picks and opens the
+/// shell; system back is swallowed by the shell's root handler, so the
+/// only way forward is choosing.
+@Composable
+fun KidsChildPicker(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val activeId = KidsStore.activeProfile?.id
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(NoorColor.bgPrimary)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Spacer(Modifier.height(24.dp))
+        Text(
+            stringResource(R.string.kids_switch_title),
+            fontSize = 30.sp,
+            fontWeight = FontWeight.Bold,
+            color = NoorColor.accentPrimary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { heading() })
+        Text(
+            stringResource(R.string.kids_picker_hint),
+            fontSize = 17.sp,
+            color = NoorColor.inkSecondary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(8.dp))
+        KidsStore.profiles.forEach { profile ->
+            KidsChildRow(profile, active = profile.id == activeId) {
+                KidsStore.pickChild(context, profile.id)
             }
         }
     }

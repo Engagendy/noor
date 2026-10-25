@@ -125,11 +125,27 @@ public struct QuranFlowText: View {
     public var tajweed: [Int: [TajweedSpan]]
     /// Report each word's place for the reader's line-by-line marker.
     let reportsMarkerTargets: Bool
+    /// Ayat (`surahId * 1000 + ayah`) whose end marker carries a small dot.
+    public var markedKeys: Set<Int> = []
+    /// When set, a long press on ANY fragment of an ayah reports that
+    /// ayah's key — the same per-word hit mapping the main reader's
+    /// tappable flow uses (each word knows its own ayah, so no glyph
+    /// geometry is ever needed). Nil = read-only, no gesture attached.
+    public var onLongPressAyah: ((Int) -> Void)?
 
     public init(items: [QuranFlowItem], fontSize: CGFloat, highlightKey: Int? = nil,
                 tajweed: [Int: [TajweedSpan]] = [:]) {
         self.init(items: items, fontSize: fontSize, highlightKey: highlightKey,
                   tajweed: tajweed, reportsMarkerTargets: false)
+    }
+
+    /// Flow with per-ayah long press and end-of-ayah dots (kids reader).
+    public init(items: [QuranFlowItem], fontSize: CGFloat, highlightKey: Int? = nil,
+                markedKeys: Set<Int>, onLongPressAyah: ((Int) -> Void)?) {
+        self.init(items: items, fontSize: fontSize, highlightKey: highlightKey,
+                  tajweed: [:], reportsMarkerTargets: false)
+        self.markedKeys = markedKeys
+        self.onLongPressAyah = onLongPressAyah
     }
 
     init(items: [QuranFlowItem], fontSize: CGFloat, highlightKey: Int? = nil,
@@ -152,11 +168,41 @@ public struct QuranFlowText: View {
                               spans: tajweed[item.key] ?? [])
                     .markerTarget(item.key, word: item.wordIndex,
                                   enabled: reportsMarkerTargets && item.kind == .word)
+                    .overlay(alignment: .top) {
+                        if item.kind == .marker, markedKeys.contains(item.key) {
+                            Circle()
+                                .fill(NoorColor.accentPrimary)
+                                .frame(width: 7, height: 7)
+                                .offset(y: -6)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .modifier(AyahLongPress(key: item.key, action: onLongPressAyah))
             }
         }
         // Positions are computed right-to-left by the layout itself.
         .environment(\.layoutDirection, .leftToRight)
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Attaches the per-ayah long press only when there is an action, so the
+/// read-only flows keep exactly their previous (gesture-free) hierarchy.
+private struct AyahLongPress: ViewModifier {
+    let key: Int
+    let action: ((Int) -> Void)?
+
+    func body(content: Content) -> some View {
+        if let action {
+            content
+                // The inter-word gap belongs to the word too, so a press
+                // between two words of one ayah still lands on it.
+                .padding(.horizontal, 2)
+                .contentShape(Rectangle())
+                .onLongPressGesture(minimumDuration: 0.6) { action(key) }
+        } else {
+            content
+        }
     }
 }
 

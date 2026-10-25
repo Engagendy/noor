@@ -203,4 +203,10 @@
     <string name="kids_parent_note">Catatan orang tua</string>
     <string name="kids_show_notes">Tampilkan catatan ke anak</string>
     <string name="kids_show_notes_hint">Titik kecil menandai ayat yang punya catatan terbuka. Isi catatan tetap pribadi.</string>
+    <string name="kids_layout_flow">Mengalir</string>
+    <string name="kids_layout_ayah">Ayat per ayat</string>
+    <string name="kids_picker_hint">Ketuk namamu untuk mulai.</string>
+    <string name="kids_picker_row_a11y">%1$s, %2$s, bintang: %3$s</string>
+    <string name="kids_note_add_ayah_n">Tambahkan catatan pada ayat %1$s</string>
+    <string name="kids_note_add_ayah_noted_n">Ayat %1$s memiliki catatan orang tua. Tambahkan catatan</string>
 </resources>

@@ -25,6 +25,12 @@ struct RootView: View {
     /// Interface font family (Settings → App font). Shared key with Android.
     @AppStorage(NoorAppFont.defaultsKey) private var uiFontRaw = NoorAppFont.fallback.rawValue
     @AppStorage(KidsMode.enabledKey) private var kidsEnabled = false
+    /// "Who is reading?" is due: set on EVERY entry into kids mode (launch
+    /// with it on, the Settings toggle, an import or iCloud flipping the
+    /// key) when there is more than one child. Lives here, above the
+    /// `.id(language|font)` re-identification below, so a language change
+    /// inside kids mode never asks again.
+    @State private var choosingChild = false
 
     /// The resolved interface language — one type owns the direction, the
     /// endonym, the formatting locale and the face (see `NoorLanguage`).
@@ -43,7 +49,9 @@ struct RootView: View {
             case .ready(let database):
                 // Kids mode replaces the whole app shell: no tabs, no
                 // Settings, nothing to wander into.
-                if kidsEnabled {
+                if kidsEnabled && choosingChild {
+                    KidsChildSwitcher(isEntry: true, onDone: { choosingChild = false })
+                } else if kidsEnabled {
                     KidsShellView(database: database, exitKids: { kidsEnabled = false })
                 } else {
                     MainTabView(database: database)
@@ -112,6 +120,16 @@ struct RootView: View {
         }
         // Leaving the screen widens the download window so the transfer
         // daemon keeps going without waking the app for every page.
+        .onChange(of: kidsEnabled, initial: true) { _, enabled in
+            // Screenshot/UI-test launches that open a kids surface directly
+            // (NOOR_KIDS_OPEN / PLAY / GATE / SETTINGS / TAB) skip it.
+            let env = ProcessInfo.processInfo.environment
+            let hooked = ["NOOR_KIDS_OPEN", "NOOR_KIDS_PLAY", "NOOR_KIDS_GATE",
+                          "NOOR_KIDS_SETTINGS", "NOOR_KIDS_TAB", "NOOR_KIDS_SKIP_PICKER"]
+                .contains { env[$0] != nil }
+            choosingChild = enabled && !hooked
+                && KidsMode.needsChildPicker(profileCount: KidsMode.roster().profiles.count)
+        }
         .onChange(of: scenePhase) { _, phase in
             MushafBackgroundDownloader.shared.isInBackground = (phase == .background)
         }

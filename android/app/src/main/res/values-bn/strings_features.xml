@@ -197,4 +197,10 @@
     <string name="kids_parent_note">অভিভাবকের নোট</string>
     <string name="kids_show_notes">শিশুকে নোট দেখান</string>
     <string name="kids_show_notes_hint">খোলা নোট থাকা আয়াতে একটি ছোট বিন্দু দেখা যায়। নোটের লেখা গোপন থাকে।</string>
+    <string name="kids_layout_flow">একটানা</string>
+    <string name="kids_layout_ayah">আয়াত আয়াত করে</string>
+    <string name="kids_picker_hint">শুরু করতে তোমার নামে ট্যাপ করো।</string>
+    <string name="kids_picker_row_a11y">%1$s, %2$s, তারা: %3$s</string>
+    <string name="kids_note_add_ayah_n">আয়াত %1$s-এ নোট যোগ করুন</string>
+    <string name="kids_note_add_ayah_noted_n">আয়াত %1$s-এ অভিভাবকের নোট আছে। নোট যোগ করুন</string>
 </resources>

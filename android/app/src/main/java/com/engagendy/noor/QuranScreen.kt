@@ -777,6 +777,9 @@ internal fun buildSurahFlow(
     sajdaKeys: Set<Int>,
     fontSize: Float,
     highlightAyah: Int,
+    // Kids reader only: ayat carrying an open parent note get a small
+    // accent dot before their number — a marker beside the text, never in it.
+    notedAyat: Set<Int> = emptySet(),
 ) = buildAnnotatedString {
     verses.forEach { verse ->
         val key = surahId * 1000 + verse.ayah
@@ -805,6 +808,12 @@ internal fun buildSurahFlow(
         }
         if (key in sajdaKeys) {
             withStyle(SpanStyle(color = NoorColor.accentGold)) { append(" ۩") }
+        }
+        if (verse.ayah in notedAyat) {
+            withStyle(SpanStyle(
+                color = NoorColor.accentPrimary,
+                fontSize = (fontSize * 0.4f).sp,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Default)) { append(" ●") }
         }
         withStyle(SpanStyle(
             color = NoorColor.accentGold,

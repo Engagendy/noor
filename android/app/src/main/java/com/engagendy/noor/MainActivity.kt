@@ -116,7 +116,9 @@ class MainActivity : AppCompatActivity() {
         NoorFont.apply(KhatmahPlan.prefs(this).getString("ui.font", null))
         // Kids mode: the stored flag decides which shell the app opens in,
         // resolved before the first frame (never read from composition).
-        KidsStore.load(this)
+        // A recreate (language switch, rotation) is not a new entry into
+        // kids mode, so only a fresh launch may ask "Who is reading?".
+        KidsStore.load(this, freshLaunch = savedInstanceState == null)
         AthkarFavorites.load(this)
         val onboarded = KhatmahPlan.prefs(this).getBoolean("onboarding.done", false)
         if (onboarded) {

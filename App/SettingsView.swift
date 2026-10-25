@@ -119,6 +119,15 @@ struct SettingsView: View {
         }
     }
 
+    private func enterKids() {
+        // The recitation children learn from — applied on the FIRST enable
+        // only (kids.reciterApplied latches), so a parent's later choice
+        // survives disable/re-enable.
+        reciterRaw = KidsMode.reciterOnEnable(
+            current: reciterRaw, teaching: Reciter.husaryMuallim.rawValue)
+        kidsEnabled = true
+    }
+
     var body: some View {
         Form {
             Section {
@@ -127,7 +136,19 @@ struct SettingsView: View {
                     // Both directions are gated, so the switch only moves
                     // once the sheet below has confirmed.
                     set: { wants in
-                        if wants { showKidsAge = true } else { showKidsGate = true }
+                        if wants {
+                            // Age now lives per child (parent screen): only
+                            // the untouched default child confirms it here.
+                            // More than one child → RootView asks "Who is
+                            // reading?" as kids mode opens.
+                            if KidsMode.needsAgeConfirmation() {
+                                showKidsAge = true
+                            } else {
+                                enterKids()
+                            }
+                        } else {
+                            showKidsGate = true
+                        }
                     })) {
                     Text("Kids mode")
                 }
@@ -518,12 +539,7 @@ struct SettingsView: View {
                 onStart: { age in
                     // The ACTIVE child's age (their profile).
                     KidsMode.setAge(age)
-                    // The recitation children learn from — applied on the
-                    // FIRST enable only (kids.reciterApplied latches), so a
-                    // parent's later choice survives disable/re-enable.
-                    reciterRaw = KidsMode.reciterOnEnable(
-                        current: reciterRaw, teaching: Reciter.husaryMuallim.rawValue)
-                    kidsEnabled = true
+                    enterKids()
                     showKidsAge = false
                 },
                 onCancel: { showKidsAge = false })

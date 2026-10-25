@@ -197,4 +197,10 @@
     <string name="kids_parent_note">والدین کا نوٹ</string>
     <string name="kids_show_notes">بچے کو نوٹس دکھائیں</string>
     <string name="kids_show_notes_hint">کھلے نوٹ والی آیات پر ایک چھوٹا نقطہ دکھائی دیتا ہے۔ نوٹ کا متن نجی رہتا ہے۔</string>
+    <string name="kids_layout_flow">مسلسل</string>
+    <string name="kids_layout_ayah">آیت بہ آیت</string>
+    <string name="kids_picker_hint">شروع کرنے کے لیے اپنے نام پر ٹیپ کریں۔</string>
+    <string name="kids_picker_row_a11y">%1$s، %2$s، ستارے: %3$s</string>
+    <string name="kids_note_add_ayah_n">آیت %1$s پر نوٹ شامل کریں</string>
+    <string name="kids_note_add_ayah_noted_n">آیت %1$s پر والدین کا نوٹ ہے۔ نوٹ شامل کریں</string>
 </resources>

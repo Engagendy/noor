@@ -197,4 +197,10 @@
     <string name="kids_parent_note">Note du parent</string>
     <string name="kids_show_notes">Montrer les notes à l’enfant</string>
     <string name="kids_show_notes_hint">Un petit point signale les versets avec une note ouverte. Le texte de la note reste privé.</string>
+    <string name="kids_layout_flow">Continu</string>
+    <string name="kids_layout_ayah">Verset par verset</string>
+    <string name="kids_picker_hint">Touche ton prénom pour commencer.</string>
+    <string name="kids_picker_row_a11y">%1$s, %2$s, étoiles : %3$s</string>
+    <string name="kids_note_add_ayah_n">Ajouter une note au verset %1$s</string>
+    <string name="kids_note_add_ayah_noted_n">Le verset %1$s a une note des parents. Ajouter une note</string>
 </resources>

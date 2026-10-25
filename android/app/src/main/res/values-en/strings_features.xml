@@ -198,4 +198,10 @@
     <string name="kids_parent_note">Parent note</string>
     <string name="kids_show_notes">Show notes to child</string>
     <string name="kids_show_notes_hint">A small dot marks ayat with an open note. The note itself stays private.</string>
+    <string name="kids_layout_flow">Flowing</string>
+    <string name="kids_layout_ayah">Ayah by ayah</string>
+    <string name="kids_picker_hint">Tap your name to start.</string>
+    <string name="kids_picker_row_a11y">%1$s, %2$s, stars: %3$s</string>
+    <string name="kids_note_add_ayah_n">Add a note on ayah %1$s</string>
+    <string name="kids_note_add_ayah_noted_n">Ayah %1$s has a parent note. Add a note</string>
 </resources>

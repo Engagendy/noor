@@ -200,4 +200,10 @@
     <string name="kids_parent_note">ملاحظة من الوالدين</string>
     <string name="kids_show_notes">إظهار الملاحظات للطفل</string>
     <string name="kids_show_notes_hint">نقطة صغيرة تُظهر الآيات التي عليها ملاحظة مفتوحة، دون نصها.</string>
+    <string name="kids_layout_flow">متصل</string>
+    <string name="kids_layout_ayah">آية آية</string>
+    <string name="kids_picker_hint">اضغط على اسمك لتبدأ.</string>
+    <string name="kids_picker_row_a11y">%1$s، %2$s، النجوم: %3$s</string>
+    <string name="kids_note_add_ayah_n">إضافة ملاحظة على الآية %1$s</string>
+    <string name="kids_note_add_ayah_noted_n">الآية %1$s، عليها ملاحظة من الوالدين. إضافة ملاحظة</string>
 </resources>

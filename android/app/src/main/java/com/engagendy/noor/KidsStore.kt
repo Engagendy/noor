@@ -33,6 +33,10 @@ data class KidsProfile(
     val lastPracticed: Map<Int, Long> = emptyMap(),
     /// Whether the child sees a discreet dot on ayat with an open note.
     val showNotesToChild: Boolean = false,
+    /// The 10–12 band's reader layout, "flow" | "ayah"; null = never chosen
+    /// (the band's default, see `KidsMode.readerLayout`). Written only once
+    /// the child picks; absent or unknown values read as null (iOS same).
+    val readerLayout: String? = null,
 ) {
     val totalStars: Int get() = stars.values.sum()
 
@@ -49,6 +53,7 @@ data class KidsProfile(
             lastPracticed.forEach { (k, v) -> put(k.toString(), v) }
         })
         put("showNotesToChild", showNotesToChild)
+        readerLayout?.let { put("readerLayout", it) }
     }
 
     companion object {
@@ -78,7 +83,9 @@ data class KidsProfile(
                 notes = KidsRecords.parseNotes(json.optJSONArray("notes")),
                 sessions = KidsRecords.parseSessions(json.optJSONArray("sessions")),
                 lastPracticed = KidsRecords.parseLastPracticed(json.optJSONObject("lastPracticed")),
-                showNotesToChild = json.optBoolean("showNotesToChild", false))
+                showNotesToChild = json.optBoolean("showNotesToChild", false),
+                readerLayout = (json.opt("readerLayout") as? String)
+                    ?.takeIf { it == KidsMode.LAYOUT_FLOW || it == KidsMode.LAYOUT_AYAH })
         }
     }
 }
@@ -93,8 +100,10 @@ data class KidsProfile(
 ///                           "createdAt":<unix seconds>,
 ///                           "notes":[…], "sessions":[…],
 ///                           "lastPracticed":{"112":<unix s>},
-///                           "showNotesToChild":false}]
-///                         (the last four optional — see KidsRecords.kt)
+///                           "showNotesToChild":false,
+///                           "readerLayout":"flow"}]
+///                         (the last five optional — see KidsRecords.kt;
+///                         readerLayout "flow" | "ayah", 10–12 band only)
 ///   "kids.activeProfile"  the active profile's id
 ///   "kids.pinHash"        "<32-hex salt>:<64-hex digest>" where the digest
 ///                         is SHA-256 over the 16 RAW salt bytes followed by
@@ -136,6 +145,14 @@ object KidsStore {
 
     private var activeId by mutableStateOf<String?>(null)
 
+    /// True while the full-screen "Who is reading?" picker must be shown
+    /// before the shell: set on every ENTRY into kids mode (the Settings
+    /// toggle, a fresh app launch with kids mode on) when more than one
+    /// child exists (`KidsMode.needsChildPicker`). A configuration change
+    /// is not an entry, so a language switch never re-asks.
+    var needsChildPick by mutableStateOf(false)
+        private set
+
     private var pinHash by mutableStateOf("")
 
     /// The child whose stars / band / listen mode are in use. Compose state:
@@ -159,8 +176,10 @@ object KidsStore {
     private val io = Executors.newSingleThreadExecutor()
 
     /// Reads the flag, profiles and PIN (small, needed before the first
-    /// frame) and runs the one-time legacy migration. Call from MainActivity.
-    fun load(context: Context) {
+    /// frame) and runs the one-time legacy migration. Call from MainActivity;
+    /// [freshLaunch] is false when the activity is only being recreated
+    /// (language switch, rotation), which must not re-open the picker.
+    fun load(context: Context, freshLaunch: Boolean = true) {
         val prefs = KhatmahPlan.prefs(context)
         enabled = prefs.getBoolean(KEY_ENABLED, false)
         pinHash = prefs.getString(KEY_PIN, "").orEmpty()
@@ -170,6 +189,7 @@ object KidsStore {
         profiles.addAll(parsed)
         activeId = prefs.getString(KEY_ACTIVE, null)?.takeIf { id -> parsed.any { it.id == id } }
             ?: parsed.firstOrNull()?.id
+        if (freshLaunch) needsChildPick = enabled && KidsMode.needsChildPicker(parsed.size)
     }
 
     private fun parseProfiles(raw: String): List<KidsProfile> = runCatching {
@@ -250,18 +270,34 @@ object KidsStore {
 
     // ── Kids mode on / off ────────────────────────────────────────────────
 
-    /// User action (age sheet confirmed): the active child gets [chosenAge]
-    /// (a first child is created if there is none) and the shell opens.
-    fun enable(context: Context, chosenAge: Int) {
-        val value = chosenAge.coerceIn(KidsMode.MIN_AGE, KidsMode.MAX_AGE)
+    /// Whether turning kids mode on from Settings must ask the age first.
+    /// Age is per child (edited in the parent sheet), so only the FIRST-EVER
+    /// enable asks, and only while the lone child is still the auto-created
+    /// default ("My child", age 7, nothing earned) — confirming its age once.
+    /// Read from the toggle's click handler, never from composition.
+    fun needsAgeOnEnable(context: Context): Boolean {
+        if (KhatmahPlan.prefs(context).getBoolean(KEY_RECITER_APPLIED, false)) return false
+        val only = profiles.singleOrNull() ?: return profiles.isEmpty()
+        val defaultNames = setOf(defaultName(context), context.getString(R.string.kids_child_default))
+        return only.name in defaultNames && only.age == KidsMode.DEFAULT_AGE &&
+            only.stars.isEmpty() && only.notes.isEmpty() && only.sessions.isEmpty()
+    }
+
+    /// User action (the Settings toggle): the shell opens — behind the
+    /// "Who is reading?" picker when there is more than one child. With
+    /// [chosenAge] (the first-enable age sheet) the active child gets that
+    /// age; a first child is created if there is none.
+    fun enable(context: Context, chosenAge: Int? = null) {
+        val value = (chosenAge ?: KidsMode.DEFAULT_AGE).coerceIn(KidsMode.MIN_AGE, KidsMode.MAX_AGE)
         val active = activeProfile
         if (active == null) {
             addProfile(context, defaultName(context), value)
         } else {
             activeId = active.id
-            update(context, active.id) { it.copy(age = value) }
+            if (chosenAge != null) update(context, active.id) { it.copy(age = value) }
         }
         enabled = true
+        needsChildPick = KidsMode.needsChildPicker(profiles.size)
         val prefs = KhatmahPlan.prefs(context)
         val firstEnable = !prefs.getBoolean(KEY_RECITER_APPLIED, false)
         if (firstEnable) NoorPlayer.selectReciter(Reciters.byId(KidsMode.TEACHING_RECITER_ID))
@@ -277,6 +313,7 @@ object KidsStore {
     /// User action, behind the grown-up gate.
     fun disable(context: Context) {
         enabled = false
+        needsChildPick = false
         val app = context.applicationContext
         io.execute {
             KhatmahPlan.prefs(app).edit().putBoolean(KEY_ENABLED, false).apply()
@@ -284,6 +321,16 @@ object KidsStore {
     }
 
     // ── Active child ──────────────────────────────────────────────────────
+
+    /// Child action on the entry picker: [id] reads now, the shell opens.
+    fun pickChild(context: Context, id: String) {
+        activate(context, id)
+        needsChildPick = false
+    }
+
+    /// Child action from the 10–12 reader's layout switch ("flow" | "ayah").
+    fun setReaderLayout(context: Context, value: String) =
+        update(context, activeProfile?.id) { it.copy(readerLayout = value) }
 
     /// Child action from the sound sheet.
     fun setListenMode(context: Context, value: Boolean) =

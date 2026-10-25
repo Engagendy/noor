@@ -26,9 +26,10 @@ struct KidsReaderView: View {
     @State private var verses: [Verse] = []
     /// Basmala straight from the DB (surah 1 ayah 1) — never a literal.
     @State private var basmala: String?
-    /// Screenshot/UI-test hook: NOOR_KIDS_FLOW=1 opens in flowing layout.
-    @State private var useFlowLayout =
-        ProcessInfo.processInfo.environment["NOOR_KIDS_FLOW"] == "1"
+    /// Screenshot/UI-test hook: NOOR_KIDS_FLOW=1 / 0 forces the flowing /
+    /// ayah-by-ayah layout over the child's stored choice.
+    private static let layoutOverride: KidsReaderLayout? =
+        ProcessInfo.processInfo.environment["NOOR_KIDS_FLOW"].map { $0 == "1" ? .flow : .ayah }
     @State private var sawLastAyah = false
     @State private var celebrate = false
     @AppStorage("reader.fontSize") private var baseFontSize = 26.0
@@ -43,6 +44,20 @@ struct KidsReaderView: View {
     private var child: KidsProfile {
         _ = profilesRaw
         return KidsMode.activeProfile()
+    }
+    /// Per child (`KidsProfile.readerLayout`): 10–12 default to flowing
+    /// text, the younger bands are always ayah by ayah.
+    private var useFlowLayout: Bool {
+        guard KidsMode.allowsFlowLayout(age: age) else { return false }
+        return (Self.layoutOverride ?? KidsMode.readerLayout(for: child)) == .flow
+    }
+    /// Written from the picker only (a user action), never from rendering.
+    private var flowLayoutBinding: Binding<Bool> {
+        Binding(
+            get: { useFlowLayout },
+            set: { flow in
+                KidsMode.updateProfile(id: child.id) { $0.readerLayout = flow ? .flow : .ayah }
+            })
     }
     /// Ayat that get the quiet "parent note" dot (empty unless allowed).
     private var markedAyat: Set<Int> {
@@ -143,8 +158,14 @@ struct KidsReaderView: View {
     /// Uses the main reader's known-good per-word RTL flow (`QuranFlowText`)
     /// rather than concatenating `Text` runs: the concatenated form produced
     /// a wrong base writing direction and mangled Arabic (2026-09).
+    ///
+    /// Per-ayah features use the main reader's flow technique
+    /// (`SurahReaderView.tappableFlow`): every word fragment carries its own
+    /// ayah, so a long press anywhere on an ayah maps straight to it, and
+    /// VoiceOver gets one synthetic element per ayah instead of the words.
     private var flowText: some View {
-        VStack(spacing: 14) {
+        let marked = markedAyat
+        return VStack(spacing: 14) {
             if let basmala, surahId != 1 {
                 Text(verbatim: basmala)
                     .font(NoorFont.quran(size: fontSize * 0.9))
@@ -153,11 +174,41 @@ struct KidsReaderView: View {
             }
             QuranFlowText(items: flowItems,
                           fontSize: fontSize,
-                          highlightKey: currentAyah.map { surahId * 1000 + $0 })
+                          highlightKey: currentAyah.map { surahId * 1000 + $0 },
+                          markedKeys: Set(marked.map { surahId * 1000 + $0 }),
+                          // The one long press is the parent's note (PIN
+                          // first); the ayah actions sheet stays unreachable.
+                          onLongPressAyah: { key in requestNote(ayah: key % 1000) })
+                .accessibilityElement(children: .contain)
+                .accessibilityChildren {
+                    VStack(spacing: 0) {
+                        ForEach(verses) { verse in
+                            flowAyahAccessibility(verse, marked: marked.contains(verse.ayah))
+                        }
+                    }
+                }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 18)
-        // No tap, no long press: the ayah actions sheet must be unreachable.
+    }
+
+    /// One VoiceOver stop per ayah of the flowing layout, in mushaf order.
+    private func flowAyahAccessibility(_ verse: Verse, marked: Bool) -> some View {
+        let name = isArabicUI ? (surah?.nameArabic ?? "") : (surah?.nameTransliterated ?? "")
+        var text = AttributedString(displayText(verse))
+        text.languageIdentifier = "ar"
+        return Rectangle()
+            .fill(Color.clear)
+            .accessibilityElement()
+            // The note marker joins the LABEL, so the Quran text stays one
+            // untouched value (never concatenated with anything).
+            .accessibilityLabel(marked
+                                ? Text("\(name), ayah \(verse.ayah)") + Text(verbatim: ", ")
+                                    + Text("Parent note")
+                                : Text("\(name), ayah \(verse.ayah)"))
+            .accessibilityValue(Text(text))
+            .accessibilityAddTraits(currentAyah == verse.ayah ? .isSelected : [])
+            .accessibilityAction(named: Text("Add a parent note")) { requestNote(ayah: verse.ayah) }
     }
 
     /// Flow fragments for the whole surah (the basmala line is drawn
@@ -234,7 +285,7 @@ struct KidsReaderView: View {
     private var controls: some View {
         VStack(spacing: 10) {
             if KidsMode.allowsFlowLayout(age: age) {
-                Picker(selection: $useFlowLayout) {
+                Picker(selection: flowLayoutBinding) {
                     Text("Ayah by ayah").tag(false)
                     Text("Flowing text").tag(true)
                 } label: {
