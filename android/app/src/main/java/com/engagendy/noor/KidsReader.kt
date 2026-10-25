@@ -33,6 +33,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -49,8 +54,10 @@ private const val KIDS_BASE_FONT = 26f
 
 /// The kids reader: the same verified text and the same rendering as the
 /// grown-up reader, with everything sharp removed. No share, no video, no
-/// bookmark, no tafsir, no copy, no long-press — the ayah actions sheet is
-/// simply never constructed. No page numbers, no juz labels, no go-to-page.
+/// bookmark, no tafsir, no copy — the ayah actions sheet is simply never
+/// constructed. No page numbers, no juz labels, no go-to-page. The one
+/// long-press is the PARENT's: it opens the add-note sheet, behind the PIN
+/// (once per ten minutes) when one is set.
 ///
 /// Playback runs through NoorPlayer: younger bands repeat every ayah
 /// (`KidsMode.repeatCount`) via the memorize loop, and the surah STOPS at
@@ -74,6 +81,40 @@ fun KidsReader(
     // Ayah-by-ayah is forced below 10; the oldest band may switch to flow.
     var flowLayout by remember(age) { mutableStateOf(false) }
     var celebrate by remember(surah.id) { mutableStateOf(false) }
+    // Parent note from a long-press: the ayah waiting on the PIN, and the
+    // ayah whose note sheet is open (0 = none). Screen-level, so the
+    // dialogs outlive the gesture that opened them.
+    var pinForAyah by remember(surah.id) { mutableStateOf(0) }
+    var noteAyah by remember(surah.id) { mutableStateOf(0) }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val child = KidsStore.activeProfile
+    // Only when the parent chose to show notes; otherwise nothing at all.
+    val dotAyat = KidsRecords.dotAyat(child, surah.id)
+    val parentNoteLabel = stringResource(R.string.kids_parent_note)
+    val addNoteLabel = stringResource(R.string.kids_note_add)
+    fun requestNote(ayah: Int) {
+        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+        if (KidsStore.parentUnlocked()) noteAyah = ayah else pinForAyah = ayah
+    }
+    if (pinForAyah > 0) {
+        PinVerifyDialog(
+            title = stringResource(R.string.kids_pin_enter),
+            footer = null,
+            onPass = {
+                KidsStore.markParentUnlocked()
+                noteAyah = pinForAyah
+            },
+            onDismiss = { pinForAyah = 0 })
+    }
+    if (noteAyah > 0 && child != null) {
+        val ayah = noteAyah
+        KidsNoteDialog(
+            ayah = ayah,
+            onSave = { category, text ->
+                KidsStore.addNote(context, child.id, surah.id, ayah, category, text)
+            },
+            onDismiss = { noteAyah = 0 })
+    }
 
     val verses by produceState(emptyList<Verse>(), surah.id) {
         value = withContext(Dispatchers.IO) { db.verses(surah.id) }
@@ -222,29 +263,9 @@ fun KidsReader(
                     }
                 } else {
                     items(verses, key = { it.ayah }) { verse ->
-                        val key = surah.id * 1000 + verse.ayah
-                        Text(
-                            buildAnnotatedString {
-                                append(db.textWithoutLeadingBasmala(verse))
-                                if (key in sajdaKeys) {
-                                    withStyle(SpanStyle(color = NoorColor.accentGold)) {
-                                        append(" ۩")
-                                    }
-                                }
-                                withStyle(SpanStyle(
-                                    color = NoorColor.accentGold,
-                                    fontSize = (fontSize * 0.62f).sp)) {
-                                    append("  ⁧﴿${verse.ayah.arabicIndic()}﴾⁩")
-                                }
-                            },
-                            fontFamily = QuranFont,
-                            fontSize = fontSize.sp,
-                            lineHeight = (fontSize * 2.2f).sp,
-                            color = NoorColor.inkPrimary,
-                            style = arabicText(),
-                            // No tap target at all: the actions sheet must
-                            // not be reachable from kids mode.
-                            modifier = Modifier
+                        val noted = verse.ayah in dotAyat
+                        Box(
+                            Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp)
                                 .clip(RoundedCornerShape(14.dp))
@@ -252,7 +273,36 @@ fun KidsReader(
                                     if (verse.ayah == recitingAyah) NoorColor.stateReciting
                                     else NoorColor.bgPrimary.copy(alpha = 0f),
                                     RoundedCornerShape(14.dp))
-                                .padding(horizontal = 12.dp, vertical = 10.dp))
+                                // No tap target: only the parent's long-press
+                                // (with a matching TalkBack action).
+                                .pointerInput(verse.ayah) {
+                                    detectTapGestures(onLongPress = { requestNote(verse.ayah) })
+                                }
+                                .semantics {
+                                    onLongClick(addNoteLabel) { requestNote(verse.ayah); true }
+                                }
+                        ) {
+                            Text(
+                                kidsAyahText(db, verse, sajdaKeys, fontSize),
+                                fontFamily = QuranFont,
+                                fontSize = fontSize.sp,
+                                lineHeight = (fontSize * 2.2f).sp,
+                                color = NoorColor.inkPrimary,
+                                style = arabicText(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp))
+                            if (noted) {
+                                // Discreet: a small accent dot at the ayah's start.
+                                Box(
+                                    Modifier
+                                        .align(Alignment.TopStart)
+                                        .padding(4.dp)
+                                        .size(8.dp)
+                                        .background(NoorColor.accentPrimary, CircleShape)
+                                        .semantics { contentDescription = parentNoteLabel })
+                            }
+                        }
                     }
                 }
                 item("tail") { Box(Modifier.padding(bottom = 20.dp)) }
@@ -331,3 +381,17 @@ private fun LayoutChip(
             color = if (selected) NoorColor.bgPrimary else NoorColor.inkPrimary)
     }
 }
+
+/// One ayah exactly as the kids reader shows it: the verified DB text
+/// (leading basmala stripped), the sajdah mark, and the gold ayah number —
+/// shared with the parent's surah review so both read the same.
+internal fun kidsAyahText(db: QuranDb, verse: Verse, sajdaKeys: Set<Int>, fontSize: Float) =
+    buildAnnotatedString {
+        append(db.textWithoutLeadingBasmala(verse))
+        if (verse.surahId * 1000 + verse.ayah in sajdaKeys) {
+            withStyle(SpanStyle(color = NoorColor.accentGold)) { append(" ۩") }
+        }
+        withStyle(SpanStyle(color = NoorColor.accentGold, fontSize = (fontSize * 0.62f).sp)) {
+            append("  ⁧﴿${verse.ayah.arabicIndic()}﴾⁩")
+        }
+    }

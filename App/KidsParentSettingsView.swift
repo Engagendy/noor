@@ -159,6 +159,11 @@ struct KidsParentSettingsView: View {
                             Label("Delete", systemImage: "trash")
                         }
                     }
+                NavigationLink {
+                    KidsProgressView(childId: profile.id)
+                } label: {
+                    KidsProgressLinkLabel(profile: profile, isArabicUI: isArabicUI)
+                }
             }
             Button { editor = .add } label: {
                 Label("Add a child", systemImage: "plus")
@@ -167,7 +172,7 @@ struct KidsParentSettingsView: View {
         } header: {
             Text("Children")
         } footer: {
-            Text("Each child has their own age, stars and listening choice. Tap a child to make them active.")
+            Text("Each child has their own age, stars and listening choice. Tap a child to make them active, or open Progress to see their surahs, your notes and what they have recited to you.")
         }
     }
 
@@ -295,6 +300,45 @@ struct KidsChildRow: View {
     }
 }
 
+// MARK: - Progress link
+
+/// "Progress" under each child, with the two numbers a parent looks for.
+struct KidsProgressLinkLabel: View {
+    let profile: KidsProfile
+    let isArabicUI: Bool
+
+    var body: some View {
+        let summary = profile.progressSummary
+        HStack(spacing: 10) {
+            Image(systemName: "chart.bar.doc.horizontal")
+                .foregroundStyle(NoorColor.accentPrimary)
+                .accessibilityHidden(true)
+            Text("Progress")
+                .foregroundStyle(NoorColor.inkPrimary)
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("Memorized: \(number(summary.memorized.count))")
+                if summary.openNotes > 0 {
+                    Text("Open notes: \(number(summary.openNotes))")
+                }
+            }
+            .font(NoorFont.caption)
+            .foregroundStyle(NoorColor.inkSecondary)
+        }
+        .padding(.leading, 34)
+        .frame(minHeight: NoorMetrics.minTapTarget)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Progress"))
+        .accessibilityValue(Text(verbatim: profile.name) + Text(verbatim: ", ")
+            + Text("Memorized: \(summary.memorized.count)") + Text(verbatim: ", ")
+            + Text("Open notes: \(summary.openNotes)"))
+    }
+
+    private func number(_ value: Int) -> String {
+        isArabicUI ? value.arabicIndic : String(value)
+    }
+}
+
 // MARK: - Add / edit a child
 
 struct KidsProfileEditor: View {
@@ -314,6 +358,7 @@ struct KidsProfileEditor: View {
 
     @State private var name: String
     @State private var age: Int
+    @State private var showNotesToChild: Bool
     @State private var confirmDelete = false
     @Environment(\.locale) private var locale
 
@@ -326,9 +371,11 @@ struct KidsProfileEditor: View {
         if case .edit(let id) = target, let profile = KidsMode.roster().profile(id: id) {
             _name = State(initialValue: profile.name)
             _age = State(initialValue: profile.age)
+            _showNotesToChild = State(initialValue: profile.showNotesToChild)
         } else {
             _name = State(initialValue: "")
             _age = State(initialValue: KidsMode.defaultAge)
+            _showNotesToChild = State(initialValue: false)
         }
     }
 
@@ -372,6 +419,19 @@ struct KidsProfileEditor: View {
                     }
                 }
             }
+
+            Toggle(isOn: $showNotesToChild) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Show notes to child")
+                        .font(.noorScaled(17))
+                        .foregroundStyle(NoorColor.inkPrimary)
+                    Text("A small dot marks ayat with an open note. The note itself stays with you.")
+                        .font(NoorFont.caption)
+                        .foregroundStyle(NoorColor.inkSecondary)
+                }
+            }
+            .tint(NoorColor.accentPrimary)
+            .frame(minHeight: NoorMetrics.minTapTarget)
 
             Spacer(minLength: 0)
 
@@ -453,11 +513,15 @@ struct KidsProfileEditor: View {
     private func save() {
         switch target {
         case .add:
-            KidsMode.updateRoster { $0.add(name: name, age: age) }
+            KidsMode.updateRoster { roster in
+                guard let added = roster.add(name: name, age: age) else { return }
+                roster.update(id: added.id) { $0.showNotesToChild = showNotesToChild }
+            }
         case .edit(let id):
             KidsMode.updateRoster { roster in
                 roster.rename(id: id, to: name)
                 roster.setAge(id: id, age: age)
+                roster.update(id: id) { $0.showNotesToChild = showNotesToChild }
             }
         }
         onDone()

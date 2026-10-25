@@ -76,7 +76,8 @@ final class KidsProfilesTests: XCTestCase {
         let object = try XCTUnwrap(
             JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]]).first
         XCTAssertEqual(Set(object?.keys ?? [:].keys),
-                       ["id", "name", "age", "stars", "listenMode", "createdAt"])
+                       ["id", "name", "age", "stars", "listenMode", "createdAt",
+                        "notes", "sessions", "lastPracticed", "showNotesToChild"])
         XCTAssertEqual(object?["createdAt"] as? Int, 1_700_000_000)
         XCTAssertEqual(KidsMode.decodeProfiles(json), [profile])
     }

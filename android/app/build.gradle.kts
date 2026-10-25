@@ -96,6 +96,10 @@ dependencies {
     // own biometrics / screen lock (on-device only, no network, no tracking).
     implementation("androidx.biometric:biometric:1.1.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
+    // JVM unit tests (KidsRecordsTest). The real org.json, because
+    // android.jar's copy is a stub that throws off-device.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
     // On-device checks (media codecs have no JVM equivalent).
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")

@@ -25,6 +25,14 @@ data class KidsProfile(
     val listenMode: Boolean,
     /// Unix seconds.
     val createdAt: Long,
+    /// Parent notes on ayat (see KidsRecords.kt).
+    val notes: List<KidsNote> = emptyList(),
+    /// The "Recited to me" log.
+    val sessions: List<KidsSession> = emptyList(),
+    /// Surah → unix seconds of the last star, completed play or session.
+    val lastPracticed: Map<Int, Long> = emptyMap(),
+    /// Whether the child sees a discreet dot on ayat with an open note.
+    val showNotesToChild: Boolean = false,
 ) {
     val totalStars: Int get() = stars.values.sum()
 
@@ -35,6 +43,12 @@ data class KidsProfile(
         put("stars", JSONObject().apply { stars.forEach { (k, v) -> put(k.toString(), v) } })
         put("listenMode", listenMode)
         put("createdAt", createdAt)
+        put("notes", JSONArray().apply { notes.forEach { put(it.toJson()) } })
+        put("sessions", JSONArray().apply { sessions.forEach { put(it.toJson()) } })
+        put("lastPracticed", JSONObject().apply {
+            lastPracticed.forEach { (k, v) -> put(k.toString(), v) }
+        })
+        put("showNotesToChild", showNotesToChild)
     }
 
     companion object {
@@ -58,7 +72,13 @@ data class KidsProfile(
                 age = age.coerceIn(KidsMode.MIN_AGE, KidsMode.MAX_AGE),
                 stars = stars,
                 listenMode = json.optBoolean("listenMode", false),
-                createdAt = json.optLong("createdAt", System.currentTimeMillis() / 1000))
+                createdAt = json.optLong("createdAt", System.currentTimeMillis() / 1000),
+                // All optional: files and prefs written before these
+                // records existed simply have none.
+                notes = KidsRecords.parseNotes(json.optJSONArray("notes")),
+                sessions = KidsRecords.parseSessions(json.optJSONArray("sessions")),
+                lastPracticed = KidsRecords.parseLastPracticed(json.optJSONObject("lastPracticed")),
+                showNotesToChild = json.optBoolean("showNotesToChild", false))
         }
     }
 }
@@ -70,7 +90,11 @@ data class KidsProfile(
 ///   "kids.profiles"       JSON array string of profiles:
 ///                         [{"id":"<uuid>","name":"…","age":7,
 ///                           "stars":{"112":3},"listenMode":false,
-///                           "createdAt":<unix seconds>}]
+///                           "createdAt":<unix seconds>,
+///                           "notes":[…], "sessions":[…],
+///                           "lastPracticed":{"112":<unix s>},
+///                           "showNotesToChild":false}]
+///                         (the last four optional — see KidsRecords.kt)
 ///   "kids.activeProfile"  the active profile's id
 ///   "kids.pinHash"        "<32-hex salt>:<64-hex digest>" where the digest
 ///                         is SHA-256 over the 16 RAW salt bytes followed by
@@ -99,7 +123,7 @@ object KidsStore {
 
     const val PIN_MIN = 4
     const val PIN_MAX = 6
-    const val EXPORT_VERSION = 1
+    const val EXPORT_VERSION = KidsBackup.VERSION
     private const val MAX_ATTEMPTS = 5
     private const val COOLDOWN_MS = 30_000L
 
@@ -267,12 +291,61 @@ object KidsStore {
 
     /// One completed play of [surahId] earns the ACTIVE child one star
     /// (max three). Called from the player's completion callback.
+    /// Every completion also moves the surah's last-practised time on,
+    /// even when the three stars are already earned.
     fun recordCompletion(context: Context, surahId: Int) {
         val active = activeProfile ?: return
-        val current = active.stars[surahId] ?: 0
-        val next = KidsMode.awardStar(current)
-        if (next == current) return
-        update(context, active.id) { it.copy(stars = it.stars + (surahId to next)) }
+        val next = KidsMode.awardStar(active.stars[surahId] ?: 0)
+        update(context, active.id) {
+            KidsRecords.practiced(it.copy(stars = it.stars + (surahId to next)), surahId, now())
+        }
+    }
+
+    private fun now(): Long = System.currentTimeMillis() / 1000
+
+    fun profile(id: String?): KidsProfile? = profiles.firstOrNull { it.id == id }
+
+    // ── Parent records: notes and the listening log ───────────────────────
+
+    fun addNote(context: Context, profileId: String, surah: Int, ayah: Int,
+                category: String, text: String) =
+        update(context, profileId) {
+            KidsRecords.addNote(it, KidsNote(
+                id = UUID.randomUUID().toString(),
+                surah = surah,
+                ayah = ayah,
+                category = category,
+                text = text.trim().take(2000),
+                createdAt = now()))
+        }
+
+    fun setNoteResolved(context: Context, profileId: String, noteId: String, resolved: Boolean) =
+        update(context, profileId) { KidsRecords.setResolved(it, noteId, if (resolved) now() else null) }
+
+    fun deleteNote(context: Context, profileId: String, noteId: String) =
+        update(context, profileId) { KidsRecords.deleteNote(it, noteId) }
+
+    /// "Recited to me": appends a session and updates last practised.
+    fun logSession(context: Context, profileId: String, surah: Int, clean: Boolean) =
+        update(context, profileId) {
+            KidsRecords.logSession(it, KidsSession(
+                id = UUID.randomUUID().toString(),
+                surah = surah,
+                date = now(),
+                verdict = if (clean) KidsSession.CLEAN else KidsSession.NEEDS_WORK))
+        }
+
+    // A parent who passed the PIN from inside the kids reader is not asked
+    // again for ten minutes. In memory only: a new process asks again.
+    private const val PARENT_UNLOCK_MS = 10 * 60_000L
+    private var parentUnlockedUntil = 0L
+
+    /// True when the reader may open the add-note sheet without the PIN.
+    fun parentUnlocked(): Boolean =
+        !hasPin || SystemClock.elapsedRealtime() < parentUnlockedUntil
+
+    fun markParentUnlocked() {
+        parentUnlockedUntil = SystemClock.elapsedRealtime() + PARENT_UNLOCK_MS
     }
 
     // ── Profiles ──────────────────────────────────────────────────────────
@@ -298,11 +371,13 @@ object KidsStore {
         return profile
     }
 
-    fun editProfile(context: Context, id: String, name: String, age: Int) =
+    fun editProfile(context: Context, id: String, name: String, age: Int,
+                    showNotesToChild: Boolean? = null) =
         update(context, id) {
             it.copy(
                 name = name.trim().take(40).ifEmpty { it.name },
-                age = age.coerceIn(KidsMode.MIN_AGE, KidsMode.MAX_AGE))
+                age = age.coerceIn(KidsMode.MIN_AGE, KidsMode.MAX_AGE),
+                showNotesToChild = showNotesToChild ?: it.showNotesToChild)
         }
 
     /// Never removes the last child; removing the active one activates
@@ -340,11 +415,7 @@ object KidsStore {
     fun isValidPin(pin: String): Boolean = normalize(pin).length == pin.length &&
         pin.length in PIN_MIN..PIN_MAX
 
-    fun isValidPinHash(value: String): Boolean {
-        val parts = value.split(":")
-        return parts.size == 2 && parts[0].length == 32 && unhex(parts[0]) != null &&
-            parts[1].length == 64 && unhex(parts[1]) != null
-    }
+    fun isValidPinHash(value: String): Boolean = KidsBackup.isValidPinHash(value)
 
     fun setPin(context: Context, pin: String) {
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
@@ -393,13 +464,9 @@ object KidsStore {
 
     // ── Export / import ───────────────────────────────────────────────────
 
-    /// `{"version":1,"profiles":[…],"activeProfile":"…","pinHash":"…"}`
-    fun exportJson(): String = JSONObject().apply {
-        put("version", EXPORT_VERSION)
-        put("profiles", JSONArray().apply { profiles.forEach { put(it.toJson()) } })
-        put("activeProfile", activeProfile?.id.orEmpty())
-        put("pinHash", pinHash)
-    }.toString(2)
+    /// `{"version":1,"profiles":[…],"activeProfile":"…","pinHash":"…"}` —
+    /// whole profiles, notes / sessions / lastPracticed included.
+    fun exportJson(): String = KidsBackup.encode(profiles.toList(), activeProfile?.id, pinHash)
 
     class ImportBundle(
         val profiles: List<KidsProfile>,
@@ -410,27 +477,18 @@ object KidsStore {
         val changesPin: Boolean get() = pinHash.isNotEmpty() && pinHash != KidsStore.pinHash
     }
 
-    /// Null for anything that is not a version-1 kids backup with at least
-    /// one well-formed profile — a bad file never half-imports.
-    fun parseImport(text: String): ImportBundle? = runCatching {
-        val json = JSONObject(text)
-        if (json.optInt("version", -1) != EXPORT_VERSION) return null
-        val array = json.optJSONArray("profiles") ?: return null
-        val list = (0 until array.length()).map { i ->
-            array.optJSONObject(i)?.let(KidsProfile::fromJson) ?: return null
-        }.distinctBy { it.id }
-        if (list.isEmpty()) return null
-        val pin = json.optString("pinHash", "")
-        if (pin.isNotEmpty() && !isValidPinHash(pin)) return null
-        ImportBundle(list, json.optString("activeProfile", "").ifEmpty { null }, pin)
-    }.getOrNull()
+    fun parseImport(text: String): ImportBundle? =
+        KidsBackup.decode(text)?.let { ImportBundle(it.profiles, it.activeProfile, it.pinHash) }
 
-    /// Merges by profile id (the file wins) and takes the file's active
+    /// Merges by profile id (`KidsRecords.merge`: the file wins on the
+    /// child's own fields, notes / sessions / lastPracticed are combined)
+    /// and takes the file's active
     /// child when it names one. The PIN is replaced only when [replacePin].
     fun applyImport(context: Context, bundle: ImportBundle, replacePin: Boolean) {
         bundle.profiles.forEach { incoming ->
             val index = profiles.indexOfFirst { it.id == incoming.id }
-            if (index >= 0) profiles[index] = incoming else profiles.add(incoming)
+            if (index >= 0) profiles[index] = KidsRecords.merge(profiles[index], incoming)
+            else profiles.add(incoming)
         }
         bundle.activeProfile?.takeIf { id -> profiles.any { it.id == id } }?.let { activeId = it }
         if (activeProfile?.id != activeId) activeId = profiles.firstOrNull()?.id

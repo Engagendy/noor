@@ -31,6 +31,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -535,6 +539,7 @@ fun KidsParentSheet(onDismiss: () -> Unit) {
     var editing by remember { mutableStateOf<KidsProfile?>(null) }
     var adding by remember { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<KidsStore.ImportBundle?>(null) }
+    var reportFor by remember { mutableStateOf<String?>(null) }
 
     val exportDone = stringResource(R.string.kids_export_done)
     val forgotTitle = stringResource(R.string.kids_forgot_prompt_title)
@@ -617,6 +622,7 @@ fun KidsParentSheet(onDismiss: () -> Unit) {
                 }
             } else null)
     }
+    reportFor?.let { id -> KidsReportsHost(childId = id, onDismiss = { reportFor = null }) }
     if (adding) ChildEditDialog(profile = null, onDismiss = { adding = false })
     editing?.let { profile -> ChildEditDialog(profile = profile, onDismiss = { editing = null }) }
     pendingImport?.let { bundle ->
@@ -677,6 +683,7 @@ fun KidsParentSheet(onDismiss: () -> Unit) {
                         profile = profile,
                         active = profile.id == activeId,
                         onActivate = { KidsStore.activate(context, profile.id) },
+                        onProgress = { reportFor = profile.id },
                         onEdit = { editing = profile })
                     ParentDivider()
                 }
@@ -706,6 +713,7 @@ private fun ChildRow(
     profile: KidsProfile,
     active: Boolean,
     onActivate: () -> Unit,
+    onProgress: () -> Unit,
     onEdit: () -> Unit,
 ) {
     val detail = stringResource(
@@ -735,6 +743,20 @@ private fun ChildRow(
                      tint = NoorColor.accentPrimary, modifier = Modifier.size(20.dp))
             }
         }
+        // The progress report (notes, "Recited to me" log) for this child.
+        val progressLabel = stringResource(R.string.kids_progress_named, profile.name)
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(onClick = onProgress)
+                .semantics { contentDescription = progressLabel }
+                .padding(horizontal = 10.dp)
+        ) {
+            Text(stringResource(R.string.kids_progress), fontSize = 14.sp,
+                 fontWeight = FontWeight.SemiBold, color = NoorColor.accentPrimary)
+        }
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -757,6 +779,7 @@ private fun ChildEditDialog(profile: KidsProfile?, onDismiss: () -> Unit) {
     val context = LocalContext.current
     var name by remember { mutableStateOf(profile?.name.orEmpty()) }
     var age by remember { mutableIntStateOf(profile?.age ?: KidsMode.DEFAULT_AGE) }
+    var showNotes by remember { mutableStateOf(profile?.showNotesToChild ?: false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
@@ -834,6 +857,31 @@ private fun ChildEditDialog(profile: KidsProfile?, onDismiss: () -> Unit) {
                         }
                     }
                 }
+                if (profile != null) {
+                    // Whether the child sees a small dot on ayat a parent
+                    // left an open note on. Off by default.
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .toggleable(value = showNotes, role = Role.Switch) { showNotes = it }
+                            .padding(horizontal = 4.dp, vertical = 6.dp)
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.kids_show_notes), fontSize = 15.sp,
+                                 color = NoorColor.inkPrimary)
+                            Text(stringResource(R.string.kids_show_notes_hint), fontSize = 12.5.sp,
+                                 lineHeight = 17.sp, color = NoorColor.inkSecondary)
+                        }
+                        Switch(checked = showNotes, onCheckedChange = null,
+                               colors = SwitchDefaults.colors(
+                                   checkedTrackColor = NoorColor.accentPrimary,
+                                   checkedThumbColor = NoorColor.bgElevated))
+                    }
+                }
                 Spacer(Modifier.height(18.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     GateButton(stringResource(R.string.g2_cancel), filled = false,
@@ -842,7 +890,7 @@ private fun ChildEditDialog(profile: KidsProfile?, onDismiss: () -> Unit) {
                                enabled = name.isNotBlank(),
                                modifier = Modifier.weight(1f)) {
                         if (profile == null) KidsStore.addProfile(context, name, age)
-                        else KidsStore.editProfile(context, profile.id, name, age)
+                        else KidsStore.editProfile(context, profile.id, name, age, showNotes)
                         onDismiss()
                     }
                 }
@@ -857,7 +905,7 @@ private fun ChildEditDialog(profile: KidsProfile?, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun KidsConfirmDialog(
+internal fun KidsConfirmDialog(
     title: String,
     body: String,
     confirm: String,

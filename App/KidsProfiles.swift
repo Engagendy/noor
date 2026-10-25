@@ -9,8 +9,12 @@ import Foundation
 ///
 /// The JSON shape is shared with Android, the iCloud KV mirror and the
 /// export file, so the coding keys below are a contract:
-/// `{"id","name","age","stars":{"112":3},"listenMode","createdAt"}`
-/// with `createdAt` in whole unix seconds.
+/// `{"id","name","age","stars":{"112":3},"listenMode","createdAt",
+///   "notes":[…],"sessions":[…],"lastPracticed":{"112":<unix s>},
+///   "showNotesToChild":false}`
+/// with every time in whole unix seconds. The last four fields (the
+/// parent's notes and listening log, see `KidsNotes.swift`) are optional on
+/// read, so files and iCloud values written before they existed still load.
 struct KidsProfile: Codable, Equatable, Identifiable, Hashable {
     var id: String
     var name: String
@@ -19,20 +23,37 @@ struct KidsProfile: Codable, Equatable, Identifiable, Hashable {
     var stars: [String: Int]
     var listenMode: Bool
     var createdAt: Int
+    /// The parent's notes on this child's ayat (open and resolved).
+    var notes: [KidsNote]
+    /// The "Recited to me" log, oldest first.
+    var sessions: [KidsSession]
+    /// Surah id (string key) → unix seconds of the last practice: a star,
+    /// a completed surah, or a logged session.
+    var lastPracticed: [String: Int]
+    /// When true the kids reader shows a quiet dot on ayat with open notes.
+    var showNotesToChild: Bool
 
     init(id: String = UUID().uuidString.lowercased(), name: String, age: Int,
          stars: [String: Int] = [:], listenMode: Bool = false,
-         createdAt: Int = Int(Date().timeIntervalSince1970)) {
+         createdAt: Int = Int(Date().timeIntervalSince1970),
+         notes: [KidsNote] = [], sessions: [KidsSession] = [],
+         lastPracticed: [String: Int] = [:], showNotesToChild: Bool = false) {
         self.id = id
         self.name = name
         self.age = KidsMode.clampAge(age)
         self.stars = KidsProfile.sanitizedStars(stars)
         self.listenMode = listenMode
         self.createdAt = createdAt
+        self.notes = notes
+        self.sessions = sessions
+        self.lastPracticed = KidsProfile.sanitizedPracticed(lastPracticed)
+        self.showNotesToChild = showNotesToChild
+        sanitizeLog()
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, name, age, stars, listenMode, createdAt
+        case notes, sessions, lastPracticed, showNotesToChild
     }
 
     /// Tolerant on purpose: a file written by another build (or another
@@ -52,6 +73,35 @@ struct KidsProfile: Codable, Equatable, Identifiable, Hashable {
         } else {
             createdAt = 0
         }
+        // One bad note or session (another build's unknown verdict, a
+        // missing id) is dropped on its own; it never sinks the child.
+        notes = ((try? c.decode([KidsLossy<KidsNote>].self, forKey: .notes)) ?? [])
+            .compactMap(\.value)
+        sessions = ((try? c.decode([KidsLossy<KidsSession>].self, forKey: .sessions)) ?? [])
+            .compactMap(\.value)
+        if let whole = try? c.decode([String: Int].self, forKey: .lastPracticed) {
+            lastPracticed = KidsProfile.sanitizedPracticed(whole)
+        } else if let fractional = try? c.decode([String: Double].self, forKey: .lastPracticed) {
+            lastPracticed = KidsProfile.sanitizedPracticed(fractional.mapValues { Int($0) })
+        } else {
+            lastPracticed = [:]
+        }
+        showNotesToChild = (try? c.decode(Bool.self, forKey: .showNotesToChild)) ?? false
+        sanitizeLog()
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
+        try c.encode(age, forKey: .age)
+        try c.encode(stars, forKey: .stars)
+        try c.encode(listenMode, forKey: .listenMode)
+        try c.encode(createdAt, forKey: .createdAt)
+        try c.encode(notes, forKey: .notes)
+        try c.encode(sessions, forKey: .sessions)
+        try c.encode(lastPracticed, forKey: .lastPracticed)
+        try c.encode(showNotesToChild, forKey: .showNotesToChild)
     }
 
     /// Drops keys that are not surah ids and clamps every count to 0…3.
@@ -74,11 +124,13 @@ struct KidsProfile: Codable, Equatable, Identifiable, Hashable {
 
     var totalStars: Int { stars.values.reduce(0, +) }
 
-    /// One completed play = one star, up to three.
+    /// One completed play = one star, up to three. A completed play is
+    /// practice even once the stars are full, so `lastPracticed` moves too.
     @discardableResult
-    mutating func awardStar(surahId: Int) -> Int {
+    mutating func awardStar(surahId: Int, now: Date = Date()) -> Int {
         let updated = min(stars(surahId: surahId) + 1, KidsMode.maxStars)
         stars[String(surahId)] = updated
+        markPracticed(surahId: surahId, now: now)
         return updated
     }
 
@@ -181,19 +233,32 @@ struct KidsRoster: Equatable {
     }
 
     mutating func updateActive(_ change: (inout KidsProfile) -> Void) {
-        guard let index = profiles.firstIndex(where: { $0.id == activeId }) else { return }
+        update(id: activeId, change)
+    }
+
+    /// Changes one child (the parent screens edit any child, not only the
+    /// active one). The same invariants are re-applied afterwards.
+    @discardableResult
+    mutating func update(id: String, _ change: (inout KidsProfile) -> Void) -> Bool {
+        guard let index = profiles.firstIndex(where: { $0.id == id }) else { return false }
         change(&profiles[index])
         profiles[index].age = KidsMode.clampAge(profiles[index].age)
         profiles[index].stars = KidsProfile.sanitizedStars(profiles[index].stars)
+        profiles[index].lastPracticed = KidsProfile.sanitizedPracticed(profiles[index].lastPracticed)
+        profiles[index].sanitizeLog()
+        return true
     }
 
-    /// Import merge: by id, the imported copy wins; children only on this
-    /// device are kept; the file's active child becomes active when given.
+    /// Import merge: by id, the imported copy wins (name, age, stars,
+    /// settings) — except the parent's log, which is merged so nothing
+    /// written on this device is lost: notes and sessions by id,
+    /// `lastPracticed` by the later time. Children only on this device are
+    /// kept; the file's active child becomes active when given.
     func mergingImported(_ imported: [KidsProfile], activeId importedActive: String?) -> KidsRoster {
         var merged = profiles
         for profile in imported {
             if let index = merged.firstIndex(where: { $0.id == profile.id }) {
-                merged[index] = profile
+                merged[index] = profile.mergingLog(from: merged[index])
             } else {
                 merged.append(profile)
             }
@@ -205,12 +270,13 @@ struct KidsRoster: Equatable {
 
     /// iCloud merge: the remote list decides WHO exists (so a deletion on
     /// one device sticks), but a child present on both keeps the best star
-    /// count per surah from either copy.
+    /// count per surah from either copy, and the union of both copies'
+    /// notes and sessions (see `KidsProfile.mergingLog`).
     func mergingRemote(_ remote: [KidsProfile], activeId remoteActive: String?) -> KidsRoster {
         guard !remote.isEmpty else { return self }
         let merged = remote.map { incoming -> KidsProfile in
             guard let local = profile(id: incoming.id) else { return incoming }
-            var copy = incoming
+            var copy = incoming.mergingLog(from: local)
             copy.stars = KidsProfile.maxStars(local.stars, incoming.stars)
             return copy
         }

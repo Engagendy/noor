@@ -8,8 +8,11 @@ import SwiftUI
 /// a single big play/pause control and a clear repetition indicator.
 ///
 /// Deliberately missing (and unreachable): share, video share, bookmark,
-/// tafsir, copy, long-press actions, page numbers, juz labels, go-to-page.
-/// The ayah actions sheet is never constructed here.
+/// tafsir, copy, page numbers, juz labels, go-to-page. The ayah actions
+/// sheet is never constructed here. The one long press is the PARENT's:
+/// it opens the note sheet behind the parent PIN (`KidsParentNoteFlow`).
+/// When the parent allows it (`showNotesToChild`), ayat with an open note
+/// carry a small dot — nothing else about notes reaches the child.
 struct KidsReaderView: View {
     let database: QuranDatabase
     let surahId: Int
@@ -37,6 +40,17 @@ struct KidsReaderView: View {
         _ = profilesRaw
         return KidsMode.isListenMode()
     }
+    private var child: KidsProfile {
+        _ = profilesRaw
+        return KidsMode.activeProfile()
+    }
+    /// Ayat that get the quiet "parent note" dot (empty unless allowed).
+    private var markedAyat: Set<Int> {
+        let child = child
+        return child.showNotesToChild ? child.ayatWithOpenNotes(surahId: surahId) : []
+    }
+    /// The parent's note sheet target, from a long press on an ayah.
+    @State private var noteTarget: KidsNoteTarget?
     @Environment(\.locale) private var locale
 
     private var isArabicUI: Bool { locale.language.languageCode?.identifier == "ar" }
@@ -75,6 +89,18 @@ struct KidsReaderView: View {
         .overlay {
             if celebrate { celebration }
         }
+        .sheet(item: $noteTarget) { target in
+            KidsParentNoteFlow(childId: target.childId, surahId: surahId, ayah: target.ayah,
+                               needsPin: target.needsPin, onDone: { noteTarget = nil })
+                .environment(\.locale, locale)
+                .noorInterfaceDirection()
+        }
+    }
+
+    /// A PIN, when set, is asked once per ten minutes of the app session.
+    private func requestNote(ayah: Int) {
+        let needsPin = KidsPin.isSet() && !KidsParentUnlock.session.isUnlocked()
+        noteTarget = KidsNoteTarget(childId: child.id, ayah: ayah, needsPin: needsPin)
     }
 
     // MARK: Content
@@ -93,8 +119,10 @@ struct KidsReaderView: View {
                                 .arabicBlock(alignment: .center)
                                 .padding(.bottom, 10)
                         }
+                        let marked = markedAyat
                         ForEach(verses) { verse in
-                            ayahCard(verse).id("k\(verse.ayah)")
+                            ayahCard(verse, marked: marked.contains(verse.ayah))
+                                .id("k\(verse.ayah)")
                         }
                     }
                     .padding(.horizontal, 14)
@@ -139,7 +167,7 @@ struct KidsReaderView: View {
                         basmalaToStrip: surahId == 1 ? nil : basmala)
     }
 
-    private func ayahCard(_ verse: Verse) -> some View {
+    private func ayahCard(_ verse: Verse, marked: Bool) -> some View {
         let isReciting = currentAyah == verse.ayah
         return VStack(alignment: .leading, spacing: 8) {
             // Same per-word RTL flow as the flowing layout and the main
@@ -159,10 +187,24 @@ struct KidsReaderView: View {
             RoundedRectangle(cornerRadius: 16)
                 .fill(isReciting ? NoorColor.stateReciting : Color.clear)
         )
+        .overlay(alignment: .topTrailing) {
+            if marked {
+                Circle()
+                    .fill(NoorColor.accentPrimary)
+                    .frame(width: 8, height: 8)
+                    .padding(8)
+                    .accessibilityLabel(Text("Parent note"))
+            }
+        }
         .animation(.easeInOut(duration: 0.25), value: isReciting)
-        // No tap, no long press: the ayah actions sheet must be unreachable.
+        // No tap; the long press is the parent's note (PIN first). The
+        // ayah actions sheet stays unreachable.
+        .contentShape(Rectangle())
+        .onLongPressGesture(minimumDuration: 0.6) { requestNote(ayah: verse.ayah) }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: displayText(verse)))
+        .accessibilityValue(marked ? Text("Parent note") : Text(verbatim: ""))
+        .accessibilityAction(named: Text("Add a parent note")) { requestNote(ayah: verse.ayah) }
     }
 
     /// Which repetition of the current ayah is playing, as dots + words.
@@ -315,6 +357,14 @@ struct KidsReaderView: View {
             withAnimation(.easeOut(duration: 0.4)) { celebrate = false }
         }
     }
+}
+
+/// A parent note request from the kids reader.
+struct KidsNoteTarget: Identifiable, Hashable {
+    let childId: String
+    let ayah: Int
+    let needsPin: Bool
+    var id: Int { ayah }
 }
 
 #Preview("Kids reader — EN LTR") {
