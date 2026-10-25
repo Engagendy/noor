@@ -141,8 +141,13 @@ fun MushafScreen(
     // Follow-along page flip (iOS onChange(of: recitingKey)): while the
     // player recites, the pager tracks the playing ayah's printed page —
     // unless the reader manually swiped away since playback started.
-    var followPlayback by remember { mutableStateOf(true) }
-    var followTargetPage by remember { mutableStateOf(0) }
+    // Saveable (with the last recitation key acted on): leaving the Quran
+    // tab disposes this screen, and the follow effect below restarts on
+    // return. Its first emission is the CURRENT recitation — unchanged — and
+    // must not flip the restored page back to it (onChange semantics).
+    var followPlayback by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
+    var followTargetPage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    var followSeenKey by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(-1) }
 
     // Direct prefs writes off the composition (khatmah frontier, streak);
     // nothing observes these as Compose state.
@@ -164,9 +169,13 @@ fun MushafScreen(
         var wasPlaying = false
         snapshotFlow { NoorPlayer.currentSurah to NoorPlayer.currentAyah }
             .collect { (surahId, ayah) ->
+                val playing = surahId != 0 && ayah != 0
+                // Same recitation as before the tab switch: nothing changed.
+                val key = surahId * 1000 + ayah
+                if (key == followSeenKey) { wasPlaying = playing; return@collect }
+                followSeenKey = key
                 // A new recitation replaces the arrival highlight (iOS
                 // startPlayback clears selectedKey).
-                val playing = surahId != 0 && ayah != 0
                 if (playing && !wasPlaying) selected = null
                 wasPlaying = playing
                 if (surahId == 0 || ayah == 0) {

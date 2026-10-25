@@ -928,7 +928,11 @@ fun ReaderScreen(
     // A settle on a surah other than the one being recited means the reader
     // swiped away — stop auto-following until playback restarts (mirrors the
     // Madani pager's followPlayback).
-    var followPlayback by remember { mutableStateOf(true) }
+    // Saveable, with the last recitation surah acted on: back on the tab the
+    // follow effect restarts, and its first (unchanged) emission must not
+    // flip the restored pager to the recited surah.
+    var followPlayback by rememberSaveable { mutableStateOf(true) }
+    var followSeenSurah by rememberSaveable { mutableStateOf(-1) }
     LaunchedEffect(pager) {
         androidx.compose.runtime.snapshotFlow { pager.settledPage }.collect { page ->
             if (NoorPlayer.currentSurah != 0 && page + 1 != NoorPlayer.currentSurah) {
@@ -1004,6 +1008,8 @@ fun ReaderScreen(
     // the Madani pager, driven by the player's Compose state — no polling.
     LaunchedEffect(pager) {
         androidx.compose.runtime.snapshotFlow { NoorPlayer.currentSurah }.collect { playing ->
+            if (playing == followSeenSurah) return@collect
+            followSeenSurah = playing
             if (playing == 0) {
                 followPlayback = true  // next session follows again
                 return@collect
@@ -1370,10 +1376,18 @@ private fun SurahPage(
     }
     // Follow-along scroll (iOS onChange(of: recitingKey) → scrollTo): as the
     // recitation advances, keep the playing ayah in view.
+    // Reacts to CHANGES only (iOS onChange): the effect restarts when the
+    // tab is re-entered, and re-scrolling to the unchanged (e.g. paused)
+    // ayah would throw away the restored reading position.
+    var followSeenAyah by rememberSaveable(surah.id, mode) { mutableStateOf(-1) }
     LaunchedEffect(surah.id, mode) {
         androidx.compose.runtime.snapshotFlow {
             if (NoorPlayer.currentSurah == surah.id) NoorPlayer.currentAyah else 0
-        }.collect { ayah -> if (ayah > 0) scrollTo(ayah, animate = true) }
+        }.collect { ayah ->
+            if (ayah == followSeenAyah) return@collect
+            followSeenAyah = ayah
+            if (ayah > 0) scrollTo(ayah, animate = true)
+        }
     }
 
     // The whole Quran text area is an RTL block, in the English UI too.
