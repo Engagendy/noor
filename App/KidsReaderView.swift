@@ -69,9 +69,13 @@ struct KidsReaderView: View {
     @Environment(\.locale) private var locale
 
     private var isArabicUI: Bool { locale.language.languageCode?.identifier == "ar" }
-    private var repeatCount: Int { KidsMode.repeatCount(age: age, listenMode: listenMode) }
+    private var repeatCount: Int {
+        _ = profilesRaw
+        return KidsMode.repeatCount(age: age, listenMode: listenMode,
+                                    override: KidsMode.repeatsOverride())
+    }
     private var showsRepeatIndicator: Bool {
-        KidsMode.showsRepeatIndicator(age: age, listenMode: listenMode)
+        repeatCount > 1
     }
     /// Age-scaled Quran text size, kept inside a sane drawing range.
     private var fontSize: CGFloat {
@@ -370,7 +374,8 @@ struct KidsReaderView: View {
             player.mode = .memorize
             player.play(surah: surahId, ayahCount: verses.count, from: 1,
                         title: surah.nameTransliterated, arabicTitle: surah.nameArabic)
-            player.startMemorize(start: 1, end: verses.count, perAyah: repeatCount)
+            player.startMemorize(start: 1, end: verses.count, perAyah: repeatCount,
+                                 remember: false)
         } else {
             // Listening: each ayah once, gaplessly, stopping at the end of
             // THIS surah (pageOnly bounded by the last ayah) — kids mode

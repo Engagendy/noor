@@ -81,7 +81,7 @@ fun KidsReader(
     val fontSize = KIDS_BASE_FONT * scale
     // Listen mode (the child's own choice, from the shell's sound sheet)
     // drops the repeats entirely; memorise keeps the age band's count.
-    val repeat = KidsMode.repeatCount(age, KidsStore.listenMode)
+    val repeat = KidsMode.repeatCount(age, KidsStore.listenMode, KidsStore.repeats)
     val child = KidsStore.activeProfile
     // Ayah-by-ayah is forced below 10; the oldest band reads flowing by
     // default and may switch, remembered per child ("readerLayout").

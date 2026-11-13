@@ -6,6 +6,37 @@ import XCTest
 /// Per the Quran-integrity rule no Quranic text appears here — the surah
 /// metadata used for cross-checks is read from the bundled content DB.
 final class KidsModeTests: XCTestCase {
+    func testHandSetRepeatsOverrideTheAgeBandOnlyWhenMemorising() {
+        // Memorising: the child's own count wins over the band's.
+        XCTAssertEqual(KidsMode.repeatCount(age: 5, listenMode: false, override: 7), 7)
+        XCTAssertEqual(KidsMode.repeatCount(age: 11, listenMode: false, override: 4), 4)
+        XCTAssertEqual(KidsMode.repeatCount(age: 5, listenMode: false, override: nil), 3)
+        // Out of range is ignored, not clamped into something surprising.
+        XCTAssertEqual(KidsMode.repeatCount(age: 5, listenMode: false, override: 0), 3)
+        XCTAssertEqual(KidsMode.repeatCount(age: 5, listenMode: false, override: 99), 3)
+        // Listening never repeats.
+        XCTAssertEqual(KidsMode.repeatCount(age: 5, listenMode: true, override: 7), 1)
+        // The indicator follows the effective count.
+        XCTAssertTrue(KidsMode.showsRepeatIndicator(age: 11, listenMode: false, override: 2))
+        XCTAssertFalse(KidsMode.showsRepeatIndicator(age: 5, listenMode: false, override: 1))
+    }
+
+    func testRepeatsRoundTripAndStayOptional() throws {
+        var child = KidsProfile(name: "Test", age: 8)
+        XCTAssertNil(child.repeats)
+        // Absent until set: older builds and Android files have no key.
+        let bare = try JSONEncoder().encode(child)
+        XCTAssertFalse(String(decoding: bare, as: UTF8.self).contains("repeats"))
+        XCTAssertNil(try JSONDecoder().decode(KidsProfile.self, from: bare).repeats)
+        child.repeats = 5
+        let data = try JSONEncoder().encode(child)
+        XCTAssertEqual(try JSONDecoder().decode(KidsProfile.self, from: data).repeats, 5)
+        // A value outside 1…10 from another build reads as "not set".
+        let wild = Data(String(decoding: data, as: UTF8.self)
+            .replacingOccurrences(of: "\"repeats\":5", with: "\"repeats\":50").utf8)
+        XCTAssertNil(try JSONDecoder().decode(KidsProfile.self, from: wild).repeats)
+    }
+
     private var defaults: UserDefaults!
 
     override func setUp() {

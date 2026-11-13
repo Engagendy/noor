@@ -55,6 +55,18 @@ object KidsMode {
     fun repeatCount(age: Int, listenMode: Boolean): Int =
         if (listenMode) 1 else repeatCount(age)
 
+    /// The per-child override a grown-up or the child may set (profile key
+    /// "repeats", identical on iOS). Out-of-range values are ignored.
+    val REPEATS_RANGE = 1..10
+
+    /// As above, with the child's own count when one is set: it replaces the
+    /// age band's default in "memorise"; "listen" still never repeats.
+    fun repeatCount(age: Int, listenMode: Boolean, override: Int?): Int = when {
+        listenMode -> 1
+        override != null && override in REPEATS_RANGE -> override
+        else -> repeatCount(age)
+    }
+
     /// Younger children are held to ayah-by-ayah; only the oldest band may
     /// switch to the continuous flow layout.
     fun allowsFlowLayout(age: Int): Boolean = clampAge(age) >= 10

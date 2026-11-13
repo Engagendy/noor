@@ -20,7 +20,14 @@ enum HadithStore {
               let data = try? Data(contentsOf: url),
               let items = try? JSONDecoder().decode([HadithItem].self, from: data)
         else { return [] }
-        return items
+        // The bundled file carries a literal "<br>" in some texts: a line
+        // break in the source, shown raw on every screen and in shares.
+        return items.map { item in
+            guard item.arabic.contains("<") else { return item }
+            return HadithItem(collection: item.collection, collectionArabic: item.collectionArabic,
+                              collectionEnglish: item.collectionEnglish, number: item.number,
+                              arabic: MatnEmphasis.display(item.arabic), english: item.english)
+        }
     }
 
     /// Deterministic daily pick across both collections.
@@ -158,8 +165,9 @@ struct HadithDetailView: View {
                 ForEach(Array(items.enumerated()), id: \.offset) { i, item in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
-                            Text(verbatim: item.arabic)
-                                .font(.noorScaled(18))
+                            // The hadith's own words in bold, the chain
+                            // and source line regular (see MatnEmphasis).
+                            MatnText(item.arabic, size: 18)
                                 .foregroundStyle(NoorColor.inkPrimary)
                                 .lineSpacing(10)
                                 .arabicBlock()

@@ -35,4 +35,5 @@
     <string name="kids_muallim_note">آہستہ پڑھتے ہیں، سیکھنے کے لیے</string>
     <string name="kids_settings">ترتیبات</string>
     <string name="kids_language">زبان</string>
+    <string name="kids_repeats_label">ہر آیت کتنی بار دہرائی جائے</string>
 </resources>

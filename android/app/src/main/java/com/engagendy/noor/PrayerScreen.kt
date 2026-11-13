@@ -517,23 +517,62 @@ private fun AdhanSoundSheet(
 
 /// Plays a bundled adhan clip when a sound is tapped, so the choice can be
 /// made by ear. Stopped when the picker/screen goes away.
+///
+/// Never a second voice: starting a preview pauses the recitation and stops
+/// any athkar recording, and `NoorPlayer` / `AthkarPlayer` call [stop] when
+/// THEY start — player to player, so it holds with no screen composed.
 object AdhanPreview {
     private var player: MediaPlayer? = null
+    private var appContext: Context? = null
+    private var hasFocus = false
+
+    // Same stream as the real adhan (ALARM), so the preview is audible in
+    // silent mode and previews the volume the adhan will actually use.
+    private val attrs = android.media.AudioAttributes.Builder()
+        .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+        .build()
+    private val focusListener = android.media.AudioManager.OnAudioFocusChangeListener { change ->
+        // A clip of a few seconds: any loss simply ends it.
+        if (change < 0) stop()
+    }
+    private val focusRequest: android.media.AudioFocusRequest by lazy {
+        android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            .setAudioAttributes(attrs)
+            .setOnAudioFocusChangeListener(
+                focusListener, android.os.Handler(android.os.Looper.getMainLooper()))
+            .build()
+    }
 
     fun play(context: Context, sound: AdhanSound) {
         stop()
         val res = sound.rawRes ?: return
-        // Same stream as the real adhan (ALARM), so the preview is audible in
-        // silent mode and previews the volume the adhan will actually use.
-        val attrs = android.media.AudioAttributes.Builder()
-            .setUsage(android.media.AudioAttributes.USAGE_ALARM)
-            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
-            .build()
-        player = MediaPlayer.create(context, res, attrs, 0)?.apply { start() }
+        appContext = context.applicationContext
+        // Explicit, before asking for focus: pause() clears the reciter's
+        // auto-resume flag, so it stays paused once the clip has ended.
+        if (NoorPlayer.isPlaying) NoorPlayer.pause()
+        AthkarPlayer.stop()
+        val manager = context.getSystemService(android.media.AudioManager::class.java)
+        if (manager != null) {
+            // Refused (e.g. a phone call): do not play over it.
+            if (manager.requestAudioFocus(focusRequest) !=
+                android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
+            hasFocus = true
+        }
+        player = MediaPlayer.create(context, res, attrs, 0)?.apply {
+            setOnCompletionListener { stop() }
+            start()
+        }
+        if (player == null) stop()
     }
 
     fun stop() {
         player?.release()
         player = null
+        if (hasFocus) {
+            hasFocus = false
+            appContext?.getSystemService(android.media.AudioManager::class.java)
+                ?.abandonAudioFocusRequest(focusRequest)
+        }
     }
 }

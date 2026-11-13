@@ -130,6 +130,7 @@ object AthkarPlayer {
         nowPlayingId = id
         isLoading = false
         if (NoorPlayer.isPlaying) NoorPlayer.pause()
+        AdhanPreview.stop()
         if (!requestFocus()) { nowPlayingId = null; return false }
         val player = MediaPlayer()
         return try {
@@ -162,7 +163,9 @@ object AthkarPlayer {
 
     fun resume() {
         val player = media ?: return
-        if (isPlaying || !requestFocus()) return
+        if (isPlaying) return
+        AdhanPreview.stop()
+        if (!requestFocus()) return
         if (NoorPlayer.isPlaying) NoorPlayer.pause()
         runCatching { player.start() }
         isPlaying = true

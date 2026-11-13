@@ -82,15 +82,34 @@ enum KidsMode {
         }
     }
 
-    /// Repeats actually used: listening never repeats, whatever the age.
-    static func repeatCount(age: Int, listenMode: Bool) -> Int {
-        listenMode ? 1 : repeatCount(age: age)
+    /// What a hand-set per-child count may be (`KidsProfile.repeats`).
+    static let repeatsRange = 1...10
+
+    /// Repeats actually used: listening never repeats, whatever the age;
+    /// memorising uses the child's own count when one was set, else the
+    /// age band's.
+    static func repeatCount(age: Int, listenMode: Bool, override: Int? = nil) -> Int {
+        guard !listenMode else { return 1 }
+        if let override, repeatsRange.contains(override) { return override }
+        return repeatCount(age: age)
     }
 
     /// The reader only shows the repetition indicator when it means
     /// something — never "1 of 1".
-    static func showsRepeatIndicator(age: Int, listenMode: Bool) -> Bool {
-        repeatCount(age: age, listenMode: listenMode) > 1
+    static func showsRepeatIndicator(age: Int, listenMode: Bool, override: Int? = nil) -> Bool {
+        repeatCount(age: age, listenMode: listenMode, override: override) > 1
+    }
+
+    /// The active child's hand-set count, if any.
+    static func repeatsOverride(defaults: UserDefaults = .standard) -> Int? {
+        activeProfile(defaults: defaults).repeats
+    }
+
+    static func setRepeats(_ count: Int, defaults: UserDefaults = .standard) {
+        let clamped = min(max(count, repeatsRange.lowerBound), repeatsRange.upperBound)
+        updateRoster(defaults: defaults) { roster in
+            roster.updateActive { $0.repeats = clamped }
+        }
     }
 
     /// Only the oldest band may leave the ayah-by-ayah layout.

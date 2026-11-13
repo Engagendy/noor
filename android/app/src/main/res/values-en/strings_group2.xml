@@ -152,4 +152,14 @@
     <!-- Translation edition picker: the "follow the interface language" row and its subtitle -->
     <string name="g2_translation_follow_language">Follow app language</string>
     <string name="g2_translation_default_for">Default for %1$s: %2$s</string>
+    <string name="wm_toggle">Word meanings (Gharib al-Quran)</string>
+    <string name="wm_toggle_hint">Tap a dotted word to see its meaning</string>
+    <string name="wm_close">Close</string>
+    <string name="audio_repeat_progress">Repeat %1$s of %2$s</string>
+    <string name="audio_repeat_range">Repeat the range</string>
+    <string name="wm_previous">Previous word</string>
+    <string name="wm_next">Next word</string>
+    <string name="audio_sleep_custom">Custom</string>
+    <string name="audio_sleep_minutes">Minutes</string>
+    <string name="audio_sleep_start">Start</string>
 </resources>

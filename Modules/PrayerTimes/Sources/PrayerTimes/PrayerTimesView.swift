@@ -668,6 +668,8 @@ final class AdhanPreviewPlayer {
 
     func play(_ sound: AdhanSound) {
         stop()
+        // Never over a recitation or an athkar recording (see AdhanPreview).
+        AdhanPreview.willPlay?()
         guard let file = sound.fileName,
               let url = Bundle.main.url(forResource: (file as NSString).deletingPathExtension,
                                         withExtension: (file as NSString).pathExtension)
@@ -685,6 +687,19 @@ final class AdhanPreviewPlayer {
     }
 }
 
+
+/// The app-facing side of the adhan preview, so it takes part in "never two
+/// voices": feature modules cannot import one another, so the app points
+/// `willPlay` at the recitation and the athkar player, and calls `stop()`
+/// when either of those starts.
+@MainActor
+public enum AdhanPreview {
+    /// Called just before a preview clip starts.
+    public static var willPlay: (() -> Void)?
+
+    /// Silences a preview that is playing (no-op otherwise).
+    public static func stop() { AdhanPreviewPlayer.shared.stop() }
+}
 
 /// Adhan sound list: tapping a row selects it AND plays it immediately.
 public struct AdhanSoundPickerView: View {

@@ -261,7 +261,26 @@ struct TodayView: View {
 
     /// Phone: the important cards stay fixed; the daily extras share one
     /// compact swipeable slot that rotates slowly with page dots.
+    ///
+    /// The slot takes whatever height is left, and on a day with extra
+    /// cards (Friday's Jumuah card, Ramadan) that used to be less than a
+    /// card needs — the card was drawn anyway and clipped top and bottom.
+    /// So the slot has a floor, and when the column no longer fits the
+    /// screen it scrolls; when it does fit, it fills the screen as before.
     private func compactLayout(now: Date) -> some View {
+        GeometryReader { geometry in
+            ScrollView {
+                compactColumn(now: now)
+                    .frame(minHeight: geometry.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    /// The least height the swipeable daily card is laid out in.
+    private static let carouselMinHeight: CGFloat = 250
+
+    private func compactColumn(now: Date) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             header(now: now)
             if let day = prayerDay(date: now) {
@@ -287,7 +306,7 @@ struct TodayView: View {
                     cardPage = (cardPage + 1) % 4
                 }
             }
-            .frame(maxHeight: .infinity)
+            .frame(minHeight: Self.carouselMinHeight, maxHeight: .infinity)
             carouselDots
         }
         .padding(.horizontal, 20)

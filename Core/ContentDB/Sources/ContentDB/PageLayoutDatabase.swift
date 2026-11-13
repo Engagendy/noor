@@ -62,11 +62,33 @@ public struct PageLine: Identifiable, Hashable, Sendable {
     /// at which each ayah starts ON THIS LINE — 1 where the ayah begins
     /// here, more where it continues from the line above.
     public let refStarts: [Int]
+    /// Parallel to `words` / `wordsV2`: which ayah each glyph group belongs
+    /// to and its word number there, so a tap on the printed page can be
+    /// resolved to a word.
+    public let wordRefs: [WordRef]
     public var id: Int { line }
+
+    /// One glyph group of a printed line.
+    public struct WordRef: Hashable, Sendable {
+        public let surahId: Int
+        public let ayah: Int
+        /// 1-based word number within the ayah.
+        public let position: Int
+        /// False for the ayah-end sign and other non-word glyphs.
+        public let isWord: Bool
+
+        public init(surahId: Int, ayah: Int, position: Int, isWord: Bool) {
+            self.surahId = surahId
+            self.ayah = ayah
+            self.position = position
+            self.isWord = isWord
+        }
+    }
 
     public init(line: Int, kind: Kind, glyphs: String, glyphsV2: String,
                 wordsV2: [String] = [], words: [String] = [], ayahRefs: [Ref],
-                refStarts: [Int] = []) {
+                refStarts: [Int] = [], wordRefs: [WordRef] = []) {
+        self.wordRefs = wordRefs
         self.refStarts = refStarts
         self.line = line
         self.kind = kind
@@ -119,7 +141,12 @@ public final class PageLayoutDatabase: Sendable {
                         wordsV2: words.map(\.glyphV2),
                         words: words.map(\.glyph),
                         ayahRefs: refs,
-                        refStarts: starts)
+                        refStarts: starts,
+                        wordRefs: words.map {
+                            PageLine.WordRef(surahId: $0.surahId, ayah: $0.ayah,
+                                             position: $0.position,
+                                             isWord: $0.charType == "word")
+                        })
                 }
                 .sorted { $0.line < $1.line }
 
@@ -164,6 +191,38 @@ public final class PageLayoutDatabase: Sendable {
                 WHERE surah_id = ? AND ayah = ? AND char_type = 'word'
                 ORDER BY position
                 """, arguments: [surahId, ayah])
+        }
+    }
+
+    /// Ayat (`surahId * 1000 + ayah`) in which one printed word holds more
+    /// than one word of the text (the layout data prints a few pairs as a
+    /// single glyph group). There, a printed position is not the text's word
+    /// number, and callers must map between the two.
+    public func ayatWithMergedWords() throws -> Set<Int> {
+        try queue.read { db in
+            let rows = try Row.fetchAll(db, sql: """
+                SELECT surah_id, ayah, text FROM page_word
+                WHERE char_type = 'word' AND text LIKE '% %'
+                """)
+            var result: Set<Int> = []
+            for row in rows {
+                let text: String = row["text"]
+                let lettered = text.split(separator: " ").filter { token in
+                    token.unicodeScalars.contains {
+                        switch $0.properties.generalCategory {
+                        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter,
+                             .modifierLetter, .otherLetter: true
+                        default: false
+                        }
+                    }
+                }
+                if lettered.count > 1 {
+                    let surahId: Int = row["surah_id"]
+                    let ayah: Int = row["ayah"]
+                    result.insert(surahId * 1000 + ayah)
+                }
+            }
+            return result
         }
     }
 

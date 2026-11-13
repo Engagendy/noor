@@ -35,4 +35,5 @@
     <string name="kids_muallim_note">Lecture lente, pour apprendre</string>
     <string name="kids_settings">Réglages</string>
     <string name="kids_language">Langue</string>
+    <string name="kids_repeats_label">Répétitions de chaque verset</string>
 </resources>

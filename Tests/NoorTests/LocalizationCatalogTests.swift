@@ -105,13 +105,20 @@ final class LocalizationCatalogTests: XCTestCase {
         XCTAssertEqual(wrong.count, 0, wrong.sorted().joined(separator: "\n"))
     }
 
-    /// The conversion characters, in order, ignoring argument position and
-    /// `%%` escapes — `%1$lld` and `%lld` both count as one `d`.
+    /// The conversion characters in ARGUMENT order, ignoring `%%` escapes —
+    /// `%1$lld` and `%lld` both count as one `d`. Positional specifiers are
+    /// ordered by their position, not by where they stand in the sentence: a
+    /// translation is free to say `%2$@ … %1$lld` (Bengali puts the reciter
+    /// first), and comparing in sentence order reported that as an error.
     private static func specifiers(in value: String) -> [String] {
-        let pattern = /%(?:\d+\$)?[-+ #0]*[0-9*]*(?:\.[0-9]+)?(?:hh|h|ll|l|q|L|z|t|j)?([@dioufeEgGxXcsp%])/
-        return value.matches(of: pattern)
-            .map { String($0.1) }
-            .filter { $0 != "%" }
+        let pattern = /%(?:(\d+)\$)?[-+ #0]*[0-9*]*(?:\.[0-9]+)?(?:hh|h|ll|l|q|L|z|t|j)?([@dioufeEgGxXcsp%])/
+        let found = value.matches(of: pattern)
+            .filter { $0.2 != "%" }
+            .enumerated()
+            .map { index, match in
+                (position: match.1.flatMap { Int($0) } ?? index + 1, kind: String(match.2))
+            }
+        return found.sorted { $0.position < $1.position }.map(\.kind)
     }
 
     /// The picker's promise: every language written in its own script, and

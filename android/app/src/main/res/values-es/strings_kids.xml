@@ -35,4 +35,5 @@
     <string name="kids_muallim_note">Lee despacio, para aprender</string>
     <string name="kids_settings">Ajustes</string>
     <string name="kids_language">Idioma</string>
+    <string name="kids_repeats_label">Veces que se repite cada aleya</string>
 </resources>

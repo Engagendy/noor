@@ -175,6 +175,7 @@ object KidsRecords {
         return incoming.copy(
             // An older file without the layout keeps the device's choice.
             readerLayout = incoming.readerLayout ?: existing.readerLayout,
+            repeats = incoming.repeats ?: existing.repeats,
             notes = notes.values.toList(),
             sessions = sessions.values.sortedBy { it.date },
             lastPracticed = practiced)

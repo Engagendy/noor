@@ -34,8 +34,62 @@ struct MadaniPageView: View {
     var ayahText: (PageLine.Ref) -> String? = { _ in nil }
     /// Surah name read by VoiceOver on a surah's header row.
     var surahDisplayName: (Int) -> String = { _ in "" }
+    /// Word meanings: the word numbers of an ayah (surah, ayah) that carry a
+    /// gloss. Nil = the feature is off and the page is drawn untouched.
+    var glossedWords: ((Int, Int) -> Set<Int>)?
+    /// Words under the open meaning card.
+    var activeWords: ActiveWords?
+    /// A printed word was tapped. True when the reader showed its meaning;
+    /// otherwise the tap falls through to `onTap` as before.
+    var onTapWord: ((PageLine.WordRef) -> Bool)?
     /// Long-pressing a line reports exactly the ayat on that line.
     var onLongPressLine: (([PageLine.Ref]) -> Void)?
+
+    /// How one line is fitted to the column: the scale its glyphs are drawn
+    /// at and the gap shared out between its words. ONE implementation for
+    /// drawing and for resolving a tap, so the two can never disagree.
+    private static func lineFit(total: CGFloat, count: Int, width: CGFloat,
+                                pageScale: CGFloat) -> (scale: CGFloat, gap: CGFloat) {
+        let target = width * columnFill
+        // The page's shared scale already fits every line; the second
+        // branch is a float-rounding safety net so a line can never clip.
+        let scale = total * pageScale > target ? target / total : pageScale
+        let justify = total * scale >= width * 0.55
+        let slack = max(target - total * scale, 0)
+        let gap = justify && count > 1 ? slack / CGFloat(count - 1) : 0
+        return (scale, gap)
+    }
+
+    /// Which glyph group of `line` sits under `x` (in the row's own space).
+    private func wordIndex(_ line: PageLine, atX x: CGFloat, rowWidth: CGFloat,
+                           fontSize: CGFloat, width: CGFloat, pageScale: CGFloat) -> Int? {
+        let words = lineWords(line)
+        guard words.count == line.wordRefs.count else { return nil }
+        let outlines = GlyphMetrics.outlines(words, page: page, size: fontSize)
+        let total = outlines.reduce(0) { $0 + $1.advance }
+        guard total > 0 else { return nil }
+        let fit = Self.lineFit(total: total, count: words.count, width: width, pageScale: pageScale)
+        let blockWidth = total * fit.scale + fit.gap * CGFloat(max(words.count - 1, 0))
+        var right = (rowWidth + blockWidth) / 2           // right edge, RTL
+        for (index, outline) in outlines.enumerated() {
+            let left = right - outline.advance * fit.scale
+            if x >= left - fit.gap / 2, x <= right + fit.gap / 2 { return index }
+            right = left - fit.gap
+        }
+        return nil
+    }
+
+    /// Per glyph group of a line: does it carry a gloss, is it under the card.
+    private func wordMarks(_ line: PageLine, count: Int) -> [(hinted: Bool, active: Bool)] {
+        guard glossedWords != nil || activeWords != nil, count == line.wordRefs.count else { return [] }
+        return line.wordRefs.map { ref in
+            guard ref.isWord else { return (false, false) }
+            let hinted = glossedWords?(ref.surahId, ref.ayah).contains(ref.position) ?? false
+            let active = activeWords?.contains(key: ref.surahId * 1000 + ref.ayah,
+                                               word: ref.position) ?? false
+            return (hinted, active)
+        }
+    }
 
     /// VoiceOver: which ayat this printed line carries (the QCF glyph
     /// codes themselves are not readable text).
@@ -90,13 +144,10 @@ struct MadaniPageView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
         } else {
-            let target = width * Self.columnFill
-            // The page's shared scale already fits every line; the second
-            // branch is a float-rounding safety net so a line can never clip.
-            let scale = total * pageScale > target ? target / total : pageScale
-            let justify = total * scale >= width * 0.55
-            let slack = max(target - total * scale, 0)
-            let gap = justify && words.count > 1 ? slack / CGFloat(words.count - 1) : 0
+            let fit = Self.lineFit(total: total, count: words.count, width: width, pageScale: pageScale)
+            let scale = fit.scale
+            let gap = fit.gap
+            let marks = wordMarks(line, count: words.count)
             // Drawn as glyph outlines, not Text views: a QCF glyph can reach
             // past its own advance (the final letter of الرحمن on page 1), and
             // both Text and its Compose counterpart clip that overhang.
@@ -114,8 +165,29 @@ struct MadaniPageView: View {
                 // the same baseline instead of jittering per line.
                 let baseline = (canvasSize.height - (pageInk.top + pageInk.bottom) * scale) / 2
                     + pageInk.top * scale
-                for word in outlines {
+                for (index, word) in outlines.enumerated() {
                     x -= word.advance * scale
+                    // Word meanings: decoration only, drawn UNDER the glyphs —
+                    // the printed outlines themselves are never altered.
+                    if marks.indices.contains(index) {
+                        let mark = marks[index]
+                        let wordWidth = word.advance * scale
+                        if mark.active {
+                            let pad = min(gap, 6) / 2
+                            let wash = CGRect(x: x - pad, y: 2, width: wordWidth + pad * 2,
+                                              height: max(canvasSize.height - 4, 0))
+                            context.fill(Path(roundedRect: wash, cornerRadius: 5),
+                                         with: .color(NoorColor.accentGold.opacity(0.26)))
+                        }
+                        if mark.hinted {
+                            var underline = Path()
+                            underline.move(to: CGPoint(x: x + 2, y: canvasSize.height - 2))
+                            underline.addLine(to: CGPoint(x: x + wordWidth - 2, y: canvasSize.height - 2))
+                            context.stroke(underline,
+                                           with: .color(NoorColor.accentGold.opacity(mark.active ? 0.95 : 0.6)),
+                                           style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [0.5, 3.5]))
+                        }
+                    }
                     // Font units are y-up; the canvas is y-down.
                     let transform = CGAffineTransform(a: scale, b: 0, c: 0, d: -scale, tx: x, ty: baseline)
                     context.fill(Path(word.path).applying(transform), with: .color(NoorColor.inkPrimary))
@@ -349,6 +421,21 @@ struct MadaniPageView: View {
                                             .fill(lineFill(line))
                                     )
                                     .contentShape(Rectangle())
+                                    // A tap on a word that has a meaning
+                                    // shows it; every other tap is the plain
+                                    // page tap it always was.
+                                    .onTapGesture { location in
+                                        if let onTapWord,
+                                           let index = wordIndex(line, atX: location.x,
+                                                                 rowWidth: contentWidth,
+                                                                 fontSize: fontSize,
+                                                                 width: columnWidth,
+                                                                 pageScale: pageScale),
+                                           onTapWord(line.wordRefs[index]) {
+                                            return
+                                        }
+                                        onTap?()
+                                    }
                                     .onLongPressGesture { onLongPressLine?(line.ayahRefs) }
                                     // Glyph codes are unreadable: VoiceOver
                                     // gets one element per AYAH from the

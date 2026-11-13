@@ -35,4 +35,5 @@
     <string name="kids_muallim_note">Bacaan perlahan, untuk pembelajaran</string>
     <string name="kids_settings">Tetapan</string>
     <string name="kids_language">Bahasa</string>
+    <string name="kids_repeats_label">Bilangan ulangan setiap ayat</string>
 </resources>

@@ -62,6 +62,9 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -827,6 +830,11 @@ internal fun buildSurahFlow(
 /// Surahs 1 and 9 never get a separate basmala line (1's is its ayah 1).
 private fun hasBasmalaLine(surahId: Int) = surahId != 9 && surahId != 1
 
+/// Character ranges (inclusive) of the flow paragraph's glossed words, sorted.
+private class FlowHints(val starts: IntArray, val ends: IntArray) {
+    companion object { val EMPTY = FlowHints(IntArray(0), IntArray(0)) }
+}
+
 /// Structure metadata shared by every reader page (juz/quarter starts,
 /// sajdah ayat, the verified basmala) — read once, passed down.
 private data class ReaderMeta(
@@ -970,6 +978,30 @@ fun ReaderScreen(
     // Surah whose page should scroll back to the reading marker (0 = none).
     var markerJumpSurah by remember { mutableStateOf(0) }
     var tafsirTarget by remember { mutableStateOf<Pair<Surah, Verse>?>(null) }
+    // The one word-meaning card (غريب القرآن) — a floating overlay over the
+    // page, swapped by tapping another word, closed by swiping surahs.
+    var wordCard by remember { mutableStateOf<WordCard?>(null) }
+    LaunchedEffect(Unit) { WordMeanings.init(context) }
+    LaunchedEffect(pager) {
+        androidx.compose.runtime.snapshotFlow { pager.currentPage }.drop(1).collect { wordCard = null }
+    }
+    val arabicUi = isArabicUi()
+    /// A glossed word was tapped: show its meaning; in a non-Arabic interface
+    /// add the word's bundled English gloss once it has been read off-main.
+    /// [position] is the word NUMBER in the ayah text (not the printed
+    /// group — see PageLayoutDb.dbWords).
+    fun showWord(card: WordCard, position: Int) {
+        wordCard = card
+        if (arabicUi) return
+        scope.launch {
+            val gloss = withContext(Dispatchers.IO) {
+                runCatching {
+                    PageLayoutDb.get(context).translationForDbWord(card.surahId, card.ayah, position)
+                }.getOrNull()
+            }
+            if (gloss != null && wordCard == card) wordCard = card.copy(gloss = gloss)
+        }
+    }
 
     fun startPlayback(s: Surah, fromAyah: Int = 1) {
         scope.launch {
@@ -1184,7 +1216,10 @@ fun ReaderScreen(
                         hifzMode = hifzMode,
                         revealedKeys = revealedKeys,
                         onReveal = { key -> revealedKeys = revealedKeys + key },
-                        onAyahTap = { s, verse -> actionTarget = s to verse },
+                        onAyahTap = { s, verse -> wordCard = null; actionTarget = s to verse },
+                        wordMeanings = WordMeanings.enabled,
+                        activeCard = wordCard?.takeIf { it.surahId == pageSurah.id },
+                        onWord = ::showWord,
                         markerJumpPending = markerJumpSurah == pageSurah.id,
                         onMarkerJumpHandled = { markerJumpSurah = 0 },
                         onJumpToMarker = {
@@ -1238,10 +1273,27 @@ fun ReaderScreen(
                         if (on && mode != "ayah") onModeChange("ayah")
                     },
                     downloadSurah = currentSurah,
+                    wordMeanings = WordMeanings.enabled,
+                    onWordMeanings = { on ->
+                        WordMeanings.setEnabled(context, on)
+                        if (!on) wordCard = null
+                    },
                     modifier = Modifier.align(Alignment.TopCenter)
                 )
             }
         }
+    }
+    wordCard?.let { card ->
+        WordMeaningCard(
+            card = card,
+            onTafsir = {
+                val cardSurah = surahs.firstOrNull { it.id == card.surahId }
+                val verse = verseCache[card.surahId]?.firstOrNull { it.ayah == card.ayah }
+                if (cardSurah != null && verse != null) tafsirTarget = cardSurah to verse
+            },
+            onClose = { wordCard = null },
+            modifier = Modifier.align(Alignment.BottomCenter),
+            onStep = { showWord(it, it.words.first) })
     }
     SurahDrawer(
         visible = showSurahList,
@@ -1276,6 +1328,11 @@ private fun SurahPage(
     revealedKeys: Set<Int> = emptySet(),
     onReveal: (Int) -> Unit = {},
     onAyahTap: (Surah, Verse) -> Unit,
+    /// غريب القرآن hints + tap-a-word (see WordMeanings).
+    wordMeanings: Boolean = false,
+    /// The open word card, when it belongs to this surah.
+    activeCard: WordCard? = null,
+    onWord: (WordCard, Int) -> Unit = { _, _ -> },
     /// The marker's ayah is in this surah and the reader asked to go back
     /// to it (the parked ribbon was tapped).
     markerJumpPending: Boolean = false,
@@ -1310,6 +1367,45 @@ private fun SurahPage(
         else buildSurahFlow(context, db, surah.id, verses, meta.juzAt, meta.quarterKeys,
                             meta.sajdaKeys, fontSize, highlightAyah)
     }
+
+    // Word meanings: the surah's gharib bundle, cache-first (one silent fetch
+    // when missing). `meaningsVersion` re-derives the hints when it lands.
+    val meaningsVersion = WordMeanings.version
+    LaunchedEffect(surah.id, wordMeanings) {
+        if (wordMeanings) WordMeanings.ensure(context, surah.id)
+    }
+    // Flow mode: where the glossed words sit in the one long paragraph —
+    // anchoring a whole surah is derived off-main.
+    val flowHints by produceState(FlowHints.EMPTY, flow, verses, wordMeanings, meaningsVersion, mode) {
+        value = if (!wordMeanings || mode == "ayah" || verses.isEmpty()) FlowHints.EMPTY
+        else withContext(Dispatchers.Default) {
+            val byAyah = verses.associateBy { it.ayah }
+            val starts = ArrayList<Int>()
+            val ends = ArrayList<Int>()
+            flow.getStringAnnotations("ayah", 0, flow.length).forEach { anno ->
+                val verse = anno.item.toIntOrNull()?.let(byAyah::get) ?: return@forEach
+                val gloss = WordMeanings.gloss(
+                    surah.id, verse.ayah, db.textWithoutLeadingBasmala(verse))
+                if (gloss.byWord.isEmpty()) return@forEach
+                WordMeanings.wordSpans(flow.text, anno.start, anno.end)
+                    .forEachIndexed { index, span ->
+                        if (gloss.at(index + 1) != null) { starts.add(span.first); ends.add(span.last) }
+                    }
+            }
+            FlowHints(starts.toIntArray(), ends.toIntArray())
+        }
+    }
+    // Flow mode: the open card's words, as character ranges of the paragraph.
+    val flowActive = remember(flow, activeCard, mode) {
+        if (activeCard == null || mode == "ayah") emptyList()
+        else flow.getStringAnnotations("ayah", 0, flow.length)
+            .firstOrNull { it.item == activeCard.ayah.toString() }
+            ?.let { anno ->
+                WordMeanings.wordSpans(flow.text, anno.start, anno.end)
+                    .filterIndexed { index, _ -> index + 1 in activeCard.words }
+            } ?: emptyList()
+    }
+    val hintBoxes = remember(textLayout, flowHints) { HashMap<Int, androidx.compose.ui.geometry.Rect?>() }
 
     // Scrolls this page to an ayah: flow mode lands on the ayah's first
     // line, ayah mode on its block.
@@ -1460,6 +1556,19 @@ private fun SurahPage(
                         val tapLabel = stringResource(
                             if (hidden) R.string.feat_a11y_reveal_ayah
                             else R.string.feat_a11y_ayah_actions)
+                        // Word meanings for this ayah: its DB words, anchored.
+                        val body = remember(verse) { db.textWithoutLeadingBasmala(verse) }
+                        val gloss = remember(key, body, wordMeanings, meaningsVersion) {
+                            if (wordMeanings) WordMeanings.gloss(surah.id, verse.ayah, body)
+                            else AyahGloss.EMPTY
+                        }
+                        // The ۞ sign (and its space) precede the body in the block.
+                        val bodyShift = if (key in meta.quarterKeys) 2 else 0
+                        var ayahLayout by remember(verse.ayah) { mutableStateOf<TextLayoutResult?>(null) }
+                        // Where the last touch landed inside the ayah's text
+                        // (recorded without consuming it — the block below
+                        // still owns the click, its ripple and its semantics).
+                        val lastTouch = remember(verse.ayah) { arrayOfNulls<Offset>(1) }
                         Column(
                             Modifier
                                 .fillMaxWidth()
@@ -1470,7 +1579,21 @@ private fun SurahPage(
                                 .clickable(onClickLabel = tapLabel) {
                                     // First tap on a hidden ayah reveals it;
                                     // the actions sheet needs a second tap.
-                                    if (hidden) onReveal(key) else onAyahTap(surah, verse)
+                                    val touch = lastTouch[0]
+                                    lastTouch[0] = null
+                                    if (hidden) { onReveal(key); return@clickable }
+                                    // A word that carries a meaning shows it;
+                                    // any other tap is the ayah actions.
+                                    val layout = ayahLayout
+                                    val word = if (touch == null || layout == null || wordByWord ||
+                                        gloss.byWord.isEmpty()) -1
+                                    else {
+                                        val offset = layout.getOffsetForPosition(touch) - bodyShift
+                                        gloss.spans.indexOfFirst { offset in it.first..(it.last + 1) }
+                                    }
+                                    val card = if (word >= 0)
+                                        wordCardFor(surah.id, verse.ayah, body, word + 1) else null
+                                    if (card != null) onWord(card, word + 1) else onAyahTap(surah, verse)
                                 }
                                 .semantics {
                                     if (verse.ayah == highlightAyah) selected = true
@@ -1506,7 +1629,7 @@ private fun SurahPage(
                                         }
                                         // Same basmala de-duplication as the flow
                                         // layout (QuranDb KDoc).
-                                        append(db.textWithoutLeadingBasmala(verse))
+                                        append(body)
                                         if (key in meta.sajdaKeys) {
                                             withStyle(SpanStyle(color = NoorColor.accentGold)) {
                                                 append(" ۩")
@@ -1525,9 +1648,34 @@ private fun SurahPage(
                                     // RTL paragraph whatever the UI language: the
                                     // ayah-number chip lands at the line end (left).
                                     style = arabicText(),
-                                    onTextLayout = { geometry.layouts[verse.ayah] = it },
+                                    onTextLayout = { geometry.layouts[verse.ayah] = it; ayahLayout = it },
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .pointerInput(verse.ayah) {
+                                            awaitEachGesture {
+                                                lastTouch[0] =
+                                                    awaitFirstDown(requireUnconsumed = false).position
+                                            }
+                                        }
+                                        // Hints are drawn BESIDE the text — a dotted
+                                        // rule under glossed words, a wash behind the
+                                        // open card's words. The text is untouched.
+                                        .drawBehind {
+                                            val layout = ayahLayout ?: return@drawBehind
+                                            if (hidden || gloss.byWord.isEmpty()) return@drawBehind
+                                            val fontPx = fontSize.sp.toPx()
+                                            val open = activeCard?.takeIf { it.ayah == verse.ayah }
+                                            gloss.spans.forEachIndexed { index, span ->
+                                                if (gloss.at(index + 1) == null) return@forEachIndexed
+                                                val box = layout.wordBox(
+                                                    span.first + bodyShift, span.last + bodyShift)
+                                                    ?: return@forEachIndexed
+                                                if (open != null && index + 1 in open.words) {
+                                                    drawWordWash(box, fontPx)
+                                                }
+                                                drawWordHint(box, fontPx)
+                                            }
+                                        }
                                         .onGloballyPositioned {
                                             geometry.textTops[verse.ayah] = it.positionInRoot().y
                                         }
@@ -1575,19 +1723,59 @@ private fun SurahPage(
                                 }
                             }
                             .onGloballyPositioned { geometry.flowY = it.positionInRoot().y }
-                            .pointerInput(surah.id, flow) {
-                                fun pick(position: Offset) {
+                            // Word-meaning hints, drawn BESIDE the text and only
+                            // for the lines on screen (a surah is one paragraph
+                            // of thousands of words). Reading the list's layout
+                            // info here redraws them as the page scrolls.
+                            .drawBehind {
+                                val layout = textLayout ?: return@drawBehind
+                                if (layout.layoutInput.text.length != flow.length) return@drawBehind
+                                val fontPx = fontSize.sp.toPx()
+                                flowActive.forEach { span ->
+                                    layout.wordBox(span.first, span.last)?.let { drawWordWash(it, fontPx) }
+                                }
+                                if (flowHints.starts.isEmpty()) return@drawBehind
+                                val info = listState.layoutInfo
+                                val item = info.visibleItemsInfo.firstOrNull { it.key == "flow" }
+                                    ?: return@drawBehind
+                                val visibleTop =
+                                    (info.viewportStartOffset - item.offset).toFloat().coerceAtLeast(0f)
+                                val visibleBottom = (info.viewportEndOffset - item.offset).toFloat()
+                                val from = layout.getLineStart(layout.getLineForVerticalPosition(visibleTop))
+                                val to = layout.getLineEnd(layout.getLineForVerticalPosition(visibleBottom))
+                                var index = flowHints.starts.binarySearch(from).let { if (it < 0) -it - 1 else it }
+                                while (index < flowHints.starts.size && flowHints.starts[index] < to) {
+                                    val start = flowHints.starts[index]
+                                    val end = flowHints.ends[index]
+                                    hintBoxes.getOrPut(start) { layout.wordBox(start, end) }
+                                        ?.let { drawWordHint(it, fontPx) }
+                                    index++
+                                }
+                            }
+                            .pointerInput(surah.id, flow, wordMeanings) {
+                                fun pick(position: Offset, longPress: Boolean) {
                                     val layout = textLayout ?: return
                                     val offset = layout.getOffsetForPosition(position)
-                                    flow.getStringAnnotations("ayah", offset, offset)
-                                        .firstOrNull()?.item?.toIntOrNull()?.let { ayah ->
-                                            verses.firstOrNull { it.ayah == ayah }
-                                                ?.let { onAyahTap(surah, it) }
-                                        }
+                                    val anno = flow.getStringAnnotations("ayah", offset, offset)
+                                        .firstOrNull() ?: return
+                                    val verse = anno.item.toIntOrNull()
+                                        ?.let { ayah -> verses.firstOrNull { it.ayah == ayah } } ?: return
+                                    // A tap on a word that carries a meaning shows
+                                    // it; every other tap (and any long press) is
+                                    // the ayah actions, as before.
+                                    if (!longPress && wordMeanings) {
+                                        val word = WordMeanings.wordSpans(flow.text, anno.start, anno.end)
+                                            .indexOfFirst { offset in it.first..(it.last + 1) }
+                                        val card = if (word < 0) null else wordCardFor(
+                                            surah.id, verse.ayah,
+                                            db.textWithoutLeadingBasmala(verse), word + 1)
+                                        if (card != null) { onWord(card, word + 1); return }
+                                    }
+                                    onAyahTap(surah, verse)
                                 }
                                 detectTapGestures(
-                                    onTap = { pick(it) },
-                                    onLongPress = { pick(it) })
+                                    onTap = { pick(it, false) },
+                                    onLongPress = { pick(it, true) })
                             }
                     )
                 }
@@ -1628,6 +1816,10 @@ fun ReaderOptionsPanel(
     onHifzMode: ((Boolean) -> Unit)? = null,
     /// The surah whose recitation the download button fetches — null hides it.
     downloadSurah: Surah? = null,
+    /// غريب القرآن on tap — offered in EVERY mode, the Madani page included:
+    /// it draws beside the glyphs and changes no geometry.
+    wordMeanings: Boolean = false,
+    onWordMeanings: ((Boolean) -> Unit)? = null,
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -1684,6 +1876,16 @@ fun ReaderOptionsPanel(
                         checked = hifzMode,
                         onChange = onHifzMode)
                 }
+            }
+            if (onWordMeanings != null) {
+                OptionToggle(
+                    label = stringResource(R.string.wm_toggle),
+                    checked = wordMeanings,
+                    subtitle = stringResource(R.string.wm_toggle_hint),
+                    onChange = onWordMeanings)
+                // The whole edition for offline use — the tafsir browser's
+                // own row, so there is one download path and one state.
+                if (wordMeanings) TafsirPackRow(slug = Tafsir.GHARIB_SLUG)
             }
             if (downloadSurah != null) DownloadAudioRow(downloadSurah)
             // The printed Madani page has fixed geometry — size buttons

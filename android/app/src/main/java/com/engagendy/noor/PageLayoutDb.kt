@@ -13,9 +13,15 @@ data class PageWord(
     val position: Int,
     val glyph: String,
     val glyphV2: String,
+    /// False for the ayah-end marker (char_type 'end').
+    val isWord: Boolean = true,
 )
 
 data class AyahRef(val surahId: Int, val ayah: Int)
+
+/// Which word of which ayah one printed glyph cluster is — parallel to
+/// `PageLine.wordsV2`. [isWord] is false for the ayah-end marker.
+data class LineWordRef(val surahId: Int, val ayah: Int, val position: Int, val isWord: Boolean)
 
 /// One word of an ayah with its English gloss, from the same layout DB —
 /// the word-by-word reader's unit (iOS PageWord text/translation).
@@ -48,6 +54,9 @@ data class PageLine(
     /// at which each ayah starts ON THIS LINE — 1 where it begins here,
     /// more where it continues from the line above (iOS refStarts).
     val refStarts: List<Int> = emptyList(),
+    /// Parallel to [wordsV2]: the ayah and word position behind each printed
+    /// word, so a tap on the page resolves to one word (word meanings).
+    val wordRefs: List<LineWordRef> = emptyList(),
 )
 
 /// Read-only access to the bundled page-layout DB — the same file the iOS
@@ -99,6 +108,55 @@ class PageLayoutDb private constructor(private val db: SQLiteDatabase) {
                 while (c.moveToNext()) add(WordGloss(c.getInt(0), c.getString(1), c.getString(2)))
             }
         }
+
+    // MARK: - printed position ↔ word number
+    //
+    // A printed glyph group is normally one word of the ayah text, so its
+    // `position` IS the word number. In a handful of ayat the print joins
+    // two words into one group (its `text` holds two letter-carrying
+    // tokens), and every later position is then one short of the word
+    // number. Detected from the data, never hardcoded.
+
+    /// `surah * 1000 + ayah` → printed position → how many words it holds
+    /// (only positions holding more than one are listed).
+    private val mergedWords: Lazy<Map<Int, Map<Int, Int>>> = lazy {
+        val out = HashMap<Int, HashMap<Int, Int>>()
+        db.rawQuery(
+            "SELECT surah_id, ayah, position, text FROM page_word " +
+                "WHERE char_type = 'word' AND text LIKE '% %'", null
+        ).use { c ->
+            while (c.moveToNext()) {
+                val count = WordMeanings.wordSpans(c.getString(3)).size
+                if (count > 1) {
+                    out.getOrPut(c.getInt(0) * 1000 + c.getInt(1)) { HashMap() }[c.getInt(2)] = count
+                }
+            }
+        }
+        out
+    }
+
+    /// Reads the merged-word table (a full scan — call off the main thread).
+    fun warmMergedWords() { mergedWords.value }
+
+    /// The word numbers of the ayah text that printed [position] covers.
+    /// Identity until [warmMergedWords] has run, so composition never blocks
+    /// on the scan.
+    fun dbWords(surahId: Int, ayah: Int, position: Int): IntRange {
+        if (!mergedWords.isInitialized()) return position..position
+        val merged = mergedWords.value[surahId * 1000 + ayah] ?: return position..position
+        var start = position
+        for ((at, count) in merged) if (at < position) start += count - 1
+        return start until start + (merged[position] ?: 1)
+    }
+
+    /// The bundled English gloss of the printed group holding word number
+    /// [dbWord] of the ayah text. Off the main thread.
+    fun translationForDbWord(surahId: Int, ayah: Int, dbWord: Int): String? {
+        warmMergedWords()
+        return words(surahId, ayah)
+            .firstOrNull { dbWord in dbWords(surahId, ayah, it.position) }
+            ?.translation?.takeIf { it.isNotBlank() }
+    }
 
     /// First printed page of a surah (Madani mode entry from the surah list).
     fun firstPage(surahId: Int): Int =
@@ -169,14 +227,15 @@ class PageLayoutDb private constructor(private val db: SQLiteDatabase) {
     /// Al-Fatiha's basmala is its first ayah).
     fun lines(page: Int): List<PageLine> {
         val words = db.rawQuery(
-            "SELECT page, line, surah_id, ayah, position, glyph, glyph_v2 FROM page_word " +
+            "SELECT page, line, surah_id, ayah, position, glyph, glyph_v2, char_type FROM page_word " +
                 "WHERE page = ? ORDER BY line, surah_id, ayah, position",
             arrayOf(page.toString())
         ).use { c ->
             buildList {
                 while (c.moveToNext()) {
                     add(PageWord(c.getInt(0), c.getInt(1), c.getInt(2), c.getInt(3),
-                                 c.getInt(4), c.getString(5), c.getString(6)))
+                                 c.getInt(4), c.getString(5), c.getString(6),
+                                 isWord = c.getString(7) == "word"))
                 }
             }
         }
@@ -199,7 +258,10 @@ class PageLayoutDb private constructor(private val db: SQLiteDatabase) {
                     glyphsV2 = lineWords.joinToString("") { it.glyphV2 },
                     wordsV2 = lineWords.map { it.glyphV2 },
                     ayahRefs = refs,
-                    refStarts = starts)
+                    refStarts = starts,
+                    wordRefs = lineWords.map {
+                        LineWordRef(it.surahId, it.ayah, it.position, it.isWord)
+                    })
             }
             .toMutableList()
 

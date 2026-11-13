@@ -51,6 +51,16 @@ public enum QuranFlow {
         }
     }
 
+    /// The numbered words of an ayah body: `tokens` is the text split on
+    /// spaces (untouched), `wordAt[n - 1]` the index in `tokens` of word
+    /// number `n` — the same numbering `items` gives `wordIndex`, counting
+    /// only tokens that carry a letter.
+    public static func numberedWords(_ body: String) -> (tokens: [String], wordAt: [Int]) {
+        let tokens = body.split(separator: " ").map(String.init)
+        let wordAt = tokens.indices.filter { tokens[$0].unicodeScalars.contains(where: isLetter) }
+        return (tokens, wordAt)
+    }
+
     /// Builds the flow fragments for a run of verses.
     ///
     /// - Parameters:
@@ -132,6 +142,12 @@ public struct QuranFlowText: View {
     /// tappable flow uses (each word knows its own ayah, so no glyph
     /// geometry is ever needed). Nil = read-only, no gesture attached.
     public var onLongPressAyah: ((Int) -> Void)?
+    /// Word meanings (the main reader only): which words carry a gloss,
+    /// which are under the open card, and the tap that asks for one. With
+    /// no tap handler the flow keeps exactly its gesture-free hierarchy.
+    var isHinted: ((QuranFlowItem) -> Bool)?
+    var activeWords: ActiveWords?
+    var onTapWord: ((QuranFlowItem) -> Void)?
 
     public init(items: [QuranFlowItem], fontSize: CGFloat, highlightKey: Int? = nil,
                 tajweed: [Int: [TajweedSpan]] = [:]) {
@@ -149,7 +165,12 @@ public struct QuranFlowText: View {
     }
 
     init(items: [QuranFlowItem], fontSize: CGFloat, highlightKey: Int? = nil,
-         tajweed: [Int: [TajweedSpan]] = [:], reportsMarkerTargets: Bool) {
+         tajweed: [Int: [TajweedSpan]] = [:], reportsMarkerTargets: Bool,
+         isHinted: ((QuranFlowItem) -> Bool)? = nil, activeWords: ActiveWords? = nil,
+         onTapWord: ((QuranFlowItem) -> Void)? = nil) {
+        self.isHinted = isHinted
+        self.activeWords = activeWords
+        self.onTapWord = onTapWord
         self.reportsMarkerTargets = reportsMarkerTargets
         self.items = items
         self.fontSize = fontSize
@@ -178,6 +199,12 @@ public struct QuranFlowText: View {
                         }
                     }
                     .modifier(AyahLongPress(key: item.key, action: onLongPressAyah))
+                    .modifier(WordMeaningTap(
+                        item: item,
+                        hinted: item.kind == .word && (isHinted?(item) ?? false),
+                        active: item.kind == .word
+                            && (activeWords?.contains(key: item.key, word: item.wordIndex) ?? false),
+                        action: onTapWord))
             }
         }
         // Positions are computed right-to-left by the layout itself.
@@ -200,6 +227,26 @@ private struct AyahLongPress: ViewModifier {
                 .padding(.horizontal, 2)
                 .contentShape(Rectangle())
                 .onLongPressGesture(minimumDuration: 0.6) { action(key) }
+        } else {
+            content
+        }
+    }
+}
+
+/// Attaches the word-meaning hint and tap only when the reader asked for
+/// them, so every other flow (the kids reader, share cards) is unchanged.
+private struct WordMeaningTap: ViewModifier {
+    let item: QuranFlowItem
+    let hinted: Bool
+    let active: Bool
+    let action: ((QuranFlowItem) -> Void)?
+
+    func body(content: Content) -> some View {
+        if let action {
+            content
+                .modifier(WordMeaningDecor(hinted: hinted, active: active))
+                .contentShape(Rectangle())
+                .onTapGesture { action(item) }
         } else {
             content
         }

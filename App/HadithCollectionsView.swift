@@ -248,8 +248,9 @@ struct LibraryHadithDetail: View {
                 ForEach(Array(hadiths.enumerated()), id: \.offset) { i, item in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
-                            Text(verbatim: item.arabic)
-                                .font(.noorScaled(18))
+                            // The hadith's own words in bold, the chain
+                            // and source line regular (see MatnEmphasis).
+                            MatnText(item.arabic, size: 18)
                                 .foregroundStyle(NoorColor.inkPrimary)
                                 .lineSpacing(10)
                                 .arabicBlock()

@@ -135,4 +135,14 @@
     <!-- Translation edition picker: the "follow the interface language" row and its subtitle -->
     <string name="g2_translation_follow_language">অ্যাপের ভাষা অনুসরণ করুন</string>
     <string name="g2_translation_default_for">%1$s-এর জন্য ডিফল্ট: %2$s</string>
+    <string name="wm_toggle">শব্দের অর্থ (গরীবুল কুরআন)</string>
+    <string name="wm_toggle_hint">অর্থ দেখতে বিন্দুযুক্ত শব্দে ট্যাপ করুন</string>
+    <string name="wm_close">বন্ধ করুন</string>
+    <string name="audio_repeat_progress">পুনরাবৃত্তি %2$s-এর মধ্যে %1$s</string>
+    <string name="audio_repeat_range">অংশটি পুনরাবৃত্তি</string>
+    <string name="wm_previous">আগের শব্দ</string>
+    <string name="wm_next">পরের শব্দ</string>
+    <string name="audio_sleep_custom">কাস্টম</string>
+    <string name="audio_sleep_minutes">মিনিট</string>
+    <string name="audio_sleep_start">শুরু</string>
 </resources>

@@ -226,7 +226,7 @@ public final class TafsirService {
     /// `load` reads. Both the whole-edition download and the Learn browser go
     /// through here, so there is one network path and one cache.
     @discardableResult
-    private static func fetchAndCacheSurah(edition: TafsirEdition, surah: Int) async throws -> [Entry] {
+    nonisolated static func fetchAndCacheSurah(edition: TafsirEdition, surah: Int) async throws -> [Entry] {
         let url = URL(string:
             "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/\(edition.slug)/\(surah).json")!
         let (data, response) = try await URLSession.shared.data(from: url)

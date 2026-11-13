@@ -41,4 +41,5 @@
     <!-- Kids settings sheet: language section -->
     <string name="kids_settings">الإعدادات</string>
     <string name="kids_language">اللغة</string>
+    <string name="kids_repeats_label">عدد تكرار كل آية</string>
 </resources>

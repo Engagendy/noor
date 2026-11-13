@@ -35,4 +35,5 @@
     <string name="kids_muallim_note">ধীরে পড়ে, শেখার জন্য</string>
     <string name="kids_settings">সেটিংস</string>
     <string name="kids_language">ভাষা</string>
+    <string name="kids_repeats_label">প্রতিটি আয়াত কতবার</string>
 </resources>

@@ -506,7 +506,10 @@ private fun HadithDetailScreen(detail: HadithDetail, onBack: () -> Unit,
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp)
             ) {
-                Text(page.arabic, fontSize = 18.sp, lineHeight = 34.sp,
+                // The hadith's own words in bold, its chain and attribution
+                // regular; `<br>` tags of the bundled text become line breaks.
+                Text(remember(page.arabic) { MatnEmphasis.annotated(page.arabic) },
+                     fontSize = 18.sp, lineHeight = 34.sp,
                      color = NoorColor.inkPrimary, style = arabicText(),
                      modifier = Modifier.fillMaxWidth())
                 Text(page.reference, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,

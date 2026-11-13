@@ -1,5 +1,6 @@
 import ContentDB
 import DesignSystem
+import QuranAudio
 import QuranReader
 import SwiftUI
 
@@ -13,6 +14,9 @@ struct RootView: View {
     }
 
     @State private var state: LoadState = .loading
+    /// The main shell's reciter. Lives here so a language or font change
+    /// (which re-identifies the shell below) does not end the recitation.
+    @State private var player = QuranAudioPlayer()
     @State private var showSplash = true
     @AppStorage("onboarded") private var onboarded = false
     @AppStorage("app.language") private var storedLanguage = "system"
@@ -54,7 +58,7 @@ struct RootView: View {
                 } else if kidsEnabled {
                     KidsShellView(database: database, exitKids: { kidsEnabled = false })
                 } else {
-                    MainTabView(database: database)
+                    MainTabView(database: database, player: player)
                 }
             case .failed(let message):
                 ContentUnavailableView(
@@ -80,6 +84,11 @@ struct RootView: View {
         // "nothing happened". Onboarding carries its own locale and
         // direction (see OnboardingView) and so needs no re-identification.
         .id("\(language)|\(uiFontRaw)")
+        // Kids mode has its own player and no pill for this one: entering it
+        // must not leave the main recitation running with nothing to stop it.
+        .onChange(of: kidsEnabled) { _, enabled in
+            if enabled { player.stop() }
+        }
         .overlay {
             if !onboarded && !showSplash {
                 OnboardingView(done: Binding(

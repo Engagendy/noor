@@ -32,6 +32,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -74,6 +77,9 @@ private data class PageMeasure(
     val words: Map<Int, List<String>>,
     val widths: Map<Int, List<Float>>,
     val scale: Float,
+    /// Baseline of a printed word as a share of its measured height — where
+    /// the word-meaning hint hangs from.
+    val baselineRatio: Float = 0.62f,
 )
 
 /// Pixel-faithful Madani mushaf: HorizontalPager over all 604 printed
@@ -137,6 +143,28 @@ fun MushafScreen(
         selectAyah, saver = ayahRefStateSaver) { mutableStateOf(selectAyah) }
     // Tafsir opened from that sheet (survives the sheet's self-dismiss).
     var tafsirRef by remember { mutableStateOf<AyahRef?>(null) }
+    // The one word-meaning card (غريب القرآن): a floating overlay, so the
+    // rigid page underneath never resizes. Swiping to another page closes it.
+    var wordCard by remember { mutableStateOf<WordCard?>(null) }
+    LaunchedEffect(Unit) { WordMeanings.init(context) }
+    LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.drop(1).collect { wordCard = null } }
+    val arabicUi = isArabicUi()
+    /// A glossed word was tapped: show its meaning; in a non-Arabic interface
+    /// add the word's bundled English gloss once it has been read off-main.
+    /// [position] is the word NUMBER in the ayah text (not the printed
+    /// group — see PageLayoutDb.dbWords).
+    fun showWord(card: WordCard, position: Int) {
+        wordCard = card
+        if (arabicUi) return
+        scope.launch {
+            val gloss = withContext(Dispatchers.IO) {
+                runCatching {
+                    PageLayoutDb.get(context).translationForDbWord(card.surahId, card.ayah, position)
+                }.getOrNull()
+            }
+            if (gloss != null && wordCard == card) wordCard = card.copy(gloss = gloss)
+        }
+    }
 
     // Follow-along page flip (iOS onChange(of: recitingKey)): while the
     // player recites, the pager tracks the playing ayah's printed page —
@@ -277,7 +305,11 @@ fun MushafScreen(
                             }
                         }
                     },
-                    onTap = { chromeVisible = !chromeVisible },
+                    // A plain tap closes an open word card first; otherwise it
+                    // toggles the chrome exactly as before.
+                    onTap = { if (wordCard != null) wordCard = null else chromeVisible = !chromeVisible },
+                    activeCard = wordCard,
+                    onWord = ::showWord,
                     onAyahLongPress = { refs -> actionRefs = refs })
             }
             if (showOptions) {
@@ -299,10 +331,23 @@ fun MushafScreen(
                     onMode = ::pickMode,
                     onFontSize = {},
                     downloadSurah = titleSurah,
+                    wordMeanings = WordMeanings.enabled,
+                    onWordMeanings = { on ->
+                        WordMeanings.setEnabled(context, on)
+                        if (!on) wordCard = null
+                    },
                     modifier = Modifier.align(Alignment.TopCenter)
                 )
             }
         }
+    }
+    wordCard?.let { card ->
+        WordMeaningCard(
+            card = card,
+            onTafsir = { tafsirRef = AyahRef(card.surahId, card.ayah) },
+            onClose = { wordCard = null },
+            modifier = Modifier.align(Alignment.BottomCenter),
+            onStep = { showWord(it, it.words.first) })
     }
     SurahDrawer(
         visible = showSurahList,
@@ -739,6 +784,8 @@ private fun MadaniPage(
     selected: AyahRef?,
     onJumpToMarker: () -> Unit,
     onTap: () -> Unit,
+    activeCard: WordCard? = null,
+    onWord: (WordCard, Int) -> Unit = { _, _ -> },
     onAyahLongPress: (List<AyahRef>) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -813,7 +860,7 @@ private fun MadaniPage(
 
     when {
         loaded != null && loaded.fontFamily != null ->
-            MadaniPageBody(loaded, page, selected, onJumpToMarker, { attempt = 0; cycle++ }, onTap, onAyahLongPress)
+            MadaniPageBody(loaded, page, selected, onJumpToMarker, { attempt = 0; cycle++ }, onTap, activeCard, onWord, onAyahLongPress)
         phase == PagePhase.UNAVAILABLE -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
@@ -862,9 +909,54 @@ private fun MadaniPageBody(
     /// The page font turned out to be unusable — refetch and re-render.
     onFontUnusable: () -> Unit,
     onTap: () -> Unit,
+    activeCard: WordCard? = null,
+    onWord: (WordCard, Int) -> Unit = { _, _ -> },
     onAyahLongPress: (List<AyahRef>) -> Unit = {},
 ) {
     val context = LocalContext.current
+    // Word meanings (غريب القرآن): load the page's surahs cache-first, then
+    // resolve which printed words carry a meaning. `glossed` re-derives when
+    // a surah lands (WordMeanings.version) or the switch flips.
+    val meaningsOn = WordMeanings.enabled
+    val meaningsVersion = WordMeanings.version
+    LaunchedEffect(content.lines, meaningsOn) {
+        if (!meaningsOn) return@LaunchedEffect
+        content.ayahs.map { it.ref.surahId }.distinct().forEach { WordMeanings.ensure(context, it) }
+    }
+    val bodies = remember(content.ayahs) { content.ayahs.associate { it.ref to it.text } }
+    // Printed position → word number(s): a few ayat print two words as one
+    // group. The table is scanned once off-main; identity until it lands.
+    val layoutDb = remember { PageLayoutDb.get(context) }
+    var mergedReady by remember { mutableStateOf(false) }
+    LaunchedEffect(meaningsOn) {
+        if (!meaningsOn || mergedReady) return@LaunchedEffect
+        withContext(Dispatchers.IO) { runCatching { layoutDb.warmMergedWords() } }
+        mergedReady = true
+    }
+    /// The card for group [index] of printed line [line] (with the word
+    /// number it was found at), or null.
+    fun cardAt(line: PageLine, index: Int): Pair<WordCard, Int>? {
+        val ref = line.wordRefs.getOrNull(index)?.takeIf { it.isWord } ?: return null
+        val body = bodies[AyahRef(ref.surahId, ref.ayah)] ?: return null
+        for (word in layoutDb.dbWords(ref.surahId, ref.ayah, ref.position)) {
+            wordCardFor(ref.surahId, ref.ayah, body, word)?.let { return it to word }
+        }
+        return null
+    }
+    // line index → indices of its glossed words.
+    val glossed = remember(content.lines, bodies, meaningsOn, meaningsVersion, mergedReady) {
+        if (!meaningsOn) emptyMap()
+        else content.lines.mapIndexedNotNull { lineIndex, line ->
+            val hits = line.wordRefs.indices.filter { cardAt(line, it) != null }.toSet()
+            if (hits.isEmpty()) null else lineIndex to hits
+        }.toMap()
+    }
+    // Where each word of each line landed, for the tap: written by the
+    // per-word layout below, read only inside the gesture.
+    val wordBounds = remember(content.lines) { HashMap<Long, ClosedFloatingPointRange<Float>>() }
+    val currentGlossed by androidx.compose.runtime.rememberUpdatedState(glossed)
+    val currentOnTap by androidx.compose.runtime.rememberUpdatedState(onTap)
+    val currentOnWord by androidx.compose.runtime.rememberUpdatedState(onWord)
     // Ayah being recited (iOS MadaniPageView highlightKey/isHighlighted):
     // reading the player's Compose state here recomposes just this page.
     val reciting =
@@ -881,7 +973,27 @@ private fun MadaniPageBody(
             .fillMaxSize()
             .pointerInput(content.lines) {
                 detectTapGestures(
-                    onTap = { onTap() },
+                    onTap = { pos ->
+                        // Only a word that carries a meaning intercepts the
+                        // tap; everything else is the plain page tap.
+                        var handled = false
+                        val hits = currentGlossed
+                        if (hits.isNotEmpty() && content.lines.isNotEmpty()) {
+                            val rowPx = size.height.toFloat() / maxOf(content.lines.size, 15)
+                            val top = (size.height - rowPx * content.lines.size) / 2f
+                            val row = kotlin.math.floor((pos.y - top) / rowPx).toInt()
+                            hits[row]?.forEach { index ->
+                                val bounds = wordBounds[row * 1000L + index]
+                                if (!handled && bounds != null && pos.x in bounds) {
+                                    cardAt(content.lines[row], index)?.let { (card, position) ->
+                                        currentOnWord(card, position)
+                                        handled = true
+                                    }
+                                }
+                            }
+                        }
+                        if (!handled) currentOnTap()
+                    },
                     onLongPress = { pos ->
                         // Rows are a fixed height/15 tall and the block is
                         // vertically centered (iOS MadaniPageView), so the
@@ -935,6 +1047,7 @@ private fun MadaniPageBody(
             // defensively and treat a failure as "this font is unusable".
             runCatching {
                 var pageScale = 1f
+                var baselineRatio = 0f
                 val words = HashMap<Int, List<String>>()
                 val widths = HashMap<Int, List<Float>>()
                 content.lines.forEachIndexed { index, line ->
@@ -942,17 +1055,21 @@ private fun MadaniPageBody(
                     // Codepoints remapped to match the page font.
                     val lineWords = line.wordsV2.map { PageFontStore.mapGlyphs(it) }
                     val lineWidths = lineWords.map { word ->
-                        measurer.measure(
+                        val result = measurer.measure(
                             AnnotatedString(word), style,
-                            softWrap = false, maxLines = 1
-                        ).size.width.toFloat()
+                            softWrap = false, maxLines = 1)
+                        if (baselineRatio == 0f && result.size.height > 0) {
+                            baselineRatio = result.firstBaseline / result.size.height
+                        }
+                        result.size.width.toFloat()
                     }
                     words[index] = lineWords
                     widths[index] = lineWidths
                     val total = lineWidths.sum()
                     if (total > target) pageScale = min(pageScale, target / total)
                 }
-                PageMeasure(words, widths, pageScale)
+                PageMeasure(words, widths, pageScale,
+                            if (baselineRatio > 0f) baselineRatio else 0.62f)
             }.onFailure {
                 android.util.Log.e("NoorFont",
                     "measure failed page=$page family=${content.fontFamily}", it)
@@ -1045,12 +1162,37 @@ private fun MadaniPageBody(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
+                                val lineHits = glossed[lineIndex]
+                                val fontPx = baseSizePx * scale
                                 words.forEachIndexed { index, word ->
                                     if (index > 0 && gap > 0f) {
                                         Spacer(Modifier.width(with(density) { gap.toDp() }))
                                     }
+                                    val ref = line.wordRefs.getOrNull(index)
+                                    val hinted = lineHits != null && index in lineHits
+                                    val active = activeCard != null && ref != null && ref.isWord &&
+                                        ref.surahId == activeCard.surahId &&
+                                        ref.ayah == activeCard.ayah &&
+                                        layoutDb.dbWords(ref.surahId, ref.ayah, ref.position)
+                                            .any { it in activeCard.words }
                                     Text(
                                         word,
+                                        // Decoration only (and the tap bounds):
+                                        // the glyphs themselves are untouched.
+                                        modifier = if (!hinted && !active) Modifier else Modifier
+                                            .onGloballyPositioned {
+                                                val x = it.positionInParent().x +
+                                                    with(density) { 16.dp.toPx() }
+                                                wordBounds[lineIndex * 1000L + index] =
+                                                    (x - gap / 2f)..(x + it.size.width + gap / 2f)
+                                            }
+                                            .drawBehind {
+                                                val baseline = size.height * measured.baselineRatio
+                                                val box = androidx.compose.ui.geometry.Rect(
+                                                    0f, baseline, size.width, baseline)
+                                                if (active) drawWordWash(box, fontPx * 0.8f)
+                                                if (hinted) drawWordHint(box, fontPx * 0.8f)
+                                            },
                                         fontFamily = content.fontFamily,
                                         fontSize = with(density) { (baseSizePx * scale).toSp() },
                                         maxLines = 1,

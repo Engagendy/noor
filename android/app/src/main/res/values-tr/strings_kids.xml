@@ -35,4 +35,5 @@
     <string name="kids_muallim_note">Öğrenmek için yavaş okur</string>
     <string name="kids_settings">Ayarlar</string>
     <string name="kids_language">Dil</string>
+    <string name="kids_repeats_label">Her ayetin tekrar sayısı</string>
 </resources>

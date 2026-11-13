@@ -43,6 +43,13 @@ public struct AudioPillView: View {
         }
     }
 
+    /// Mode name, plus "Repetition 2 of 3" while one is being counted.
+    private var modeValue: Text {
+        guard let progress = player.repeatProgress else { return Text(modeName) }
+        return Text(modeName) + Text(verbatim: ", ")
+            + Text("Repetition \(progress.current) of \(progress.total)")
+    }
+
     public var body: some View {
         if let current = player.current {
             HStack(spacing: 12) {
@@ -152,14 +159,24 @@ public struct AudioPillView: View {
                 .accessibilityLabel("Next ayah")
 
                 Button { showModePicker = true } label: {
-                    Image(systemName: modeIcon)
-                        .font(.system(size: 14))
-                        .foregroundStyle(player.mode == .continuous ? NoorColor.inkSecondary : NoorColor.accentPrimary)
-                        .frame(width: 38, height: 44)
-                        .contentShape(Rectangle())
+                    HStack(spacing: 3) {
+                        Image(systemName: modeIcon)
+                            .font(.system(size: 14))
+                        // "2/3" while a counted repetition runs, so the
+                        // count is visible without opening the sheet.
+                        if let progress = player.repeatProgress {
+                            Text(verbatim: "\(progress.current)/\(progress.total)")
+                                .font(.noorScaled(11, weight: .semibold).monospacedDigit())
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
+                    }
+                    .foregroundStyle(player.mode == .continuous ? NoorColor.inkSecondary : NoorColor.accentPrimary)
+                    .frame(minWidth: 38, minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Playback mode")
-                .accessibilityValue(Text(modeName))
+                .accessibilityValue(modeValue)
 
                 Button { player.stop() } label: {
                     Image(systemName: "xmark").font(.system(size: 13, weight: .semibold))
@@ -523,6 +540,104 @@ struct PlaybackModeSheet: View {
     @State private var showMemorize = false
     /// Local mirror so chip highlights update instantly on tap.
     @State private var selectedRate: Double = 1.0
+    /// The custom sleep-timer row is open.
+    @State private var showCustomSleep = false
+    /// Last custom length, in minutes (shared key with Android).
+    @AppStorage("audio.sleepCustom") private var customSleepMinutes = 45
+
+    /// − ×3 + under "Repeat ayah". Touching it selects the mode and keeps
+    /// the sheet open, so the count can be walked up or down in one visit.
+    private var repeatCountRow: some View {
+        let count = player.repeatCount
+        let range = QuranAudioPlayer.repeatCountRange
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 10) {
+                Text("Times per ayah")
+                    .font(.noorScaled(14))
+                    .foregroundStyle(NoorColor.inkSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                // − value + reads the same in both directions, like the
+                // transport controls.
+                HStack(spacing: 6) {
+                    repeatStepButton("minus", label: "Fewer repetitions", enabled: count != 0) {
+                        setRepeatCount(count <= range.lowerBound ? 0 : count - 1)
+                    }
+                    Text(verbatim: count == 0 ? "∞" : "×\(count)")
+                        .font(.noorScaled(17, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(player.mode == .repeatAyah ? NoorColor.accentPrimary
+                                                                    : NoorColor.inkPrimary)
+                        .frame(minWidth: 46)
+                        .accessibilityLabel(count == 0 ? Text("Until stopped") : Text(verbatim: "×\(count)"))
+                    repeatStepButton("plus", label: "More repetitions", enabled: count < range.upperBound) {
+                        setRepeatCount(count == 0 ? range.lowerBound : count + 1)
+                    }
+                }
+                .environment(\.layoutDirection, .leftToRight)
+            }
+            Text("Each ayah plays this many times, then the next. ∞ repeats until you stop.")
+                .font(.noorScaled(12))
+                .foregroundStyle(NoorColor.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.leading, 38)
+    }
+
+    /// − 45 + Start: any length from 5 minutes to 3 hours, in 5-minute steps.
+    private var customSleepRow: some View {
+        let minutes = min(max(customSleepMinutes, 5), 180)
+        return HStack(spacing: 10) {
+            HStack(spacing: 6) {
+                repeatStepButton("minus", label: "Less time", enabled: minutes > 5) {
+                    customSleepMinutes = max(5, minutes - 5)
+                }
+                Text("\(minutes) minutes")
+                    .font(.noorScaled(15, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(NoorColor.inkPrimary)
+                    .frame(minWidth: 96)
+                repeatStepButton("plus", label: "More time", enabled: minutes < 180) {
+                    customSleepMinutes = min(180, minutes + 5)
+                }
+            }
+            .environment(\.layoutDirection, .leftToRight)
+            Spacer(minLength: 4)
+            Button {
+                customSleepMinutes = minutes
+                player.setSleepTimer(minutes: minutes)
+                showCustomSleep = false
+            } label: {
+                Text("Start")
+                    .font(.noorScaled(14, weight: .semibold))
+                    .foregroundStyle(NoorColor.bgPrimary)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 36)
+                    .background(Capsule().fill(NoorColor.accentPrimary))
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.leading, 22)
+    }
+
+    private func setRepeatCount(_ count: Int) {
+        player.repeatCount = count
+        player.mode = .repeatAyah
+    }
+
+    private func repeatStepButton(_ symbol: String, label: LocalizedStringKey, enabled: Bool,
+                                  action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(enabled ? NoorColor.accentPrimary : NoorColor.inkSecondary.opacity(0.4))
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(NoorColor.bgElevated).padding(4))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+    }
 
     var body: some View {
         NavigationStack {
@@ -553,6 +668,7 @@ struct PlaybackModeSheet: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(player.mode == option.0 ? .isSelected : [])
+                    if option.0 == .repeatAyah { repeatCountRow }
                     Divider()
                 }
                 // Playback speed
@@ -605,6 +721,21 @@ struct PlaybackModeSheet: View {
                         .accessibilityLabel(Text("\(minutes) minutes"))
                     }
                     Button {
+                        showCustomSleep.toggle()
+                    } label: {
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.system(size: 13, weight: .semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(showCustomSleep ? NoorColor.accentPrimary : NoorColor.bgElevated))
+                            .foregroundStyle(showCustomSleep ? NoorColor.bgPrimary : NoorColor.inkPrimary)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Custom sleep timer")
+                    .accessibilityAddTraits(showCustomSleep ? .isSelected : [])
+                    Button {
                         player.stopAfterSurah.toggle()
                     } label: {
                         Text("End of surah")
@@ -638,6 +769,7 @@ struct PlaybackModeSheet: View {
                     }
                     Spacer()
                 }
+                if showCustomSleep { customSleepRow }
                 Button {
                     showMemorize = true
                 } label: {
@@ -677,7 +809,7 @@ struct PlaybackModeSheet: View {
                 }
             }
         }
-        .presentationDetents([.height(430)])
+        .presentationDetents([.height(520), .large])
     }
 }
 
@@ -689,6 +821,8 @@ struct MemorizeRangeSheet: View {
     @State private var start = 1
     @State private var end = 5
     @State private var perAyah = 3
+    /// 0 = keep looping until stopped.
+    @State private var loops = 0
 
     var body: some View {
         NavigationStack {
@@ -714,8 +848,17 @@ struct MemorizeRangeSheet: View {
                         Text(verbatim: "×\(perAyah)").foregroundStyle(NoorColor.accentPrimary)
                     }
                 }
+                Stepper(value: $loops, in: 0...20) {
+                    HStack {
+                        Text("Repeat the range")
+                        Spacer()
+                        Text(verbatim: loops == 0 ? "∞" : "×\(loops)")
+                            .foregroundStyle(NoorColor.accentPrimary)
+                            .accessibilityLabel(loops == 0 ? Text("Until stopped") : Text(verbatim: "×\(loops)"))
+                    }
+                }
                 Button {
-                    player.startMemorize(start: start, end: end, perAyah: perAyah)
+                    player.startMemorize(start: start, end: end, perAyah: perAyah, loops: loops)
                     dismiss()
                 } label: {
                     Text("Start memorizing")
@@ -738,12 +881,13 @@ struct MemorizeRangeSheet: View {
                 start = player.memorizeStart
                 end = min(max(start, player.memorizeEnd), max(1, player.currentAyahCount))
                 perAyah = player.memorizePerAyah
+                loops = player.memorizeLoops
                 if let current = player.current {
                     start = current.ayah
                     end = min(current.ayah + 4, max(1, player.currentAyahCount))
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 }

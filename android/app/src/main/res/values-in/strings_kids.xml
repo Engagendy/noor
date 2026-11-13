@@ -41,4 +41,5 @@
     <string name="kids_muallim_note">Dibaca perlahan, untuk belajar</string>
     <string name="kids_settings">Setelan</string>
     <string name="kids_language">Bahasa</string>
+    <string name="kids_repeats_label">Jumlah pengulangan tiap ayat</string>
 </resources>

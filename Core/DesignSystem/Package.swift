@@ -18,6 +18,7 @@ let package = Package(
                 // its Reserved Font Name, so nothing is subset or renamed.
                 .copy("Resources/UIFonts")
             ]
-        )
+        ),
+        .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem"])
     ]
 )

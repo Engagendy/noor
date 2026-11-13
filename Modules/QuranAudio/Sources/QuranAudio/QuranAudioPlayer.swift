@@ -32,13 +32,55 @@ public final class QuranAudioPlayer {
     // Memorize-mode settings (set from the range sheet).
     public var memorizeStart = 1
     public var memorizeEnd = 5
-    public var memorizePerAyah = 3
-    private var memorizeRepeatsDone = 0
+    public var memorizePerAyah: Int = {
+        let stored = UserDefaults.standard.integer(forKey: "audio.memorizePerAyah")
+        return stored > 0 ? min(stored, 20) : 3
+    }()
+    /// How many times the memorize loop runs over its range before it
+    /// stops; 0 = until the user stops it (the original behaviour).
+    public var memorizeLoops: Int = min(max(UserDefaults.standard.integer(forKey: "audio.memorizeLoops"), 0), 20)
+    private var memorizeLoopsDone = 0
+    /// Finished plays of `current` in the two counted modes (`.repeatAyah`
+    /// with a count, `.memorize`). Reset by every start that is not itself
+    /// a repetition — next/previous/seek, a new mode, a new range.
+    private var repeatsDone = 0
     /// 1-based repetition of `current` playing in `.memorize` mode — what
     /// the kids reader shows as "2 of 3". Observable: the private stored
     /// counter behind it is instrumented by @Observable like any other.
     public var memorizeRepeat: Int {
-        min(memorizeRepeatsDone + 1, max(memorizePerAyah, 1))
+        min(repeatsDone + 1, max(memorizePerAyah, 1))
+    }
+
+    /// The counts `.repeatAyah` offers besides "until stopped" (0).
+    public static let repeatCountRange = 2...20
+
+    /// `.repeatAyah`: 0 repeats the ayah until stopped; otherwise every ayah
+    /// is played this many times and playback then moves on to the next one.
+    /// Stored (→ observable) and mirrored to UserDefaults like the reciter.
+    public var repeatCount: Int {
+        get { repeatCountRaw }
+        set {
+            let clamped = newValue <= 0 ? 0
+                : min(max(newValue, Self.repeatCountRange.lowerBound), Self.repeatCountRange.upperBound)
+            guard clamped != repeatCountRaw else { return }
+            repeatCountRaw = clamped
+        }
+    }
+    private var repeatCountRaw: Int = UserDefaults.standard.integer(forKey: "audio.repeatCount") {
+        didSet { UserDefaults.standard.set(repeatCountRaw, forKey: "audio.repeatCount") }
+    }
+
+    /// "2 of 3" while a counted repetition is running — what the pill shows
+    /// beside the mode icon. Nil when nothing is being counted.
+    public var repeatProgress: (current: Int, total: Int)? {
+        switch mode {
+        case .repeatAyah where repeatCount > 0:
+            return (min(repeatsDone + 1, repeatCount), repeatCount)
+        case .memorize where memorizePerAyah > 1:
+            return (memorizeRepeat, memorizePerAyah)
+        default:
+            return nil
+        }
     }
 
     /// Bumped when the user asks the reader to jump back to what is being
@@ -60,7 +102,13 @@ public final class QuranAudioPlayer {
     /// this was written around, so the wait is long enough that a play/pause
     /// icon which cannot act yet reads as a dead button.
     public private(set) var isBuffering = false
-    public var mode: PlaybackMode = .continuous
+    public var mode: PlaybackMode = .continuous {
+        didSet {
+            guard mode != oldValue else { return }
+            repeatsDone = 0
+            restageQueue()
+        }
+    }
     /// Last ayah to play when mode is .pageOnly (set by the reader).
     public var pageEndAyah: Int?
     public var reciter: Reciter {
@@ -70,7 +118,7 @@ public final class QuranAudioPlayer {
             // Switching sheikh mid-recitation restarts the current ayah in
             // the new voice immediately.
             if let current, isPlaying {
-                playAyah(current)
+                playAyah(current, isRepeat: true)   // same ayah, same count
             }
         }
     }
@@ -195,6 +243,60 @@ public final class QuranAudioPlayer {
         if stored > 0 { rate = stored }
     }
 
+    // MARK: - One voice at a time
+
+    /// The player that last started audio. The lock-screen / Control Center
+    /// commands are registered ONCE for the process and routed here: the app
+    /// builds more than one player over its life (the kids shell has its own,
+    /// and the main one is rebuilt on a language change), and when each of
+    /// them answered the remote "play" itself, two of them started together.
+    private static weak var active: QuranAudioPlayer?
+
+    /// Called just before this module makes sound. The app points it at the
+    /// other voices (athkar recordings) so they stop — at the MODEL level:
+    /// the previous wiring lived in SwiftUI `onChange`, which does not run
+    /// while the app is in the background, so "play" on the lock screen
+    /// started the recitation on top of an athkar recording.
+    public static var willStartPlaying: (() -> Void)?
+
+    /// Another voice of the app took over while we were paused or playing.
+    /// Until it ends (or the user starts us again) the remote commands are
+    /// its to answer, not ours.
+    private var yieldedToOtherAudio = false
+
+    private var acceptsRemoteCommands: Bool { current != nil && !yieldedToOtherAudio }
+
+    /// Makes this player the one voice: silences any other player instance
+    /// and every other voice of the app.
+    private func claimVoice() {
+        if let other = Self.active, other !== self { other.stop() }
+        Self.active = self
+        yieldedToOtherAudio = false
+        Self.willStartPlaying?()
+    }
+
+    /// Another voice (an athkar recording) is about to play: pause the
+    /// recitation and leave the remote commands to it.
+    public static func yieldToOtherAudio() {
+        guard let player = active else { return }
+        player.pauseFromSystem()
+        player.yieldedToOtherAudio = true
+    }
+
+    /// A short sound with no lock-screen presence (the adhan preview) is
+    /// about to play: pause, but keep the remote commands.
+    public static func pauseActive() {
+        active?.pauseFromSystem()
+    }
+
+    /// That other voice has finished: a paused recitation gets its
+    /// lock-screen entry and its remote commands back.
+    public static func otherAudioEnded() {
+        guard let player = active, player.yieldedToOtherAudio else { return }
+        player.yieldedToOtherAudio = false
+        player.updateNowPlaying()
+    }
+
     public func play(surah: Int, ayahCount: Int, from ayah: Int, title: String,
                      arabicTitle: String? = nil, pageEndAyah: Int? = nil) {
         // Settings may have changed the reciter/translation while we were idle.
@@ -221,7 +323,18 @@ public final class QuranAudioPlayer {
         case .memorize:
             advanceMemorize(from: current)
         case .repeatAyah:
-            playAyah(current)
+            guard repeatCount > 0 else {
+                playAyah(current, isRepeat: true)
+                return
+            }
+            repeatsDone += 1
+            if repeatsDone < repeatCount {
+                playAyah(current, isRepeat: true)
+            } else {
+                // Counted: this ayah has had its turns — on to the next,
+                // which starts its own count (`playAyah` resets it).
+                next()
+            }
         case .pageOnly:
             if let end = pageEndAyah, current.ayah >= end {
                 stop()
@@ -236,24 +349,48 @@ public final class QuranAudioPlayer {
     /// Memorize loop: each ayah ×N, then the next; wrap to the start of
     /// the range after the last ayah.
     private func advanceMemorize(from current: Reference) {
-        memorizeRepeatsDone += 1
-        if memorizeRepeatsDone < memorizePerAyah {
-            playAyah(current)
+        repeatsDone += 1
+        if repeatsDone < memorizePerAyah {
+            playAyah(current, isRepeat: true)
             return
         }
-        memorizeRepeatsDone = 0
-        let nextAyah = current.ayah < min(memorizeEnd, ayahCount) ? current.ayah + 1 : memorizeStart
-        playAyah(Reference(surah: current.surah, ayah: nextAyah))
+        let isLast = current.ayah >= min(memorizeEnd, ayahCount)
+        if isLast {
+            memorizeLoopsDone += 1
+            if memorizeLoops > 0, memorizeLoopsDone >= memorizeLoops {
+                stop()
+                return
+            }
+        }
+        playAyah(Reference(surah: current.surah, ayah: isLast ? memorizeStart : current.ayah + 1))
     }
 
-    /// Starts the memorize loop over an ayah range.
-    public func startMemorize(start: Int, end: Int, perAyah: Int) {
+    /// Starts the memorize loop over an ayah range. `loops` is how many
+    /// times the whole range is recited before stopping (0 = until stopped).
+    /// `remember`: keep these counts as the sheet's defaults for next time
+    /// (kids mode passes false — its counts are the child's, not the user's).
+    public func startMemorize(start: Int, end: Int, perAyah: Int, loops: Int = 0,
+                              remember: Bool = true) {
         memorizeStart = max(1, min(start, ayahCount))
         memorizeEnd = max(memorizeStart, min(end, ayahCount))
         memorizePerAyah = max(1, perAyah)
-        memorizeRepeatsDone = 0
+        memorizeLoops = max(0, loops)
+        memorizeLoopsDone = 0
+        repeatsDone = 0
         mode = .memorize
+        // Remembered for the next session; the range is per surah and is not.
+        if remember {
+            UserDefaults.standard.set(memorizePerAyah, forKey: "audio.memorizePerAyah")
+            UserDefaults.standard.set(memorizeLoops, forKey: "audio.memorizeLoops")
+        }
         guard let current else { return }
+        // Following along: stay on the gapless surah and jump to the range.
+        if isFollowAlong,
+           let first = followTimings?.verses.first(where: { $0.ayah == memorizeStart }) {
+            self.current = Reference(surah: current.surah, ayah: memorizeStart)
+            seekFollowed(to: first)
+            return
+        }
         playAyah(Reference(surah: current.surah, ayah: memorizeStart))
     }
 
@@ -261,8 +398,19 @@ public final class QuranAudioPlayer {
     public var currentAyahCount: Int { ayahCount }
 
     public func togglePlayPause() {
+        // Nothing loaded: a remote "play" arriving after a stop must not
+        // flip the flag to "playing" with no audio behind it.
+        guard current != nil else { return }
+        if !isPlaying { claimVoice() }
         if isFollowAlong, let followPlayer {
-            if isPlaying { followPlayer.pause() } else { followPlayer.playImmediately(atRate: rate) }
+            if isPlaying {
+                followPlayer.pause()
+            } else {
+                #if os(iOS)
+                try? AVAudioSession.sharedInstance().setActive(true)
+                #endif
+                followPlayer.playImmediately(atRate: rate)
+            }
             isPlaying.toggle()
             updateNowPlaying()
             return
@@ -293,6 +441,7 @@ public final class QuranAudioPlayer {
         playbackToken &+= 1
         setSleepTimer(minutes: nil)
         stopAfterSurah = false
+        repeatsDone = 0
         stopFollowAlong()
         removeProgressObserver()
         player?.pause()
@@ -320,7 +469,7 @@ public final class QuranAudioPlayer {
     private func translationDidChange() {
         guard let current, isPlaying || player != nil, !isFollowAlong else { return }
         if isPlayingTranslation || awaitingTranslation {
-            playAyah(current)
+            playAyah(current, isRepeat: true)
             return
         }
         if let translationItem { player?.remove(translationItem) }
@@ -379,6 +528,7 @@ public final class QuranAudioPlayer {
         surahTitleArabic = arabicTitle
         self.ayahCount = ayahCount
         configureSessionAndCommands()
+        claimVoice()
         // Timings come off the network on a cold surah; stopping during that
         // wait used to be overridden by the audio starting when it landed.
         guard let timings = await WordTimingService.timings(reciter: qfReciterId, surah: surah)
@@ -397,9 +547,18 @@ public final class QuranAudioPlayer {
         } else {
             return false
         }
+        // The ayah-by-ayah queue is torn down completely, not just emptied:
+        // a next-ayah fetch still in flight used to append its item to the
+        // idle queue, and the next speed change (`rate`'s didSet sets both
+        // players) then played that ayah on top of the gapless surah.
+        if let player, progressPlayer === player { removeProgressObserver() }
         player?.pause()
         player?.removeAllItems()
+        player = nil
         queuedNext = nil
+        clearTranslationState()
+        ownedItems.removeAll()
+        repeatsDone = 0
         stopFollowAlong()
         followTimings = timings
         isFollowAlong = true
@@ -427,7 +586,8 @@ public final class QuranAudioPlayer {
     }
 
     private func followTick(ms: Int, surah: Int) {
-        guard surah == followSurah, let timings = followTimings else { return }
+        guard surah == followSurah, let timings = followTimings, !isFollowRepeatSeeking else { return }
+        if handleFollowedAyahEnd(ms: ms, timings: timings) { return }
         if let position = timings.position(atMs: ms) {
             let key = surah * 1_000_000 + position.ayah * 1_000 + position.word
             if recitingWordKey != key { recitingWordKey = key }
@@ -459,7 +619,87 @@ public final class QuranAudioPlayer {
         }
     }
 
+    /// True between asking the gapless player to jump back for a repetition
+    /// and the seek landing — ticks in that window still report the NEXT
+    /// ayah and would be counted as another finished play.
+    private var isFollowRepeatSeeking = false
+
+    /// The playback modes while following along. The surah is one gapless
+    /// file, so nothing "finishes" on its own: the moment the recitation
+    /// passes the end of the current ayah this decides what the mode wants —
+    /// the same ayah again, back to the start of the memorize range, a stop
+    /// at the end of the page — and seeks there. Returns true when it took
+    /// over; false lets the recitation simply run on.
+    private func handleFollowedAyahEnd(ms: Int, timings: SurahTimings) -> Bool {
+        guard mode != .continuous, let cur = current,
+              let verse = timings.verses.first(where: { $0.ayah == cur.ayah }),
+              ms >= verse.toMs else { return false }
+        /// Running on into the next ayah: move `current` NOW. Between two
+        /// ayat the timings report no position, and a `current` left behind
+        /// would be counted as finished again on the next tick.
+        func moveOn() -> Bool {
+            repeatsDone = 0
+            if timings.verses.contains(where: { $0.ayah == cur.ayah + 1 }) {
+                current = Reference(surah: cur.surah, ayah: cur.ayah + 1)
+            }
+            return false
+        }
+        switch mode {
+        case .continuous:
+            return false
+        case .pageOnly:
+            guard let end = pageEndAyah, cur.ayah >= end else { return moveOn() }
+            stop()
+            return true
+        case .repeatAyah:
+            if repeatCount > 0 {
+                repeatsDone += 1
+                if repeatsDone >= repeatCount { return moveOn() }
+            }
+            seekFollowed(to: verse)
+            return true
+        case .memorize:
+            repeatsDone += 1
+            if repeatsDone < memorizePerAyah {
+                seekFollowed(to: verse)
+                return true
+            }
+            guard cur.ayah >= min(memorizeEnd, ayahCount) else { return moveOn() }
+            memorizeLoopsDone += 1
+            if memorizeLoops > 0, memorizeLoopsDone >= memorizeLoops {
+                stop()
+                return true
+            }
+            guard let first = timings.verses.first(where: { $0.ayah == memorizeStart }) else {
+                return moveOn()
+            }
+            repeatsDone = 0
+            current = Reference(surah: cur.surah, ayah: memorizeStart)
+            seekFollowed(to: first)
+            return true
+        }
+    }
+
+    /// Jumps the gapless player to the start of `verse`, ignoring ticks until
+    /// the seek has landed.
+    private func seekFollowed(to verse: SurahTimings.VerseTiming) {
+        isFollowRepeatSeeking = true
+        followPlayer?.seek(to: CMTime(value: CMTimeValue(verse.fromMs), timescale: 1000),
+                           toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                self.isFollowRepeatSeeking = false
+                // A file that had already reached its end is paused there.
+                if self.isPlaying, self.isFollowAlong {
+                    self.followPlayer?.playImmediately(atRate: self.rate)
+                }
+                self.updateNowPlaying()
+            }
+        }
+    }
+
     private func seekFollow(by delta: Int) {
+        repeatsDone = 0
         guard let timings = followTimings, let current,
               let verse = timings.verses.first(where: { $0.ayah == current.ayah + delta })
         else { return }
@@ -481,13 +721,19 @@ public final class QuranAudioPlayer {
         isFollowAlong = false
         followSurah = 0
         isAdvancingSurah = false
+        isFollowRepeatSeeking = false
     }
 
     // MARK: - Internals
 
-    private func playAyah(_ reference: Reference) {
+    /// `isRepeat`: the same ayah again as part of a counted repetition —
+    /// every other start (next, previous, seek, a new surah) begins a fresh
+    /// count.
+    private func playAyah(_ reference: Reference, isRepeat: Bool = false) {
         playbackToken &+= 1
         let token = playbackToken
+        if !isRepeat { repeatsDone = 0 }
+        claimVoice()
         isBuffering = true
         // Never two voices at once. Switching sheikh mid-recitation (the
         // `reciter` setter) lands here while a gapless follow-along surah is
@@ -592,7 +838,9 @@ public final class QuranAudioPlayer {
                 // Arabic already ended while we were fetching — go now.
                 self.awaitingTranslation = false
                 self.isPlayingTranslation = true
-                player.playImmediately(atRate: self.rate)
+                // Paused while the file was on its way: stay paused. The
+                // item is at the head of the queue, so resuming plays it.
+                if self.isPlaying { player.playImmediately(atRate: self.rate) }
                 self.updateNowPlaying()
             }
         }
@@ -708,41 +956,78 @@ public final class QuranAudioPlayer {
         }
     }
 
+    /// The playback mode changed under a running ayah: what is staged
+    /// behind it belongs to the OLD mode. Without this, switching to "repeat
+    /// ayah" with the next ayah already pre-queued let the queue player roll
+    /// into that next ayah for a moment before the repeat pulled it back.
+    private func restageQueue() {
+        guard !isFollowAlong, player != nil, current != nil,
+              !isPlayingTranslation, !awaitingTranslation else { return }
+        if let next = queuedNext {
+            player?.remove(next.item)
+            ownedItems.remove(ObjectIdentifier(next.item))
+            queuedNext = nil
+        }
+        enqueueNextIfNeeded()   // no-op in the modes that must not pre-queue
+    }
+
     private func configureSessionAndCommands() {
         #if os(iOS)
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
         try? AVAudioSession.sharedInstance().setActive(true)
         #endif
+        Self.installRemoteCommands()
         guard !commandsConfigured else { return }
         commandsConfigured = true
         installSessionObservers()
+    }
+
+    private static var remoteCommandsInstalled = false
+
+    /// Runs `action` on the player that owns the lock screen right now —
+    /// nobody, when another voice of the app has taken over.
+    nonisolated private static func route(
+        _ action: @escaping @MainActor @Sendable (QuranAudioPlayer) -> Void
+    ) {
+        Task { @MainActor in
+            guard let player = active, player.acceptsRemoteCommands else { return }
+            action(player)
+        }
+    }
+
+    /// Registered once per process and routed to `active` (see there).
+    private static func installRemoteCommands() {
+        guard !remoteCommandsInstalled else { return }
+        remoteCommandsInstalled = true
         let commands = MPRemoteCommandCenter.shared()
-        commands.playCommand.addTarget { [weak self] _ in
-            Task { @MainActor in
-                if self?.isPlaying == false { self?.togglePlayPause() }
-            }
+        commands.playCommand.addTarget { _ in
+            route { if !$0.isPlaying { $0.togglePlayPause() } }
             return .success
         }
-        commands.pauseCommand.addTarget { [weak self] _ in
-            Task { @MainActor in
-                if self?.isPlaying == true { self?.togglePlayPause() }
-            }
+        commands.pauseCommand.addTarget { _ in
+            route { if $0.isPlaying { $0.togglePlayPause() } }
             return .success
         }
-        commands.nextTrackCommand.addTarget { [weak self] _ in
-            Task { @MainActor in self?.next() }
+        // Headset buttons send this one rather than play / pause.
+        commands.togglePlayPauseCommand.addTarget { _ in
+            route { $0.togglePlayPause() }
             return .success
         }
-        commands.previousTrackCommand.addTarget { [weak self] _ in
-            Task { @MainActor in self?.previous() }
+        commands.nextTrackCommand.addTarget { _ in
+            route { $0.next() }
+            return .success
+        }
+        commands.previousTrackCommand.addTarget { _ in
+            route { $0.previous() }
             return .success
         }
         // Dragging the lock-screen scrubber.
         commands.changePlaybackPositionCommand.isEnabled = true
-        commands.changePlaybackPositionCommand.addTarget { [weak self] event in
+        commands.changePlaybackPositionCommand.addTarget { event in
             guard let event = event as? MPChangePlaybackPositionCommandEvent
             else { return .commandFailed }
-            Task { @MainActor in self?.seek(toSeconds: event.positionTime) }
+            let position = event.positionTime
+            route { $0.seek(toSeconds: position) }
             return .success
         }
     }
@@ -929,6 +1214,13 @@ public final class QuranAudioPlayer {
         if isFollowAlong {
             followPlayer?.seek(to: CMTime(seconds: position, preferredTimescale: 1000),
                                toleranceBefore: .zero, toleranceAfter: .zero) { _ in }
+            // Move `current` with the scrub, so a counted repeat does not
+            // read the jump as "the ayah just finished" and pull it back.
+            repeatsDone = 0
+            if let surah = current?.surah,
+               let landed = followTimings?.position(atMs: Int(position * 1000)) {
+                current = Reference(surah: surah, ayah: landed.ayah)
+            }
             updateNowPlaying()
             return
         }

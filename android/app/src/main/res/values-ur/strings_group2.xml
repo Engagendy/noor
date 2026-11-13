@@ -135,4 +135,14 @@
     <!-- Translation edition picker: the "follow the interface language" row and its subtitle -->
     <string name="g2_translation_follow_language">ایپ کی زبان کے مطابق</string>
     <string name="g2_translation_default_for">%1$s کے لیے طے شدہ: %2$s</string>
+    <string name="wm_toggle">الفاظ کے معانی (غریب القرآن)</string>
+    <string name="wm_toggle_hint">معنی دیکھنے کے لیے نقطوں والے لفظ پر ٹیپ کریں</string>
+    <string name="wm_close">بند کریں</string>
+    <string name="audio_repeat_progress">تکرار %1$s از %2$s</string>
+    <string name="audio_repeat_range">حصہ دہرائیں</string>
+    <string name="wm_previous">پچھلا لفظ</string>
+    <string name="wm_next">اگلا لفظ</string>
+    <string name="audio_sleep_custom">حسبِ ضرورت</string>
+    <string name="audio_sleep_minutes">منٹ</string>
+    <string name="audio_sleep_start">شروع</string>
 </resources>

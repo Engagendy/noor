@@ -197,6 +197,19 @@ fun AudioPillView() {
                 if (NoorPlayer.mode == PlaybackMode.CONTINUOUS)
                     NoorColor.inkSecondary else NoorColor.accentPrimary
             ) { showModePicker = true }
+            // "2/3" while a finite repeat runs — which pass of the ayah this is.
+            NoorPlayer.repeatProgress?.let { (done, of) ->
+                val spoken = stringResource(
+                    R.string.audio_repeat_progress, done.localizedDigits(), of.localizedDigits())
+                Text(
+                    "${done.localizedDigits()}/${of.localizedDigits()}",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = NoorColor.accentPrimary,
+                    maxLines = 1,
+                    modifier = Modifier.semantics { contentDescription = spoken }
+                )
+            }
             PillIconButton(R.drawable.ic_close, stringResource(R.string.g2_stop),
                            NoorColor.inkSecondary, glyphSize = 15.dp) { NoorPlayer.stop() }
         }
@@ -242,6 +255,7 @@ private fun modeIcon(mode: PlaybackMode): Int = when (mode) {
 @Composable
 fun PlaybackModeSheet(onDismiss: () -> Unit) {
     var showMemorize by remember { mutableStateOf(false) }
+    var showCustomSleep by remember { mutableStateOf(false) }
     if (showMemorize) MemorizeRangeSheet(onDismiss = { showMemorize = false })
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = NoorColor.bgPrimary) {
@@ -284,6 +298,27 @@ fun PlaybackModeSheet(onDismiss: () -> Unit) {
                         color = NoorColor.inkPrimary,
                         modifier = Modifier.weight(1f)
                     )
+                    if (mode == PlaybackMode.REPEAT_AYAH) {
+                        // How many times each ayah plays: ∞ ⇄ 2…20. Touching
+                        // the stepper picks the mode and keeps the sheet open
+                        // so the count can be dialled in.
+                        val count = NoorPlayer.repeatCount
+                        StepperButton("−", stringResource(R.string.feat_a11y_decrease, label)) {
+                            NoorPlayer.selectMode(PlaybackMode.REPEAT_AYAH)
+                            NoorPlayer.selectRepeatCount(if (count <= 2) 0 else count - 1)
+                        }
+                        Text(
+                            if (count == 0) "∞" else "×${count.localizedDigits()}",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = NoorColor.accentPrimary,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                        StepperButton("+", stringResource(R.string.feat_a11y_increase, label)) {
+                            NoorPlayer.selectMode(PlaybackMode.REPEAT_AYAH)
+                            NoorPlayer.selectRepeatCount(if (count == 0) 2 else count + 1)
+                        }
+                    }
                     if (NoorPlayer.mode == mode) {
                         Icon(painterResource(R.drawable.ic_check), contentDescription = null,
                              tint = NoorColor.accentPrimary, modifier = Modifier.size(15.dp))
@@ -326,11 +361,38 @@ fun PlaybackModeSheet(onDismiss: () -> Unit) {
                         onClick = { NoorPlayer.setSleepTimer(minutes) })
                 }
                 SheetChip(
+                    label = stringResource(R.string.audio_sleep_custom),
+                    selected = showCustomSleep,
+                    onClick = { showCustomSleep = !showCustomSleep })
+                SheetChip(
                     label = stringResource(R.string.g2_end_of_surah),
                     selected = NoorPlayer.stopAfterSurah,
                     onClick = { NoorPlayer.stopAfterSurah = !NoorPlayer.stopAfterSurah })
                 if (NoorPlayer.sleepDeadline != 0L) {
                     SleepCountdownChip()
+                }
+            }
+            // Custom length: − / + in 5-minute steps, then Start.
+            if (showCustomSleep) {
+                val custom = NoorPlayer.sleepCustomMinutes
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        StepperRow(
+                            stringResource(R.string.audio_sleep_minutes), custom.localizedDigits(),
+                            onMinus = { NoorPlayer.selectSleepCustom(custom - 5) },
+                            onPlus = { NoorPlayer.selectSleepCustom(custom + 5) })
+                    }
+                    Box(Modifier.padding(start = 10.dp)) {
+                        SheetChip(
+                            label = stringResource(R.string.audio_sleep_start),
+                            selected = true,
+                            description = stringResource(
+                                R.string.feat_a11y_sleep_minutes, custom.localizedDigits()),
+                            onClick = {
+                                NoorPlayer.setSleepTimer(custom)
+                                showCustomSleep = false
+                            })
+                    }
                 }
             }
 
@@ -407,7 +469,9 @@ fun MemorizeRangeSheet(onDismiss: () -> Unit) {
             if (NoorPlayer.currentAyah > 0) minOf(NoorPlayer.currentAyah + 4, ayahCount)
             else minOf(maxOf(NoorPlayer.memorizeEnd, NoorPlayer.memorizeStart), ayahCount))
     }
-    var perAyah by remember { mutableStateOf(NoorPlayer.memorizePerAyah) }
+    // The counts of the last run started from here (persisted).
+    var perAyah by remember { mutableStateOf(NoorPlayer.savedMemorizePerAyah) }
+    var loops by remember { mutableStateOf(NoorPlayer.savedMemorizeLoops) }  // 0 = ∞
     if (end < start) end = start
 
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = NoorColor.bgPrimary) {
@@ -428,6 +492,10 @@ fun MemorizeRangeSheet(onDismiss: () -> Unit) {
             StepperRow(stringResource(R.string.g2_repeat_each_ayah), "×${perAyah.localizedDigits()}",
                        onMinus = { if (perAyah > 1) perAyah -= 1 },
                        onPlus = { if (perAyah < 20) perAyah += 1 })
+            StepperRow(stringResource(R.string.audio_repeat_range),
+                       if (loops == 0) "∞" else "×${loops.localizedDigits()}",
+                       onMinus = { if (loops > 0) loops -= 1 },
+                       onPlus = { if (loops < 20) loops += 1 })
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -436,7 +504,7 @@ fun MemorizeRangeSheet(onDismiss: () -> Unit) {
                     .clip(RoundedCornerShape(12.dp))
                     .background(NoorColor.accentPrimary)
                     .clickable {
-                        NoorPlayer.startMemorize(start, end, perAyah)
+                        NoorPlayer.startMemorize(start, end, perAyah, loops)
                         onDismiss()
                     }
                     .padding(vertical = 14.dp)

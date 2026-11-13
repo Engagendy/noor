@@ -288,6 +288,36 @@ object NoorPlayer {
     var memorizeDone by mutableStateOf(0)
         private set
 
+    /// How many times REPEAT_AYAH plays each ayah before moving on to the
+    /// next one; 0 = forever (the original behaviour). Persisted.
+    var repeatCount by mutableStateOf(0)
+        private set
+    /// How many times MEMORIZE plays the whole range before stopping;
+    /// 0 = loop until stopped.
+    var memorizeLoops by mutableStateOf(0)
+        private set
+    private var memorizeLoopsDone = 0
+
+    /// "2 of 3" for the pill while a FINITE per-ayah repeat is running
+    /// (repeat-ayah with a count, or memorize with more than one pass);
+    /// null otherwise. [memorizeDone] is the shared per-ayah counter.
+    val repeatProgress: Pair<Int, Int>?
+        get() = when {
+            mode == PlaybackMode.REPEAT_AYAH && repeatCount > 0 ->
+                (memorizeDone + 1).coerceAtMost(repeatCount) to repeatCount
+            mode == PlaybackMode.MEMORIZE && memorizePerAyah > 1 ->
+                (memorizeDone + 1).coerceAtMost(memorizePerAyah) to memorizePerAyah
+            else -> null
+        }
+
+    /// User action only. 0 = ∞, otherwise 2…20.
+    fun selectRepeatCount(value: Int) {
+        repeatCount = if (value < 2) 0 else value.coerceAtMost(20)
+        memorizeDone = 0
+        appContext?.getSharedPreferences("audio", Context.MODE_PRIVATE)
+            ?.edit()?.putInt("audio.repeatCount", repeatCount)?.apply()
+    }
+
     /// Called (on the main thread) when playback stops because it reached the
     /// end of what the current mode plays with `stopAfterSurah` set. Kids mode
     /// awards its star here; null everywhere else.
@@ -389,6 +419,7 @@ object NoorPlayer {
         if (mean <= 0 || ayahCount <= 0) return
         val target = ((positionMs / mean).toInt() + 1).coerceIn(1, ayahCount)
         if (target == currentAyah) return
+        memorizeDone = 0
         playAyah(currentSurah, target)
     }
     private var media: MediaPlayer? = null
@@ -464,6 +495,31 @@ object NoorPlayer {
         reciter = Reciters.byId(prefs.getString("reciter", "alafasy") ?: "alafasy")
         speed = prefs.getFloat("speed", 1f)
         translation = TranslationVoice.byName(prefs.getString("translation", null))
+        repeatCount = prefs.getInt("audio.repeatCount", 0).let { if (it < 2) 0 else it.coerceAtMost(20) }
+        savedMemorizePerAyah = prefs.getInt("audio.memorizePerAyah", 3).coerceIn(1, 20)
+        savedMemorizeLoops = prefs.getInt("audio.memorizeLoops", 0).coerceIn(0, 20)
+        sleepCustomMinutes = snapSleepMinutes(prefs.getInt("audio.sleepCustom", 45))
+    }
+
+    /// What the memorize sheet opens with: the counts of the last run the
+    /// USER started. Kept apart from [memorizePerAyah] / [memorizeLoops],
+    /// which kids mode also drives with its own values.
+    var savedMemorizePerAyah = 3
+        private set
+    var savedMemorizeLoops = 0
+        private set
+
+    /// Last custom sleep-timer length, minutes (5…180 in steps of 5).
+    var sleepCustomMinutes by mutableStateOf(45)
+        private set
+
+    private fun snapSleepMinutes(value: Int) = (value / 5 * 5).coerceIn(5, 180)
+
+    /// User action only (the − / + of the custom sleep row).
+    fun selectSleepCustom(minutes: Int) {
+        sleepCustomMinutes = snapSleepMinutes(minutes)
+        appContext?.getSharedPreferences("audio", Context.MODE_PRIVATE)
+            ?.edit()?.putInt("audio.sleepCustom", sleepCustomMinutes)?.apply()
     }
 
     /// User action only. Restarts the current ayah pair with the new choice.
@@ -491,8 +547,8 @@ object NoorPlayer {
     }
 
     fun selectMode(value: PlaybackMode) {
+        if (mode != value) memorizeDone = 0
         mode = value
-        if (value != PlaybackMode.MEMORIZE) memorizeDone = 0
     }
 
     /// iOS setSleepTimer(minutes:) — null cancels.
@@ -505,11 +561,20 @@ object NoorPlayer {
 
     /// iOS startMemorize(start:end:perAyah:) — loops the range, repeating
     /// each ayah perAyah times.
-    fun startMemorize(start: Int, end: Int, perAyah: Int) {
+    /// [loops] = passes over the whole range before stopping (0 = forever).
+    fun startMemorize(start: Int, end: Int, perAyah: Int, loops: Int = 0) {
         memorizeStart = start.coerceAtLeast(1)
         memorizeEnd = end.coerceAtLeast(memorizeStart)
         memorizePerAyah = perAyah.coerceAtLeast(1)
+        memorizeLoops = loops.coerceIn(0, 20)
+        memorizeLoopsDone = 0
         memorizeDone = 0
+        // Remembered for the next visit to the sheet (user action only).
+        savedMemorizePerAyah = memorizePerAyah.coerceAtMost(20)
+        savedMemorizeLoops = memorizeLoops
+        appContext?.getSharedPreferences("audio", Context.MODE_PRIVATE)?.edit()
+            ?.putInt("audio.memorizePerAyah", savedMemorizePerAyah)
+            ?.putInt("audio.memorizeLoops", savedMemorizeLoops)?.apply()
         mode = PlaybackMode.MEMORIZE
         if (currentSurah != 0) playAyah(currentSurah, memorizeStart)
     }
@@ -692,6 +757,8 @@ object NoorPlayer {
             memorizeStart = 1
             memorizeEnd = ayahCount.coerceAtLeast(1)
             memorizePerAyah = repeat
+            memorizeLoops = 0
+            memorizeLoopsDone = 0
             memorizeDone = 0
             mode = PlaybackMode.MEMORIZE
         } else {
@@ -727,6 +794,8 @@ object NoorPlayer {
             ?.putInt("audio.lastSurah", surah)?.putInt("audio.lastAyah", ayah)?.apply()
         prepareWatchdog?.let(handler::removeCallbacks)
         media?.release()
+        // Never over an adhan preview (see AdhanPreview).
+        AdhanPreview.stop()
         if (!requestFocus()) { media = null; stop(); return }
         // One snapshot for cache path, URL and prefetch.
         val translationVoice = translation
@@ -853,7 +922,17 @@ object NoorPlayer {
             return
         }
         when (mode) {
-            PlaybackMode.REPEAT_AYAH -> playAyah(surah, ayah)
+            PlaybackMode.REPEAT_AYAH -> {
+                // ∞: the same ayah forever. A count: N passes, then the next
+                // ayah gets its own N (stopping at the end of the surah).
+                if (repeatCount == 0) { playAyah(surah, ayah); return }
+                memorizeDone += 1
+                when {
+                    memorizeDone < repeatCount -> playAyah(surah, ayah)
+                    ayah < ayahCount -> { memorizeDone = 0; playAyah(surah, ayah + 1) }
+                    else -> stop()
+                }
+            }
             PlaybackMode.MEMORIZE -> {
                 memorizeDone += 1
                 when {
@@ -863,9 +942,12 @@ object NoorPlayer {
                         playAyah(surah, ayah + 1)
                     }
                     else -> {
-                        // Loop the range again from the start.
+                        // Loop the range again from the start — unless the
+                        // requested number of passes is done.
                         memorizeDone = 0
-                        playAyah(surah, memorizeStart)
+                        memorizeLoopsDone += 1
+                        if (memorizeLoops > 0 && memorizeLoopsDone >= memorizeLoops) stop()
+                        else playAyah(surah, memorizeStart)
                     }
                 }
             }
@@ -907,7 +989,9 @@ object NoorPlayer {
 
     fun resume() {
         val player = media ?: return
-        if (isPlaying || !requestFocus()) return
+        if (isPlaying) return
+        AdhanPreview.stop()
+        if (!requestFocus()) return
         wantsPlayback = true
         resyncRequest++  // deliberate user action: follow the recitation again
         // Still downloading: `onPrepared` will start it. Calling start() on an
@@ -923,7 +1007,10 @@ object NoorPlayer {
     /// would play before looping or advancing — the "End of surah" stop point.
     private fun atModeEnd(): Boolean = when (mode) {
         // A single repeated ayah has no further ayah: stop after this pass.
-        PlaybackMode.REPEAT_AYAH -> true
+        // (With a count, the surah's last ayah finishes its passes first.)
+        PlaybackMode.REPEAT_AYAH ->
+            repeatCount == 0 ||
+                (currentAyah >= ayahCount && memorizeDone + 1 >= repeatCount)
         // Let the last ayah of the range finish its repeats first.
         PlaybackMode.MEMORIZE ->
             currentAyah >= minOf(memorizeEnd, ayahCount) &&
@@ -961,12 +1048,14 @@ object NoorPlayer {
     }
 
     fun next() {
+        memorizeDone = 0
         if (currentAyah < ayahCount) playAyah(currentSurah, currentAyah + 1)
         else if (mode == PlaybackMode.CONTINUOUS) advanceToNextSurah()
         resyncRequest++
     }
 
     fun previous() {
+        memorizeDone = 0
         if (currentAyah > 1) playAyah(currentSurah, currentAyah - 1)
         resyncRequest++
     }

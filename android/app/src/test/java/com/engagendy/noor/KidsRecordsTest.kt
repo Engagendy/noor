@@ -189,4 +189,33 @@ class KidsRecordsTest {
         assertTrue(KidsMode.needsChildPicker(2))
         assertTrue(KidsMode.needsChildPicker(5))
     }
+
+    // MARK: per-child repeat count ("repeats")
+
+    @Test fun repeatsOverrideReplacesTheAgeDefaultOnlyWhenMemorising() {
+        assertEquals(3, KidsMode.repeatCount(5, false, null))
+        assertEquals(7, KidsMode.repeatCount(5, false, 7))
+        assertEquals(1, KidsMode.repeatCount(5, false, 1))
+        // Listening never repeats, whatever is stored.
+        assertEquals(1, KidsMode.repeatCount(5, true, 7))
+        // Out-of-range values fall back to the band.
+        assertEquals(2, KidsMode.repeatCount(8, false, 0))
+        assertEquals(2, KidsMode.repeatCount(8, false, 11))
+    }
+
+    @Test fun repeatsRoundTripsThroughBackupAndIsOptional() {
+        val p = child("c1").copy(repeats = 5)
+        val text = KidsBackup.encode(listOf(p), "c1", "")
+        assertEquals(5, JSONObject(text).getJSONArray("profiles").getJSONObject(0).getInt("repeats"))
+        assertEquals(5, KidsBackup.decode(text)!!.profiles.single().repeats)
+        // Unset: no key at all, and it reads back as null.
+        val plain = KidsBackup.encode(listOf(child("c2")), "c2", "")
+        assertFalse(JSONObject(plain).getJSONArray("profiles").getJSONObject(0).has("repeats"))
+        assertEquals(null, KidsBackup.decode(plain)!!.profiles.single().repeats)
+        // A bad value in a file is ignored rather than rejected.
+        val bad = KidsProfile.fromJson(p.toJson().put("repeats", 99))
+        assertEquals(null, bad!!.repeats)
+        // Merging keeps the existing count when the incoming file has none.
+        assertEquals(5, KidsRecords.merge(p, child("c1")).repeats)
+    }
 }

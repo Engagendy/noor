@@ -135,4 +135,14 @@
     <!-- Translation edition picker: the "follow the interface language" row and its subtitle -->
     <string name="g2_translation_follow_language">مطابق زبان برنامه</string>
     <string name="g2_translation_default_for">پیش‌فرض برای %1$s: %2$s</string>
+    <string name="wm_toggle">معانی واژه‌ها (غریب القرآن)</string>
+    <string name="wm_toggle_hint">برای دیدن معنا، روی واژهٔ نقطه‌چین بزنید</string>
+    <string name="wm_close">بستن</string>
+    <string name="audio_repeat_progress">تکرار %1$s از %2$s</string>
+    <string name="audio_repeat_range">تکرار بخش</string>
+    <string name="wm_previous">واژهٔ قبلی</string>
+    <string name="wm_next">واژهٔ بعدی</string>
+    <string name="audio_sleep_custom">سفارشی</string>
+    <string name="audio_sleep_minutes">دقیقه</string>
+    <string name="audio_sleep_start">شروع</string>
 </resources>

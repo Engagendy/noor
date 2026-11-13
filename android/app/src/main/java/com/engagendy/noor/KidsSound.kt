@@ -20,6 +20,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -44,7 +47,8 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun KidsSoundSheet(age: Int, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val repeat = KidsMode.repeatCount(age)
+    // What "memorise" will use: the child's own count, else the age band's.
+    val repeat = KidsMode.repeatCount(age, false, KidsStore.repeats)
     // Hafs reciters only; the teaching (Muallim) recitation leads the list.
     val reciters = remember {
         val hafs = Reciters.hafs
@@ -89,6 +93,29 @@ fun KidsSoundSheet(age: Int, onDismiss: () -> Unit) {
                     selected = !KidsStore.listenMode,
                     modifier = Modifier.weight(1f)) {
                     KidsStore.setListenMode(context, false)
+                }
+            }
+            // Memorise only: how many times each ayah is recited (1…10).
+            if (!KidsStore.listenMode) {
+                val label = stringResource(R.string.kids_repeats_label)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
+                ) {
+                    Text(label, fontSize = 16.sp, color = NoorColor.inkPrimary,
+                         modifier = Modifier.weight(1f))
+                    RepeatStep("−", stringResource(R.string.feat_a11y_decrease, label),
+                               enabled = repeat > KidsMode.REPEATS_RANGE.first) {
+                        KidsStore.setRepeats(context, repeat - 1)
+                    }
+                    Text("×${repeat.localizedDigits()}",
+                         fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                         color = NoorColor.accentPrimary,
+                         modifier = Modifier.padding(horizontal = 12.dp))
+                    RepeatStep("+", stringResource(R.string.feat_a11y_increase, label),
+                               enabled = repeat < KidsMode.REPEATS_RANGE.last) {
+                        KidsStore.setRepeats(context, repeat + 1)
+                    }
                 }
             }
             Spacer(Modifier.height(18.dp))
@@ -194,5 +221,23 @@ private fun ReciterCard(
         if (selected) {
             Box(Modifier.size(12.dp).background(NoorColor.accentPrimary, CircleShape))
         }
+    }
+}
+
+/// − / + of the repeat count: a 48dp target around a 40dp disc.
+@Composable
+private fun RepeatStep(symbol: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+    androidx.compose.foundation.layout.Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .size(40.dp)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(NoorColor.bgElevated)
+            .clickable(enabled = enabled, onClickLabel = description, onClick = onClick)
+            .semantics { contentDescription = description }
+    ) {
+        Text(symbol, fontSize = 20.sp,
+             color = NoorColor.accentPrimary.copy(alpha = if (enabled) 1f else 0.3f))
     }
 }

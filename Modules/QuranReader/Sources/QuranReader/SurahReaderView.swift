@@ -26,6 +26,15 @@ public struct SurahReaderView: View {
     /// Applies to the flow and ayah-by-ayah modes only — see `TajweedLegendView`
     /// and the note on `tajweedSpans` for why Madani print mode is excluded.
     @AppStorage("reader.tajweed") private var tajweedColors = false
+    /// غريب القرآن in the reader: glossed words carry a faint dotted
+    /// underline and a tap shows that ONE word's meaning.
+    @AppStorage("reader.wordMeanings") private var wordMeanings = true
+    @State private var meaningStore = WordMeaningStore()
+    @State private var printedWords = PrintedWordMap()
+    /// Drives the "download all word meanings" row in the options panel.
+    @State private var meaningPack = TafsirService()
+    /// The meaning card on screen, if any — only ever one.
+    @State private var wordCard: WordCard?
     /// The pinned translation edition, or nil to follow the app language.
     /// The SAME key Settings uses — one source of truth (see `translationEditions`).
     @AppStorage(TranslationStore.defaultsKey) private var translationId: String?
@@ -204,8 +213,134 @@ public struct SurahReaderView: View {
     /// Background tap: close the options panel, else toggle chrome.
     /// Attached to page CONTENT (the horizontal pager consumes container taps).
     private func backgroundTapped() {
+        // An open word meaning is dismissed first, like the options panel.
+        if wordCard != nil {
+            dismissWordCard()
+            return
+        }
         withAnimation(.easeInOut(duration: 0.3)) {
             if showOptions { showOptions = false } else { chromeVisible.toggle() }
+        }
+    }
+
+    // MARK: Word meanings (غريب القرآن)
+
+    private func dismissWordCard() {
+        guard wordCard != nil else { return }
+        withAnimation(.easeInOut(duration: 0.2)) { wordCard = nil }
+    }
+
+    /// The ayah's words exactly as every mode numbers them: the stored text
+    /// (minus the basmala the page draws on its own line), split on spaces,
+    /// counting only tokens that carry a letter.
+    private func ayahWords(surahId: Int, ayah: Int) -> [String] {
+        guard let text = viewModel.text(surahId: surahId, ayah: ayah) else { return [] }
+        let numbered = QuranFlow.numberedWords(text)
+        return numbered.wordAt.map { numbered.tokens[$0] }
+    }
+
+    /// Word numbers of an ayah the edition glosses (the dotted hints).
+    private func hintedWords(surahId: Int, ayah: Int) -> Set<Int> {
+        meaningStore.glossedWords(surah: surahId, ayah: ayah) {
+            ayahWords(surahId: surahId, ayah: ayah)
+        }
+    }
+
+    /// Shows the meaning of one tapped word. False when there is nothing to
+    /// show for it (the caller then treats the tap as it always did).
+    ///
+    /// `gharibOnly`: only a غريب القرآن gloss counts. Used where a tap
+    /// already means something else — the Madani page (chrome) and the
+    /// word-by-word cards (which print the English gloss themselves).
+    private func showMeaning(surahId: Int, ayah: Int, word: Int, gharibOnly: Bool) -> Bool {
+        guard wordMeanings else { return false }
+        let key = surahId * 1000 + ayah
+        // The same word again closes its card.
+        if let open = wordCard, open.active.contains(key: key, word: word) {
+            dismissWordCard()
+            return true
+        }
+        let meaning = meaningStore.meaning(surah: surahId, ayah: ayah, word: word) {
+            ayahWords(surahId: surahId, ayah: ayah)
+        }
+        guard let card = makeCard(surahId: surahId, ayah: ayah,
+                                  words: meaning?.words ?? word...word, meaning: meaning?.meaning),
+              card.meaning != nil || (!gharibOnly && card.gloss != nil) else { return false }
+        withAnimation(.easeInOut(duration: 0.2)) { wordCard = card }
+        return true
+    }
+
+    /// Builds the card for a stretch of an ayah's words.
+    private func makeCard(surahId: Int, ayah: Int, words range: ClosedRange<Int>,
+                          meaning: String?) -> WordCard? {
+        var gloss: String?
+        if !isArabicUI, let layout {
+            let parts = ((try? layout.words(surahId: surahId, ayah: ayah)) ?? [])
+                .filter {
+                    printedWords.textWords(layout, surahId: surahId, ayah: ayah, position: $0.position)
+                        .overlaps(range)
+                }
+                .map(\.translation)
+                .filter { !$0.isEmpty }
+            if !parts.isEmpty { gloss = parts.joined(separator: " ") }
+        }
+        guard let text = viewModel.text(surahId: surahId, ayah: ayah) else { return nil }
+        // The title is the covered stretch of the DB text itself — whole
+        // tokens, in order, including any pause mark between them.
+        let numbered = QuranFlow.numberedWords(text)
+        guard range.lowerBound >= 1, range.upperBound <= numbered.wordAt.count else { return nil }
+        let title = numbered.tokens[numbered.wordAt[range.lowerBound - 1]...numbered.wordAt[range.upperBound - 1]]
+            .joined(separator: " ")
+        return WordCard(surahId: surahId, ayah: ayah, words: range, title: title,
+                        meaning: meaning, gloss: gloss)
+    }
+
+    /// Moves the open card to the previous / next gloss of its ayah, or nil
+    /// when there is none that way.
+    private func wordCardStep(_ delta: Int) -> (() -> Void)? {
+        guard let card = wordCard, card.meaning != nil else { return nil }
+        let all = meaningStore.meanings(surah: card.surahId, ayah: card.ayah) {
+            ayahWords(surahId: card.surahId, ayah: card.ayah)
+        }.sorted { ($0.words.lowerBound, $0.words.count) < ($1.words.lowerBound, $1.words.count) }
+        guard let index = all.firstIndex(where: { $0.words == card.words }),
+              all.indices.contains(index + delta) else { return nil }
+        let target = all[index + delta]
+        return {
+            guard let next = makeCard(surahId: target.surah, ayah: target.ayah,
+                                      words: target.words, meaning: target.meaning) else { return }
+            withAnimation(.easeInOut(duration: 0.15)) { wordCard = next }
+        }
+    }
+
+    /// The open card's words as PRINTED positions, for the Madani page.
+    private var printedActiveWords: ActiveWords? {
+        guard let card = wordCard else { return nil }
+        let positions = printedWords.positions(layout, surahId: card.surahId, ayah: card.ayah,
+                                               covering: Set(card.words))
+        guard let low = positions.min(), let high = positions.max() else { return card.active }
+        return ActiveWords(key: card.active.key, words: low...high)
+    }
+
+    /// Surahs on screen, for loading their glosses.
+    private var visibleSurahs: [Int] {
+        guard mode != .ayah else { return [readingSurahId] }
+        return viewModel.sections(forPage: currentPage).map(\.id)
+    }
+
+    /// A tap on an ayah of the list mode, optionally on one of its words.
+    private func ayahTapped(_ verse: Verse, word: Int? = nil) {
+        let key = verse.surahId * 1000 + verse.ayah
+        if hifzMode && !revealedKeys.contains(key) {
+            revealedKeys.insert(key)   // first tap: reveal for checking
+            return
+        }
+        if let word, showMeaning(surahId: verse.surahId, ayah: verse.ayah, word: word, gharibOnly: false) {
+            withAnimation(.easeInOut(duration: 0.25)) { selectedKey = key }
+            return
+        }
+        dismissWordCard()
+        withAnimation(.easeInOut(duration: 0.25)) {
+            selectedKey = selectedKey == key ? nil : key
         }
     }
 
@@ -238,6 +373,38 @@ public struct SurahReaderView: View {
         .coordinateSpace(name: ScrollMarkerRibbon.space)
         .environment(\.layoutDirection, .rightToLeft)
         .background(NoorColor.bgPrimary)
+        // One word's meaning, floating over the foot of the page. An overlay
+        // INSIDE the bottom inset: it sits above the audio pill and costs the
+        // page (a rigid grid in Madani mode) not one point of height.
+        .overlay(alignment: .bottom) {
+            if let wordCard {
+                WordMeaningCard(
+                    card: wordCard,
+                    direction: appDirection,
+                    onPrevious: wordCardStep(-1),
+                    onNext: wordCardStep(1),
+                    onTafsir: {
+                        let verse = viewModel.run(surahId: wordCard.surahId, from: wordCard.ayah, count: 1).first
+                        dismissWordCard()
+                        tafsirVerse = verse
+                    },
+                    onClose: dismissWordCard)
+                    .environment(\.locale, locale)
+                    // Clears the floating tab bar exactly as the pill does.
+                    .offset(y: chromeVisible ? -Self.tabBarClearance : 0)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        // Glosses for what is on screen: cache first, one quiet fetch per
+        // surah otherwise (then offline). Re-run when the page's surahs are
+        // known (after `load()`), on a page turn and when switched on.
+        .task(id: "\(wordMeanings)|\(visibleSurahs)") {
+            guard wordMeanings else { return }
+            for surah in visibleSurahs { await meaningStore.ensure(surah: surah) }
+        }
+        .onChange(of: wordMeanings) { _, isOn in
+            if !isOn { wordCard = nil }
+        }
         // Constant-height top strip: content never reflows — the two rows
         // just cross-fade (full controls ↔ surah·time·juz).
         .safeAreaInset(edge: .top, spacing: 0) { topBar }
@@ -363,6 +530,7 @@ public struct SurahReaderView: View {
             withAnimation(.easeInOut(duration: 0.3)) { currentPage = page }
         }
         .onChange(of: modeRaw) { _, _ in
+            wordCard = nil
             // Switching reading mode mid-recitation: land directly on the
             // page being recited so the highlight is in view immediately.
             guard mode != .ayah, let key = recitingKey,
@@ -371,6 +539,8 @@ public struct SurahReaderView: View {
             currentPage = page
         }
         .onChange(of: currentPage) { _, page in
+            // The word the card explains is no longer on screen.
+            wordCard = nil
             // Swiping off the arrival page takes its over-scroll room back.
             overscrollPage = nil
             guard mode != .ayah else { return }
@@ -629,7 +799,22 @@ public struct SurahReaderView: View {
                     return String(localized: "\(name), ayah \(ref.ayah)")
                 },
                 ayahText: { viewModel.text(surahId: $0.surahId, ayah: $0.ayah) },
-                surahDisplayName: { viewModel.surahInfo($0)?.displayName(arabicUI: isArabicUI) ?? "" }
+                surahDisplayName: { viewModel.surahInfo($0)?.displayName(arabicUI: isArabicUI) ?? "" },
+                // Hidden text gives no hints away in hifz mode.
+                glossedWords: wordMeanings && !hifzMode ? { surahId, ayah in
+                    printedWords.positions(layout, surahId: surahId, ayah: ayah,
+                                           covering: hintedWords(surahId: surahId, ayah: ayah))
+                } : nil,
+                activeWords: printedActiveWords,
+                // Only a word the edition glosses takes the tap; every other
+                // tap on the page keeps toggling the chrome.
+                onTapWord: wordMeanings && !hifzMode ? { ref in
+                    ref.isWord && showMeaning(
+                        surahId: ref.surahId, ayah: ref.ayah,
+                        word: printedWords.textWords(layout, surahId: ref.surahId, ayah: ref.ayah,
+                                                     position: ref.position).lowerBound,
+                        gharibOnly: true)
+                } : nil
             ) { refs in
                 let verses = viewModel.sections(forPage: page)
                     .flatMap(\.verses)
@@ -787,6 +972,7 @@ public struct SurahReaderView: View {
             ForEach(viewModel.flowItems(section: section, page: page)) { item in
                 let key = item.surahId * 1000 + item.ayah
                 let isSelected = selectedKey == key
+                let isWord = item.kind == .word
                 QuranFlowWord(item: item,
                               font: NoorFont.quran(size: item.kind == .marker
                                                    ? liveFontSize * 0.62 : liveFontSize),
@@ -794,14 +980,26 @@ public struct SurahReaderView: View {
                               spans: spans[key] ?? [])
                     .id(anchors.contains(item.id) ? Self.ayahAnchor(key)
                                                   : "w\(section.id)-\(item.id)")
-                    .markerTarget(key, word: item.wordIndex, enabled: item.kind == .word)
+                    .markerTarget(key, word: item.wordIndex, enabled: isWord)
                     .padding(.horizontal, 2)
                     .background(
                         RoundedRectangle(cornerRadius: 5)
                             .fill(isSelected ? NoorColor.stateReciting : Color.clear)
                     )
+                    .modifier(WordMeaningDecor(
+                        hinted: wordMeanings && isWord
+                            && hintedWords(surahId: item.surahId, ayah: item.ayah).contains(item.wordIndex),
+                        active: isWord && (wordCard?.active.contains(key: key, word: item.wordIndex) ?? false)))
                     .contentShape(Rectangle())
                     .onTapGesture {
+                        // A word with a meaning shows it (and keeps its ayah
+                        // selected); any other tap selects as before.
+                        if isWord, showMeaning(surahId: item.surahId, ayah: item.ayah,
+                                               word: item.wordIndex, gharibOnly: false) {
+                            withAnimation(.easeInOut(duration: 0.25)) { selectedKey = key }
+                            return
+                        }
+                        dismissWordCard()
                         withAnimation(.easeInOut(duration: 0.25)) {
                             selectedKey = isSelected ? nil : key
                         }
@@ -980,7 +1178,17 @@ public struct SurahReaderView: View {
                 WordByWordContainer(
                     layout: layout, surahId: verse.surahId, ayah: verse.ayah, fontSize: liveFontSize,
                     highlightPosition: recitingWordPosition(surahId: verse.surahId, ayah: verse.ayah),
-                    onTapWord: { _ in tafsirVerse = verse })
+                    // A glossed word shows its meaning; the rest keep
+                    // opening the ayah's tafsir.
+                    onTapWord: { word in
+                        if !showMeaning(
+                            surahId: verse.surahId, ayah: verse.ayah,
+                            word: printedWords.textWords(layout, surahId: verse.surahId, ayah: verse.ayah,
+                                                         position: word.position).lowerBound,
+                            gharibOnly: true) {
+                            tafsirVerse = verse
+                        }
+                    })
             } else {
                 // Shared word-by-word flow (QuranFlowText): one Text(verbatim:)
                 // per fragment, placed right-to-left by RTLFlowLayout — the
@@ -1001,7 +1209,16 @@ public struct SurahReaderView: View {
                     // Whole-surah dictionary, looked up by ayah key inside —
                     // filtering to this ayah would copy it on every render.
                     tajweed: tajweedColors ? viewModel.tajweedSpansForSurah() : [:],
-                    reportsMarkerTargets: true)
+                    reportsMarkerTargets: true,
+                    isHinted: wordMeanings ? { item in
+                        hintedWords(surahId: item.surahId, ayah: item.ayah).contains(item.wordIndex)
+                    } : nil,
+                    activeWords: wordCard?.active,
+                    // The word's own tap: the block's tap behind it would
+                    // never see it, so it does the block's job too.
+                    onTapWord: wordMeanings ? { item in
+                        ayahTapped(verse, word: item.kind == .word ? item.wordIndex : nil)
+                    } : nil)
             }
             if showTranslation {
                 translationSlot(for: verse)
@@ -1019,15 +1236,7 @@ public struct SurahReaderView: View {
         .markerTarget(key, word: 1, enabled: wordByWord)
         .blur(radius: hifzMode && !revealedKeys.contains(key) && !isReciting ? 7 : 0)
         .animation(.easeInOut(duration: 0.25), value: revealedKeys)
-        .onTapGesture {
-            if hifzMode && !revealedKeys.contains(key) {
-                revealedKeys.insert(key)   // first tap: reveal for checking
-                return
-            }
-            withAnimation(.easeInOut(duration: 0.25)) {
-                selectedKey = isSelected ? nil : key
-            }
-        }
+        .onTapGesture { ayahTapped(verse) }
         .contextMenu { contextActions(for: verse) }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Ayah \(verse.ayah)")
@@ -1212,16 +1421,21 @@ public struct SurahReaderView: View {
 
     private func startPlayback(from verse: Verse) {
         guard let surah = viewModel.surahInfo(verse.surahId) else { return }
-        // Continuous playback flows into the next surah.
-        player?.surahAdvance = { [weak viewModel] surahId in
-            guard let next = viewModel?.surahInfo(surahId) else { return nil }
+        // Continuous playback flows into the next surah. The view model is
+        // captured STRONGLY in both closures: the player now outlives this
+        // reader (it survives a language change that rebuilds the shell),
+        // and with a weak capture the recitation then stopped at the end of
+        // the surah and the lock screen lost the ayah text. No cycle — the
+        // view model knows nothing of the player.
+        player?.surahAdvance = { [viewModel] surahId in
+            guard let next = viewModel.surahInfo(surahId) else { return nil }
             return (ayahCount: next.ayahCount,
                     title: next.displayName(arabicUI: isArabicUI),
                     arabicTitle: next.nameArabic)
         }
         // Lock screen / Control Center show the ayah being recited.
-        player?.ayahText = { [weak viewModel] surahId, ayah in
-            viewModel?.text(surahId: surahId, ayah: ayah)
+        player?.ayahText = { [viewModel] surahId, ayah in
+            viewModel.text(surahId: surahId, ayah: ayah)
         }
         if let page = viewModel.page(surahId: verse.surahId, ayah: verse.ayah),
            let last = viewModel.sections(forPage: page).flatMap(\.verses).last {
@@ -1393,6 +1607,25 @@ public struct SurahReaderView: View {
                     }
                     .tint(NoorColor.accentPrimary)
                 }
+            }
+            Toggle(isOn: deferred($wordMeanings)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Word meanings")
+                    Text("Tap an underlined word to see what it means")
+                        .font(.noorScaled(12))
+                        .foregroundStyle(NoorColor.inkSecondary)
+                }
+            }
+            .tint(NoorColor.accentPrimary)
+            // The whole edition in one go, so every surah works offline
+            // from the start (otherwise each is fetched on first opening).
+            if wordMeanings {
+                TafsirPackRow(edition: WordMeaningStore.edition, service: meaningPack)
+                    .onChange(of: meaningPack.packState) { _, state in
+                        guard state == .done else { return }
+                        meaningStore.forgetFailures()
+                        Task { for surah in visibleSurahs { await meaningStore.ensure(surah: surah) } }
+                    }
             }
             Toggle(isOn: deferred($hifzMode)) {
                 Text("Hifz mode (hide text)")

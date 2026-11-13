@@ -35,7 +35,10 @@ struct MainTabView: View {
         default: .today
         }
     }
-    @State private var player = QuranAudioPlayer()
+    /// Owned by RootView, ABOVE its `.id(language|font)`: as @State here the
+    /// player was rebuilt on every language or font change, which cut off a
+    /// running recitation and dropped its pill.
+    let player: QuranAudioPlayer
     /// Screenshot/UI-test hook: NOOR_RECITER_SHEET=1 opens the reciter
     /// picker (with its pinned "Translation audio" row) at launch.
     @State private var showReciterSheetHook =
@@ -208,21 +211,10 @@ struct MainTabView: View {
             }
                 .tabItem { Label("Athkar", systemImage: "sparkles") }
                 .tag(Tab.athkar)
-                // Never two voices: athkar recordings pause the reciter, and
-                // starting the reciter silences any athkar recording.
-                .onAppear {
-                    AthkarAudioPlayer.shared.pauseOthers = { [player] in
-                        if player.isPlaying { player.togglePlayPause() }
-                    }
-                }
-                .onChange(of: player.isPlaying) { _, playing in
-                    // Only silence an athkar recording that is actually
-                    // going. (stop() is now safe to call regardless — it no
-                    // longer touches the audio session unless it owned it —
-                    // but there is no reason to poke it on every resume.)
-                    let athkar = AthkarAudioPlayer.shared
-                    if playing, athkar.isPlaying || athkar.isLoading { athkar.stop() }
-                }
+                // "Never two voices" is wired between the players
+                // themselves — see `AudioVoices` in NoorApp.swift. It used
+                // to live here as onAppear/onChange, which SwiftUI does not
+                // run in the background.
 
             NavigationStack {
                 HadithTab()

@@ -135,4 +135,14 @@
     <!-- Translation edition picker: the "follow the interface language" row and its subtitle -->
     <string name="g2_translation_follow_language">Seguir el idioma de la app</string>
     <string name="g2_translation_default_for">Predeterminada para %1$s: %2$s</string>
+    <string name="wm_toggle">Significado de palabras (Gharib al-Qurán)</string>
+    <string name="wm_toggle_hint">Toca una palabra punteada para ver su significado</string>
+    <string name="wm_close">Cerrar</string>
+    <string name="audio_repeat_progress">Repetición %1$s de %2$s</string>
+    <string name="audio_repeat_range">Repetir el pasaje</string>
+    <string name="wm_previous">Palabra anterior</string>
+    <string name="wm_next">Palabra siguiente</string>
+    <string name="audio_sleep_custom">Personalizado</string>
+    <string name="audio_sleep_minutes">Minutos</string>
+    <string name="audio_sleep_start">Iniciar</string>
 </resources>

@@ -172,14 +172,64 @@ struct KidsSettingsSheet: View {
                     action: { KidsMode.setListenMode(true) })
                 modeCard(
                     title: Text("Memorise"),
-                    detail: KidsMode.repeatCount(age: age) > 1
-                        ? Text("Each ayah \(KidsMode.repeatCount(age: age)) times")
+                    detail: memoriseRepeats > 1
+                        ? Text("Each ayah \(memoriseRepeats) times")
                         : Text("Plays straight through"),
                     symbol: "repeat",
                     selected: !listenMode,
                     action: { KidsMode.setListenMode(false) })
             }
+            if !listenMode { repeatsStepper }
         }
+    }
+
+    /// Times each ayah plays in Memorise: the child's own count once set,
+    /// otherwise the age band's.
+    private var memoriseRepeats: Int {
+        _ = profilesRaw
+        return KidsMode.repeatCount(age: age, listenMode: false,
+                                    override: KidsMode.repeatsOverride())
+    }
+
+    /// Big − / + for the count: 1 (straight through) up to 10.
+    private var repeatsStepper: some View {
+        let count = memoriseRepeats
+        let range = KidsMode.repeatsRange
+        return HStack(spacing: 14) {
+            Text("Each ayah \(count) times")
+                .font(.noorScaled(17, weight: .semibold))
+                .foregroundStyle(NoorColor.inkPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            // − then + in both directions, like a volume control.
+            HStack(spacing: 10) {
+                repeatsButton("minus", label: "Fewer repetitions", enabled: count > range.lowerBound) {
+                    KidsMode.setRepeats(count - 1)
+                }
+                repeatsButton("plus", label: "More repetitions", enabled: count < range.upperBound) {
+                    KidsMode.setRepeats(count + 1)
+                }
+            }
+            .environment(\.layoutDirection, .leftToRight)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 20).fill(NoorColor.bgElevated))
+    }
+
+    private func repeatsButton(_ symbol: String, label: LocalizedStringKey, enabled: Bool,
+                               action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(enabled ? NoorColor.bgPrimary : NoorColor.inkSecondary.opacity(0.5))
+                .frame(width: 52, height: 52)
+                .background(Circle().fill(enabled ? NoorColor.accentPrimary
+                                                  : NoorColor.inkPrimary.opacity(0.08)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(label)
     }
 
     private func modeCard(title: Text, detail: Text, symbol: String,

@@ -496,8 +496,8 @@ struct DhikrCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: dhikr.text)
-                .font(.noorScaled(19))
+            // The words to say in bold, the narration around them regular.
+            MatnText(dhikr.text, size: 19)
                 .foregroundStyle(NoorColor.inkPrimary)
                 .lineSpacing(8)
                 .arabicBlock()

@@ -37,6 +37,10 @@ data class KidsProfile(
     /// (the band's default, see `KidsMode.readerLayout`). Written only once
     /// the child picks; absent or unknown values read as null (iOS same).
     val readerLayout: String? = null,
+    /// How many times each ayah repeats in "memorise" for THIS child, 1…10;
+    /// null = the age band's default (`KidsMode.repeatCount`). Written only
+    /// once someone changes it; absent or out-of-range reads as null.
+    val repeats: Int? = null,
 ) {
     val totalStars: Int get() = stars.values.sum()
 
@@ -54,6 +58,7 @@ data class KidsProfile(
         })
         put("showNotesToChild", showNotesToChild)
         readerLayout?.let { put("readerLayout", it) }
+        repeats?.let { put("repeats", it) }
     }
 
     companion object {
@@ -85,7 +90,9 @@ data class KidsProfile(
                 lastPracticed = KidsRecords.parseLastPracticed(json.optJSONObject("lastPracticed")),
                 showNotesToChild = json.optBoolean("showNotesToChild", false),
                 readerLayout = (json.opt("readerLayout") as? String)
-                    ?.takeIf { it == KidsMode.LAYOUT_FLOW || it == KidsMode.LAYOUT_AYAH })
+                    ?.takeIf { it == KidsMode.LAYOUT_FLOW || it == KidsMode.LAYOUT_AYAH },
+                repeats = (json.opt("repeats") as? Number)?.toInt()
+                    ?.takeIf { it in KidsMode.REPEATS_RANGE })
         }
     }
 }
@@ -331,6 +338,15 @@ object KidsStore {
     /// Child action from the 10–12 reader's layout switch ("flow" | "ayah").
     fun setReaderLayout(context: Context, value: String) =
         update(context, activeProfile?.id) { it.copy(readerLayout = value) }
+
+    /// The active child's own repeat count, null = the age default.
+    val repeats: Int? get() = activeProfile?.repeats
+
+    /// Action from the sound sheet's − / + (1…10).
+    fun setRepeats(context: Context, value: Int) =
+        update(context, activeProfile?.id) {
+            it.copy(repeats = value.coerceIn(KidsMode.REPEATS_RANGE.first, KidsMode.REPEATS_RANGE.last))
+        }
 
     /// Child action from the sound sheet.
     fun setListenMode(context: Context, value: Boolean) =

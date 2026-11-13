@@ -365,7 +365,10 @@ object HadithStore {
                         obj.getString("collection"),
                         obj.getString("collectionArabic"),
                         obj.getInt("number"),
-                        obj.getString("arabic"),
+                        // The file carries a literal "<br>" in some texts: a
+                        // line break, shown raw on screens and in shares
+                        // unless cleaned here, once, at the source.
+                        MatnEmphasis.display(obj.getString("arabic")),
                     )
                 )
             }

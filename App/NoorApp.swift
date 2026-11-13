@@ -1,6 +1,8 @@
+import Athkar
 import DesignSystem
 import Notifications
 import PrayerTimes
+import QuranAudio
 import QuranReader
 import SwiftUI
 import UserNotifications
@@ -22,6 +24,7 @@ struct NoorApp: App {
         AdhanSound.migrateStoredValue()
         // Adhan must sound even when the app is frontmost.
         UNUserNotificationCenter.current().delegate = NoorNotificationDelegate.shared
+        AudioVoices.wire()
         PageFontStore.purgeStaleCaches()
         // Kids profiles: one-time migration from the single-child keys (or
         // the default child) BEFORE any view reads the roster.
@@ -177,3 +180,34 @@ final class NoorAppDelegate: NSObject, UIApplicationDelegate {
     }
 }
 #endif
+
+
+/// "Never two voices": the recitation and the athkar recordings silence each
+/// other. Feature modules cannot import one another, so the app joins them —
+/// here, player to player, once at launch. It used to be done from SwiftUI
+/// (`onAppear` / `onChange` on the Athkar tab), which never runs while the
+/// app is in the background: with a recording playing, the lock screen still
+/// showed the paused recitation, its pause button did nothing and its play
+/// button started the reciter on top of the recording.
+@MainActor
+enum AudioVoices {
+    static func wire() {
+        let athkar = AthkarAudioPlayer.shared
+        athkar.pauseOthers = {
+            AdhanPreview.stop()
+            QuranAudioPlayer.yieldToOtherAudio()
+        }
+        athkar.didRelease = { QuranAudioPlayer.otherAudioEnded() }
+        QuranAudioPlayer.willStartPlaying = {
+            AdhanPreview.stop()
+            AthkarAudioPlayer.shared.stopForOtherAudio()
+        }
+        // The adhan preview (sound picker) is a few seconds with no lock
+        // screen presence: it pauses the recitation, which stays resumable
+        // from its pill, and ends an athkar recording.
+        AdhanPreview.willPlay = {
+            QuranAudioPlayer.pauseActive()
+            AthkarAudioPlayer.shared.stopForOtherAudio()
+        }
+    }
+}

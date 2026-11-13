@@ -135,4 +135,14 @@
     <!-- Translation edition picker: the "follow the interface language" row and its subtitle -->
     <string name="g2_translation_follow_language">Uygulama dilini izle</string>
     <string name="g2_translation_default_for">%1$s için varsayılan: %2$s</string>
+    <string name="wm_toggle">Kelime anlamları (Garîbü\'l-Kur\'ân)</string>
+    <string name="wm_toggle_hint">Anlamını görmek için noktalı kelimeye dokunun</string>
+    <string name="wm_close">Kapat</string>
+    <string name="audio_repeat_progress">Tekrar %1$s / %2$s</string>
+    <string name="audio_repeat_range">Bölümü tekrarla</string>
+    <string name="wm_previous">Önceki kelime</string>
+    <string name="wm_next">Sonraki kelime</string>
+    <string name="audio_sleep_custom">Özel</string>
+    <string name="audio_sleep_minutes">Dakika</string>
+    <string name="audio_sleep_start">Başlat</string>
 </resources>

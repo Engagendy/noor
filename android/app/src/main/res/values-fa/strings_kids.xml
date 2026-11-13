@@ -35,4 +35,5 @@
     <string name="kids_muallim_note">آهسته می‌خواند، برای آموزش</string>
     <string name="kids_settings">تنظیمات</string>
     <string name="kids_language">زبان</string>
+    <string name="kids_repeats_label">تعداد تکرار هر آیه</string>
 </resources>

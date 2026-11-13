@@ -153,4 +153,14 @@
     <!-- Translation edition picker: the "follow the interface language" row and its subtitle -->
     <string name="g2_translation_follow_language">اتباع لغة التطبيق</string>
     <string name="g2_translation_default_for">الافتراضي للغة %1$s: %2$s</string>
+    <string name="wm_toggle">معاني الكلمات (غريب القرآن)</string>
+    <string name="wm_toggle_hint">اضغط كلمة تحتها نقاط لعرض معناها</string>
+    <string name="wm_close">إغلاق</string>
+    <string name="audio_repeat_progress">التكرار %1$s من %2$s</string>
+    <string name="audio_repeat_range">تكرار المقطع</string>
+    <string name="wm_previous">الكلمة السابقة</string>
+    <string name="wm_next">الكلمة التالية</string>
+    <string name="audio_sleep_custom">مخصّص</string>
+    <string name="audio_sleep_minutes">الدقائق</string>
+    <string name="audio_sleep_start">ابدأ</string>
 </resources>

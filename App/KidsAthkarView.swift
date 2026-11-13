@@ -63,8 +63,7 @@ struct KidsAthkarView: View {
     private func card(_ dhikr: Dhikr, id: String) -> some View {
         let isActive = audio.nowPlaying == id
         return VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: dhikr.text)
-                .font(.noorScaled(23))
+            MatnText(dhikr.text, size: 23)
                 .foregroundStyle(NoorColor.inkPrimary)
                 .lineSpacing(10)
                 .arabicBlock()

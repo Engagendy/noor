@@ -497,7 +497,9 @@ fun DhikrListScreen(
                         }
                         .padding(16.dp)
                 ) {
-                    Text(dhikr.text, fontSize = (18f * textScale).sp,
+                    // The dhikr itself in bold; who said it and when, regular.
+                    Text(remember(dhikr.text) { MatnEmphasis.annotated(dhikr.text) },
+                         fontSize = (18f * textScale).sp,
                          lineHeight = (32f * textScale).sp,
                          color = NoorColor.inkPrimary, style = arabicText(),
                          modifier = Modifier.fillMaxWidth())
@@ -655,7 +657,8 @@ private fun FavoriteAthkarScreen(
                         .clickable { onOpen(row.category, row.index) }
                         .padding(16.dp)
                 ) {
-                    Text(dhikr.text, fontSize = 18.sp, lineHeight = 32.sp,
+                    Text(remember(dhikr.text) { MatnEmphasis.annotated(dhikr.text) },
+                         fontSize = 18.sp, lineHeight = 32.sp,
                          color = NoorColor.inkPrimary, style = arabicText(),
                          modifier = Modifier.fillMaxWidth())
                     Row(
