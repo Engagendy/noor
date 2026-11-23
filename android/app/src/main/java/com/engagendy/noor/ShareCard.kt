@@ -56,12 +56,16 @@ object ShareCard {
     ): Bitmap {
         val textWidth = (WIDTH - 2 * PADDING).toInt()
 
+        // Bundled UI font, not Typeface.DEFAULT: OEM system Arabic fonts
+        // (seen on Honor/MagicOS) apply their own Allah ligature and then
+        // stack the text's explicit shadda/kasra on it again ("اللّٰهِّ").
+        val uiFont = ResourcesCompat.getFont(context, R.font.readex_pro) ?: Typeface.DEFAULT
         val arabicPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = ink
             textSize = if (useQuranFont) 60f else 48f
             typeface = if (useQuranFont)
-                ResourcesCompat.getFont(context, R.font.amiri_quran) ?: Typeface.DEFAULT
-            else Typeface.DEFAULT
+                ResourcesCompat.getFont(context, R.font.amiri_quran) ?: uiFont
+            else uiFont
         }
         val translationPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = gray
@@ -71,11 +75,12 @@ object ShareCard {
         val referencePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = green
             textSize = 28f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            typeface = Typeface.create(uiFont, Typeface.BOLD)
         }
         val attributionPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = green
             textSize = 24f
+            typeface = uiFont
         }
         val arabicLayout = layout(arabicText, arabicPaint, textWidth)
         val translationLayout = translation?.takeIf { it.isNotBlank() }
