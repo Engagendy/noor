@@ -1,0 +1,26 @@
+{
+  "overview": {"scenes": [
+    {"kind": "phone", "vo": 1, "segments": [["1_today", 0.3, 5.8]]},
+    {"kind": "phone", "vo": 2, "segments": [["2_mushaf", 1.2, 10.4]]},
+    {"kind": "phone", "vo": 3, "segments": [["3_listen", 0.4, 15.0]]},
+    {"kind": "phone", "vo": 4, "segments": [["4_prayer", 4.0, 13.5]]},
+    {"kind": "phone", "vo": 5, "segments": [["5_athkar", 3.8, 8.2], ["5_athkar", 11.0, 19.0]]},
+    {"kind": "card",  "vo": 6, "extra": 0.8}
+  ]},
+  "share_ayah": {"scenes": [
+    {"kind": "phone", "vo": 1, "segments": [["6_share_ayah", 0.3, 4.3]]},
+    {"kind": "phone", "vo": 2, "segments": [["6_share_ayah", 4.3, 15.0]]},
+    {"kind": "phone", "vo": 3, "segments": [["6_share_ayah", 15.0, 20.4]]},
+    {"kind": "phone", "vo": 4, "segments": [["6_share_ayah", 20.4, 22.0], ["6_share_ayah", 36.4, 42.6, "blur"]]},
+    {"kind": "full",  "clip": "6_share_ayah_result.mp4", "dur": 9.3},
+    {"kind": "card",  "vo": 5, "extra": 0.8}
+  ]},
+  "share_hadith": {"scenes": [
+    {"kind": "phone", "vo": 1, "segments": [["7_share_hadith", 3.4, 6.2]]},
+    {"kind": "phone", "vo": 2, "segments": [["7_share_hadith", 6.2, 13.95]]},
+    {"kind": "image", "image": "7_share_hadith_result.png", "dur": 2.8},
+    {"kind": "phone", "vo": 3, "segments": [["8_share_dhikr", 4.5, 16.4], ["8_share_dhikr", 33.4, 36.8, "blur"]]},
+    {"kind": "full",  "clip": "8_share_dhikr_result.mp4", "dur": 13.2},
+    {"kind": "card",  "vo": 4, "extra": 0.8}
+  ]}
+}
