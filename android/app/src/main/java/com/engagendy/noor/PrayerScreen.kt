@@ -238,6 +238,10 @@ fun PrayerScreen(modifier: Modifier = Modifier) {
 @Composable
 private fun WeekStrip(now: Date, dayOffset: Int, onSelect: (Int) -> Unit) {
     val weekdayFormat = remember { SimpleDateFormat("EEE", Locale.getDefault()) }
+    // Arabic "EEE" is the full weekday name, and "الخميس" wrapped mid-word in
+    // a seventh-of-the-row chip (narrow phones, larger display size). One
+    // size for the whole row, shrunk until every label fits on one line.
+    var labelSize by remember { mutableStateOf(12f) }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier.fillMaxWidth()) {
         for (offset in 0..6) {
@@ -255,9 +259,11 @@ private fun WeekStrip(now: Date, dayOffset: Int, onSelect: (Int) -> Unit) {
                         RoundedCornerShape(12.dp))
                     .selectable(selected = selected, onClick = { onSelect(offset) })
                     .heightIn(min = 48.dp)
-                    .padding(vertical = 8.dp)
+                    .padding(vertical = 8.dp, horizontal = 3.dp)
             ) {
-                Text(weekdayFormat.format(date.time), fontSize = 12.sp,
+                Text(weekdayFormat.format(date.time), fontSize = labelSize.sp,
+                     maxLines = 1, softWrap = false,
+                     onTextLayout = { if (it.hasVisualOverflow && labelSize > 8f) labelSize -= 0.5f },
                      color = if (selected) NoorColor.bgPrimary else NoorColor.inkSecondary)
                 Spacer(Modifier.height(2.dp))
                 Text(date.get(Calendar.DAY_OF_MONTH).localizedDigits(), fontSize = 14.sp,

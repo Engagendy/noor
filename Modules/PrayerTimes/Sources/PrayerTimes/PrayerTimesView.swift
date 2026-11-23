@@ -169,6 +169,10 @@ public struct PrayerTimesView: View {
                 VStack(spacing: 2) {
                     Text(verbatim: date.formatted(.dateTime.weekday(.abbreviated).locale(locale)))
                         .font(.noorScaled(12))
+                        // Arabic "abbreviated" weekdays are the full names;
+                        // "الخميس" wrapped mid-word in a narrow chip.
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                     Text(verbatim: date.formatted(.dateTime.day().locale(locale)))
                         .font(.noorScaled(14, weight: isSelected ? .bold : .semibold))
                 }
