@@ -534,10 +534,21 @@ object ShareVideoComposer {
             }
         }
         val frameUs = 1_000_000L / FPS
+        // One AAC access unit. The encoder pads a clip's final unit, so its
+        // last sample can sit ~a unit past the PCM-derived duration; starting
+        // the next clip at that duration would step timestamps backwards and
+        // MPEG4Writer rejects the whole track ("out of order frames"), which
+        // failed every multi-ayah share.
+        val aacUnitUs = 1024L * 1_000_000L / rate
         val samples = ArrayList<EncodedSample>()
         val envelope = ArrayList<Float>()
         var offsetUs = 0L
         for (clip in clips) {
+            val minStart = samples.lastOrNull()?.let { it.presentationUs + aacUnitUs } ?: 0L
+            val firstPts = clip.samples.firstOrNull()?.presentationUs ?: 0L
+            if (offsetUs + firstPts < minStart) offsetUs = minStart - firstPts
+            // Keep the bars aligned with the audio across the nudge.
+            while (envelope.size.toLong() * frameUs < offsetUs) envelope.add(0f)
             for (sample in clip.samples) {
                 // END_OF_STREAM must not survive mid-track: the muxer would
                 // stop writing there and drop every ayah after the first.
