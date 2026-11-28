@@ -59,6 +59,8 @@ struct MainTabView: View {
     /// re-evaluated: nil means the edition follows the interface language.
     @AppStorage(TranslationStore.defaultsKey) private var translationId: String?
     @State private var library = LibraryStore.sharedInstance
+    /// One prayer log shared by the Prayer tab and the Today dot row.
+    @State private var prayerLog = PrayerLogStore()
 
     // Prayer settings — observed so adhan notifications reschedule on change.
     @AppStorage("prayer.city") private var cityName = "Makkah"
@@ -167,6 +169,7 @@ struct MainTabView: View {
             NavigationStack {
                 TodayView(
                     database: database,
+                    logStore: prayerLog,
                     openReader: openContinueReading,
                     openPage: { page in
                         tab = .quran
@@ -191,7 +194,7 @@ struct MainTabView: View {
                 .tag(Tab.quran)
 
             NavigationStack {
-                PrayerTimesView()
+                PrayerTimesView(logStore: prayerLog)
                     .toolbar {
                         ToolbarItem(placement: .primaryAction) {
                             NavigationLink {

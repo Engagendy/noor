@@ -33,6 +33,11 @@ public struct PrayerTimesView: View {
         ProcessInfo.processInfo.environment["NOOR_SHOW_CITY"] == "1"
     @State private var showNawafil = false
     @State private var showAdhanSounds = false
+    /// Screenshot/UI-test hook: NOOR_SHOW_PRAYER_LOG=1 presents the prayer log.
+    @State private var showPrayerLog =
+        ProcessInfo.processInfo.environment["NOOR_SHOW_PRAYER_LOG"] == "1"
+    /// Injected: the same store feeds the Today screen's dot row.
+    let logStore: PrayerLogStore
     @AppStorage("prayer.prealert") private var preAlertMinutes = 0
     @AppStorage("prayer.adj.fajr") private var adjFajr = 0
     @AppStorage("prayer.adj.dhuhr") private var adjDhuhr = 0
@@ -86,7 +91,7 @@ public struct PrayerTimesView: View {
         }
     }
 
-    public init() {}
+    public init(logStore: PrayerLogStore) { self.logStore = logStore }
 
     private var location: PrayerLocation { PrayerLocation.current() }
     private var method: CalculationMethodChoice {
@@ -108,6 +113,7 @@ public struct PrayerTimesView: View {
                     liveActivityRow
                     adhanSoundRow
                     nawafilRow
+                    prayerLogRow
                     settingsRow
                 }
                 .padding(.horizontal, 20)
@@ -134,6 +140,11 @@ public struct PrayerTimesView: View {
         .onDisappear { AdhanPreviewPlayer.shared.stop() }
         .sheet(isPresented: $showAdhanSounds) {
             AdhanSoundPickerView(soundRaw: $soundRaw)
+                .environment(\.locale, locale)
+                .environment(\.layoutDirection, appDirection)
+        }
+        .sheet(isPresented: $showPrayerLog) {
+            PrayerLogView(store: logStore)
                 .environment(\.locale, locale)
                 .environment(\.layoutDirection, appDirection)
         }
@@ -166,6 +177,7 @@ public struct PrayerTimesView: View {
             ForEach(0..<7, id: \.self) { offset in
                 let date = Calendar.current.date(byAdding: .day, value: offset, to: now) ?? now
                 let isSelected = offset == dayOffset
+                let complete = logStore.log.isComplete(PrayerLog.dayKey(for: date))
                 VStack(spacing: 2) {
                     Text(verbatim: date.formatted(.dateTime.weekday(.abbreviated).locale(locale)))
                         .font(.noorScaled(12))
@@ -183,9 +195,21 @@ public struct PrayerTimesView: View {
                         .fill(isSelected ? NoorColor.accentPrimary : Color.clear)
                 )
                 .foregroundStyle(isSelected ? NoorColor.bgPrimary : NoorColor.inkSecondary)
+                // Completion mark (5/5 prayed) overlaid in the chip's bottom
+                // padding so the strip's layout is unchanged.
+                .overlay(alignment: .bottom) {
+                    if complete {
+                        Circle()
+                            .fill(isSelected ? NoorColor.bgPrimary : NoorColor.accentPrimary)
+                            .frame(width: 4, height: 4)
+                            .padding(.bottom, 2)
+                            .accessibilityHidden(true)
+                    }
+                }
                 .contentShape(Rectangle())
                 .onTapGesture { dayOffset = offset }
                 .accessibilityElement(children: .combine)
+                .accessibilityValue(complete ? Text("All five prayed") : Text(verbatim: ""))
                 .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             }
         }
@@ -231,6 +255,7 @@ public struct PrayerTimesView: View {
                             .font(.noorScaled(15).monospacedDigit())
                             .foregroundStyle(NoorColor.inkSecondary)
                             .accessibilityHidden(true)
+                        if isToday { markControl(for: entry, now: now) }
                         bellToggle(for: entry.prayer)
                     }
                     .padding(.vertical, 13)
@@ -240,6 +265,59 @@ public struct PrayerTimesView: View {
                         Divider().opacity(0.4)
                     }
                 }
+            }
+        }
+    }
+
+    /// Trailing mark on today's fard rows: tap toggles prayed / not marked;
+    /// long-press (context menu) and VoiceOver actions offer Prayed, Missed
+    /// and Clear. Disabled until the prayer's time has started.
+    @ViewBuilder
+    private func markControl(for entry: PrayerDay.Entry, now: Date) -> some View {
+        if let fard = FardPrayer(entry.prayer) {
+            let key = PrayerLog.dayKey(for: now)
+            let mark = logStore.log.mark(fard, on: key)
+            let started = entry.time <= now
+            Button {
+                logStore.set(mark == .prayed ? .unmarked : .prayed, for: fard, on: key)
+            } label: {
+                Group {
+                    switch mark {
+                    case .prayed:
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(NoorColor.accentPrimary)
+                    case .missed:
+                        Image(systemName: "minus.circle.fill")
+                            .foregroundStyle(NoorColor.accentGold.opacity(0.8))
+                    case .unmarked:
+                        Image(systemName: "circle")
+                            .foregroundStyle(NoorColor.inkSecondary.opacity(0.5))
+                    }
+                }
+                .font(.noorSystemScaled(20))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .disabled(!started)
+            .opacity(started ? 1 : 0.35)
+            .contextMenu {
+                if started {
+                    Button { logStore.set(.prayed, for: fard, on: key) } label: { Text("Prayed") }
+                    Button { logStore.set(.missed, for: fard, on: key) } label: { Text("Missed") }
+                    Button { logStore.set(.unmarked, for: fard, on: key) } label: { Text("Clear") }
+                }
+            }
+            .accessibilityLabel(Text("Prayer status") + Text(verbatim: ": ") + Text(entry.name))
+            .accessibilityValue(Text(mark.title))
+            .accessibilityAction(named: Text("Prayed")) {
+                if started { logStore.set(.prayed, for: fard, on: key) }
+            }
+            .accessibilityAction(named: Text("Missed")) {
+                if started { logStore.set(.missed, for: fard, on: key) }
+            }
+            .accessibilityAction(named: Text("Clear")) {
+                if started { logStore.set(.unmarked, for: fard, on: key) }
             }
         }
     }
@@ -406,6 +484,37 @@ public struct PrayerTimesView: View {
                         .font(.noorScaled(15, weight: .semibold))
                         .foregroundStyle(NoorColor.inkPrimary)
                     Text("Voluntary prayers and their times")
+                        .font(NoorFont.caption)
+                        .foregroundStyle(NoorColor.inkSecondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.forward")
+                    .font(.noorSystemScaled(13, weight: .semibold))
+                    .accessibilityHidden(true)
+                    .foregroundStyle(NoorColor.inkSecondary.opacity(0.6))
+            }
+            .padding(16)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .noorCard()
+    }
+
+    /// Prayer log + make-up (qada) counts.
+    private var prayerLogRow: some View {
+        Button {
+            showPrayerLog = true
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "checklist")
+                    .font(.noorSystemScaled(15))
+                    .accessibilityHidden(true)
+                    .foregroundStyle(NoorColor.accentPrimary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Prayer log")
+                        .font(.noorScaled(15, weight: .semibold))
+                        .foregroundStyle(NoorColor.inkPrimary)
+                    Text("Your prayers and make-up counts")
                         .font(NoorFont.caption)
                         .foregroundStyle(NoorColor.inkSecondary)
                 }
@@ -654,11 +763,11 @@ public enum PrayerNotificationPrefs {
 }
 
 #Preview {
-    NavigationStack { PrayerTimesView() }
+    NavigationStack { PrayerTimesView(logStore: PrayerLogStore(defaults: UserDefaults(suiteName: "preview.prayerlog")!)) }
 }
 
 #Preview("Tahajjud dark") {
-    NavigationStack { PrayerTimesView() }
+    NavigationStack { PrayerTimesView(logStore: PrayerLogStore(defaults: UserDefaults(suiteName: "preview.prayerlog")!)) }
         .preferredColorScheme(.dark)
 }
 

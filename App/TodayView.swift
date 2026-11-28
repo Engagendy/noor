@@ -10,6 +10,8 @@ import SwiftUI
 /// The Daily Hadith card joins when the Sunnah module lands.
 struct TodayView: View {
     let database: QuranDatabase
+    /// Today's prayer marks (the five-dot row under the hero).
+    let logStore: PrayerLogStore
     /// Switches the tab bar to the Quran tab (Continue Reading card).
     let openReader: () -> Void
     /// Opens the reader at an exact mushaf page (khatmah frontier).
@@ -285,6 +287,7 @@ struct TodayView: View {
             header(now: now)
             if let day = prayerDay(date: now) {
                 nextPrayerHero(day: day, now: now)
+                todayPrayerDots(now: now)
             }
             if inRamadan(now) {
                 ramadanCard(now: now)
@@ -328,6 +331,7 @@ struct TodayView: View {
             header(now: now)
             if let day = prayerDay(date: now) {
                 nextPrayerHero(day: day, now: now, large: true)
+                todayPrayerDots(now: now)
             }
             HStack(alignment: .top, spacing: 16) {
                 VStack(spacing: 16) {
@@ -719,6 +723,27 @@ struct TodayView: View {
         .accessibilityLabel(next.map {
             "\(localizedName($0.name)) \(isTomorrow ? "tomorrow" : "") \($0.time.formatted(cityTimeFormat))"
         } ?? String(localized: "All prayers done for today"))
+        .accessibilityHint("Opens prayer times")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// Quiet five-dot row for today's marked prayers; opens the Prayer tab.
+    private func todayPrayerDots(now: Date) -> some View {
+        let marks = logStore.log.marks(on: PrayerLog.dayKey(for: now))
+        let prayed = marks.filter { $0 == .prayed }.count
+        return Button(action: openPrayer) {
+            HStack {
+                PrayerDotsRow(marks: marks, size: 10, spacing: 8)
+                Spacer()
+            }
+            .padding(.horizontal, 4)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Today's prayers"))
+        .accessibilityValue(Text("\(prayed) of 5 prayed"))
         .accessibilityHint("Opens prayer times")
         .accessibilityAddTraits(.isButton)
     }
@@ -1484,7 +1509,7 @@ struct AllEventsView: View {
 #Preview("Today EN-LTR (Arabic cards stay RTL)") {
     if let db = try? QuranDatabase() {
         NavigationStack {
-            TodayView(database: db, openReader: {}, openPage: { _ in },
+            TodayView(database: db, logStore: PrayerLogStore(defaults: UserDefaults(suiteName: "preview.prayerlog")!), openReader: {}, openPage: { _ in },
                       openListening: { _, _ in }, openAthkar: {})
         }
         .environment(\.locale, Locale(identifier: "en"))

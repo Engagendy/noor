@@ -12,6 +12,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -82,6 +91,7 @@ fun PrayerScreen(
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showNawafil by remember { mutableStateOf(false) }
     var showSounds by remember { mutableStateOf(false) }
+    var showLog by rememberSaveable { mutableStateOf(false) }
     var showQibla by rememberSaveable { mutableStateOf(false) }
     // Deep link `noor://qibla`.
     LaunchedEffect(openQibla) {
@@ -100,13 +110,18 @@ fun PrayerScreen(
 
     // System back closes the full-screen qibla/settings views like their own
     // close buttons; the nawafil/sounds bottom sheets consume back themselves.
-    androidx.activity.compose.BackHandler(enabled = showQibla || showSettings) {
-        if (showQibla) showQibla = false
+    androidx.activity.compose.BackHandler(enabled = showQibla || showSettings || showLog) {
+        if (showLog) showLog = false
+        else if (showQibla) showQibla = false
         else { version++; showSettings = false }
     }
 
     if (showQibla) {
         QiblaScreen(onClose = { showQibla = false })
+        return
+    }
+    if (showLog) {
+        PrayerLogScreen(prefs, onClose = { showLog = false }, modifier = modifier)
         return
     }
     if (showSettings) {
@@ -167,7 +182,9 @@ fun PrayerScreen(
             }
             Spacer(Modifier.height(14.dp))
 
-            WeekStrip(now = now, dayOffset = dayOffset, onSelect = { dayOffset = it })
+            val logData = PrayerLogStore.data
+            WeekStrip(now = now, dayOffset = dayOffset, onSelect = { dayOffset = it },
+                      isComplete = { date -> logData.isComplete(PrayerLogData.dayKey(date)) })
             Spacer(Modifier.height(14.dp))
 
             // High-latitude polar day/night: adhan-java cannot resolve times.
@@ -200,7 +217,10 @@ fun PrayerScreen(
                         entry = entry, passed = passed,
                         timeString = timeFormatter.format(entry.time),
                         bellOn = bellOn, onBell = toggleBell,
-                        isSunrise = entry.key == PrayerEngine.SUNRISE_KEY)
+                        isSunrise = entry.key == PrayerEngine.SUNRISE_KEY,
+                        markIndex = if (isToday) FARD_KEYS.indexOf(entry.key) else -1,
+                        started = !entry.time.after(now),
+                        dayKey = PrayerLogData.dayKey(now))
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -218,6 +238,12 @@ fun PrayerScreen(
                 title = stringResource(R.string.g1_nawafil),
                 subtitle = stringResource(R.string.g1_nawafil_subtitle),
                 onClick = { showNawafil = true })
+            Spacer(Modifier.height(10.dp))
+            CardRow(
+                icon = R.drawable.ic_list, tint = NoorColor.accentPrimary,
+                title = stringResource(R.string.plog_title),
+                subtitle = stringResource(R.string.plog_row_subtitle),
+                onClick = { showLog = true })
             Spacer(Modifier.height(10.dp))
             CardRow(
                 icon = R.drawable.ic_gear, tint = NoorColor.accentPrimary,
@@ -244,7 +270,8 @@ fun PrayerScreen(
 }
 
 @Composable
-private fun WeekStrip(now: Date, dayOffset: Int, onSelect: (Int) -> Unit) {
+private fun WeekStrip(now: Date, dayOffset: Int, onSelect: (Int) -> Unit,
+                      isComplete: (Date) -> Boolean) {
     val weekdayFormat = remember { SimpleDateFormat("EEE", Locale.getDefault()) }
     // Arabic "EEE" is the full weekday name, and "الخميس" wrapped mid-word in
     // a seventh-of-the-row chip (narrow phones, larger display size). One
@@ -257,6 +284,9 @@ private fun WeekStrip(now: Date, dayOffset: Int, onSelect: (Int) -> Unit) {
                 Calendar.getInstance().apply { time = now; add(Calendar.DAY_OF_YEAR, offset) }
             }
             val selected = offset == dayOffset
+            val complete = isComplete(date.time)
+            val allFive = stringResource(R.string.plog_all_five)
+            val dotColor = if (selected) NoorColor.bgPrimary else NoorColor.accentPrimary
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
@@ -266,6 +296,13 @@ private fun WeekStrip(now: Date, dayOffset: Int, onSelect: (Int) -> Unit) {
                         if (selected) NoorColor.accentPrimary else NoorColor.bgPrimary,
                         RoundedCornerShape(12.dp))
                     .selectable(selected = selected, onClick = { onSelect(offset) })
+                    .semantics { if (complete) stateDescription = allFive }
+                    // Completion mark (5/5 prayed) drawn into the chip's
+                    // bottom padding, so the strip's layout is unchanged.
+                    .drawBehind {
+                        if (complete) drawCircle(dotColor, radius = 2.dp.toPx(),
+                            center = Offset(size.width / 2f, size.height - 4.dp.toPx()))
+                    }
                     .heightIn(min = 48.dp)
                     .padding(vertical = 8.dp, horizontal = 3.dp)
             ) {
@@ -306,6 +343,9 @@ private fun TimelineRow(
     bellOn: Boolean,
     onBell: () -> Unit,
     isSunrise: Boolean = false,
+    markIndex: Int = -1,
+    started: Boolean = false,
+    dayKey: String = "",
 ) {
     Column {
         HorizontalDivider(color = NoorColor.inkSecondary.copy(alpha = 0.15f))
@@ -341,7 +381,74 @@ private fun TimelineRow(
                  modifier = Modifier.weight(1f))
             Text(timeString, fontSize = 15.sp,
                  color = NoorColor.inkSecondary.copy(alpha = if (passed) 0.6f else 1f))
+            // Today's fard rows only: tap toggles prayed / not marked;
+            // long-press (and TalkBack actions) offer Prayed / Missed / Clear.
+            if (markIndex >= 0) {
+                PrayerMarkControl(entry.displayName(), markIndex, dayKey, started)
+            }
             BellToggle(on = bellOn, prayerName = entry.displayName(), onClick = onBell)
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PrayerMarkControl(prayerName: String, index: Int, dayKey: String, started: Boolean) {
+    val context = LocalContext.current
+    val mark = PrayerLogStore.data.mark(index, dayKey)
+    var menu by remember { mutableStateOf(false) }
+    val prayed = stringResource(R.string.plog_prayed)
+    val missed = stringResource(R.string.plog_missed)
+    val clear = stringResource(R.string.plog_clear)
+    val statusLabel = stringResource(R.string.plog_status)
+    val state = stringResource(when (mark) {
+        PrayerMark.UNMARKED -> R.string.plog_not_marked
+        PrayerMark.PRAYED -> R.string.plog_prayed
+        PrayerMark.MISSED -> R.string.plog_missed
+    })
+    fun set(value: PrayerMark) { if (started) PrayerLogStore.set(context, value, index, dayKey) }
+    Box {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .combinedClickable(
+                    enabled = started, role = Role.Button,
+                    onLongClickLabel = "$prayed / $missed / $clear",
+                    onLongClick = { menu = true },
+                    onClick = { set(if (mark == PrayerMark.PRAYED) PrayerMark.UNMARKED else PrayerMark.PRAYED) })
+                .semantics {
+                    contentDescription = "$statusLabel: $prayerName"
+                    stateDescription = state
+                    customActions = listOf(
+                        CustomAccessibilityAction(prayed) { set(PrayerMark.PRAYED); true },
+                        CustomAccessibilityAction(missed) { set(PrayerMark.MISSED); true },
+                        CustomAccessibilityAction(clear) { set(PrayerMark.UNMARKED); true })
+                }
+        ) {
+            val alpha = if (started) 1f else 0.35f
+            when (mark) {
+                PrayerMark.PRAYED -> Box(Modifier.size(22.dp)
+                    .background(NoorColor.accentPrimary.copy(alpha = alpha), CircleShape),
+                    contentAlignment = Alignment.Center) {
+                    Icon(painterResource(R.drawable.ic_check), contentDescription = null,
+                         tint = NoorColor.bgPrimary, modifier = Modifier.size(13.dp))
+                }
+                PrayerMark.MISSED -> Box(Modifier.size(22.dp)
+                    .background(NoorColor.accentGold.copy(alpha = 0.8f * alpha), CircleShape),
+                    contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(width = 10.dp, height = 2.dp)
+                        .background(NoorColor.bgPrimary, RoundedCornerShape(1.dp)))
+                }
+                PrayerMark.UNMARKED -> Box(Modifier.size(22.dp)
+                    .border(1.5.dp, NoorColor.inkSecondary.copy(alpha = 0.5f * alpha), CircleShape))
+            }
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(text = { Text(prayed) }, onClick = { set(PrayerMark.PRAYED); menu = false })
+            DropdownMenuItem(text = { Text(missed) }, onClick = { set(PrayerMark.MISSED); menu = false })
+            DropdownMenuItem(text = { Text(clear) }, onClick = { set(PrayerMark.UNMARKED); menu = false })
         }
     }
 }

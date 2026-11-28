@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer log + qada counter. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plog_title">سجل الصلوات</string>
+    <string name="plog_row_subtitle">صلواتك وعدّاد القضاء</string>
+    <string name="plog_prayed">صلّيت</string>
+    <string name="plog_missed">فاتت</string>
+    <string name="plog_not_marked">غير محددة</string>
+    <string name="plog_clear">مسح</string>
+    <string name="plog_status">حالة الصلاة</string>
+    <string name="plog_all_five">صُلّيت الصلوات الخمس</string>
+    <string name="plog_stat_title">أيام صُلّيت فيها الصلوات الخمس</string>
+    <string name="plog_this_week">هذا الأسبوع</string>
+    <string name="plog_this_month">هذا الشهر</string>
+    <string name="plog_qada_title">الصلوات الفائتة (القضاء)</string>
+    <string name="plog_made_up_one">قضيتُ واحدة</string>
+    <string name="plog_edit_counts">تعديل الأعداد</string>
+    <string name="plog_note">تُحتسب فقط الصلوات التي تحددها بنفسك. اضغط على يوم لإضافة صلواته أو تعديلها.</string>
+    <string name="plog_counts_footer">حدّد عدد ما بقي عليك من كل صلاة، بما في ذلك ما قبل استخدام نور.</string>
+    <string name="plog_n_of_5">%1$s من 5 صُلّيت</string>
+    <string name="plog_to_make_up">%1$s للقضاء</string>
+    <string name="plog_today_prayers">صلوات اليوم</string>
+    <string name="plog_increase">زيادة</string>
+    <string name="plog_decrease">إنقاص</string>
+</resources>

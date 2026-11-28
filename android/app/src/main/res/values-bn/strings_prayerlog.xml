@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer log + qada counter. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plog_title">নামাজের লগ</string>
+    <string name="plog_row_subtitle">আপনার নামাজ ও কাযার হিসাব</string>
+    <string name="plog_prayed">পড়েছি</string>
+    <string name="plog_missed">ছুটে গেছে</string>
+    <string name="plog_not_marked">চিহ্নিত নয়</string>
+    <string name="plog_clear">মুছুন</string>
+    <string name="plog_status">নামাজের অবস্থা</string>
+    <string name="plog_all_five">পাঁচ ওয়াক্তই পড়া হয়েছে</string>
+    <string name="plog_stat_title">যেসব দিনে পাঁচ ওয়াক্তই পড়া হয়েছে</string>
+    <string name="plog_this_week">এই সপ্তাহ</string>
+    <string name="plog_this_month">এই মাস</string>
+    <string name="plog_qada_title">কাযা নামাজ</string>
+    <string name="plog_made_up_one">একটি কাযা আদায় করেছি</string>
+    <string name="plog_edit_counts">সংখ্যা সম্পাদনা</string>
+    <string name="plog_note">শুধু আপনার চিহ্নিত নামাজগুলোই গণনা হয়। কোনো দিনে ট্যাপ করে নামাজ যোগ বা পরিবর্তন করুন।</string>
+    <string name="plog_counts_footer">প্রতিটি নামাজের কতটি এখনও বাকি তা ঠিক করুন, নূর ব্যবহারের আগেরগুলোসহ।</string>
+    <string name="plog_n_of_5">৫টির মধ্যে %1$sটি পড়া হয়েছে</string>
+    <string name="plog_to_make_up">%1$s টি কাযা বাকি</string>
+    <string name="plog_today_prayers">আজকের নামাজ</string>
+    <string name="plog_increase">বাড়ান</string>
+    <string name="plog_decrease">কমান</string>
+</resources>

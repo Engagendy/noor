@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer log + qada counter. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plog_title">Catatan solat</string>
+    <string name="plog_row_subtitle">Solat anda dan bilangan qada</string>
+    <string name="plog_prayed">Sudah solat</string>
+    <string name="plog_missed">Terlepas</string>
+    <string name="plog_not_marked">Belum ditanda</string>
+    <string name="plog_clear">Padam</string>
+    <string name="plog_status">Status solat</string>
+    <string name="plog_all_five">Kelima-lima solat dilaksanakan</string>
+    <string name="plog_stat_title">Hari dengan kelima-lima solat</string>
+    <string name="plog_this_week">Minggu ini</string>
+    <string name="plog_this_month">Bulan ini</string>
+    <string name="plog_qada_title">Solat qada</string>
+    <string name="plog_made_up_one">Sudah qada satu</string>
+    <string name="plog_edit_counts">Ubah bilangan</string>
+    <string name="plog_note">Hanya solat yang anda tanda dikira. Ketik pada sesuatu hari untuk menambah atau mengubah solatnya.</string>
+    <string name="plog_counts_footer">Tetapkan bilangan setiap solat yang masih perlu diqada, termasuk sebelum menggunakan Noor.</string>
+    <string name="plog_n_of_5">%1$s daripada 5 sudah solat</string>
+    <string name="plog_to_make_up">%1$s untuk diqada</string>
+    <string name="plog_today_prayers">Solat hari ini</string>
+    <string name="plog_increase">Tambah</string>
+    <string name="plog_decrease">Kurangkan</string>
+</resources>

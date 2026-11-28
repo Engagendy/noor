@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer log + qada counter. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plog_title">نماز کا اندراج</string>
+    <string name="plog_row_subtitle">آپ کی نمازیں اور قضا کی گنتی</string>
+    <string name="plog_prayed">ادا کی</string>
+    <string name="plog_missed">رہ گئی</string>
+    <string name="plog_not_marked">نشان زد نہیں</string>
+    <string name="plog_clear">صاف کریں</string>
+    <string name="plog_status">نماز کی کیفیت</string>
+    <string name="plog_all_five">پانچوں نمازیں ادا کیں</string>
+    <string name="plog_stat_title">وہ دن جن میں پانچوں نمازیں ادا ہوئیں</string>
+    <string name="plog_this_week">اس ہفتے</string>
+    <string name="plog_this_month">اس مہینے</string>
+    <string name="plog_qada_title">قضا نمازیں</string>
+    <string name="plog_made_up_one">ایک قضا ادا کی</string>
+    <string name="plog_edit_counts">گنتی تبدیل کریں</string>
+    <string name="plog_note">صرف وہی نمازیں شمار ہوتی ہیں جو آپ نشان زد کریں۔ کسی دن کو چھو کر اس کی نمازیں شامل یا تبدیل کریں۔</string>
+    <string name="plog_counts_footer">ہر نماز کی کتنی قضا باقی ہے طے کریں، نور استعمال کرنے سے پہلے کی بھی۔</string>
+    <string name="plog_n_of_5">5 میں سے %1$s ادا کی گئیں</string>
+    <string name="plog_to_make_up">%1$s قضا باقی</string>
+    <string name="plog_today_prayers">آج کی نمازیں</string>
+    <string name="plog_increase">بڑھائیں</string>
+    <string name="plog_decrease">گھٹائیں</string>
+</resources>

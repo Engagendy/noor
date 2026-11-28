@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer log + qada counter. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plog_title">Registro de oración</string>
+    <string name="plog_row_subtitle">Tus oraciones y las pendientes por recuperar</string>
+    <string name="plog_prayed">Orado</string>
+    <string name="plog_missed">Perdida</string>
+    <string name="plog_not_marked">Sin marcar</string>
+    <string name="plog_clear">Borrar</string>
+    <string name="plog_status">Estado de la oración</string>
+    <string name="plog_all_five">Las cinco oraciones realizadas</string>
+    <string name="plog_stat_title">Días con las cinco oraciones</string>
+    <string name="plog_this_week">Esta semana</string>
+    <string name="plog_this_month">Este mes</string>
+    <string name="plog_qada_title">Oraciones por recuperar (qada)</string>
+    <string name="plog_made_up_one">Recuperé una</string>
+    <string name="plog_edit_counts">Editar cantidades</string>
+    <string name="plog_note">Solo se cuentan las oraciones que marcas. Toca un día para añadir o cambiar sus oraciones.</string>
+    <string name="plog_counts_footer">Indica cuántas de cada oración aún debes, incluidas las de antes de usar Noor.</string>
+    <string name="plog_n_of_5">%1$s de 5 oradas</string>
+    <string name="plog_to_make_up">%1$s por recuperar</string>
+    <string name="plog_today_prayers">Oraciones de hoy</string>
+    <string name="plog_increase">Aumentar</string>
+    <string name="plog_decrease">Disminuir</string>
+</resources>

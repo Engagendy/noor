@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer log + qada counter. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plog_title">Prayer log</string>
+    <string name="plog_row_subtitle">Your prayers and make-up counts</string>
+    <string name="plog_prayed">Prayed</string>
+    <string name="plog_missed">Missed</string>
+    <string name="plog_not_marked">Not marked</string>
+    <string name="plog_clear">Clear</string>
+    <string name="plog_status">Prayer status</string>
+    <string name="plog_all_five">All five prayed</string>
+    <string name="plog_stat_title">Days with all five prayed</string>
+    <string name="plog_this_week">This week</string>
+    <string name="plog_this_month">This month</string>
+    <string name="plog_qada_title">Make-up prayers (qada)</string>
+    <string name="plog_made_up_one">Made up one</string>
+    <string name="plog_edit_counts">Edit counts</string>
+    <string name="plog_note">Only prayers you mark are counted. Tap a day to add or change its prayers.</string>
+    <string name="plog_counts_footer">Set how many of each prayer you still owe, including from before using Noor.</string>
+    <string name="plog_n_of_5">%1$s of 5 prayed</string>
+    <string name="plog_to_make_up">%1$s to make up</string>
+    <string name="plog_today_prayers">Today\'s prayers</string>
+    <string name="plog_increase">Increase</string>
+    <string name="plog_decrease">Decrease</string>
+</resources>

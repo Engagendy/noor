@@ -128,6 +128,7 @@ class MainActivity : AppCompatActivity() {
         // kids mode, so only a fresh launch may ask "Who is reading?".
         KidsStore.load(this, freshLaunch = savedInstanceState == null)
         AthkarFavorites.load(this)
+        PrayerLogStore.load(this)
         val onboarded = KhatmahPlan.prefs(this).getBoolean("onboarding.done", false)
         if (onboarded) {
             requestNotificationPermission()

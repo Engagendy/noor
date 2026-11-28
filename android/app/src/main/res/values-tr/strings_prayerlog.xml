@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer log + qada counter. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plog_title">Namaz kaydı</string>
+    <string name="plog_row_subtitle">Namazlarınız ve kaza sayıları</string>
+    <string name="plog_prayed">Kılındı</string>
+    <string name="plog_missed">Kaçırıldı</string>
+    <string name="plog_not_marked">İşaretlenmedi</string>
+    <string name="plog_clear">Temizle</string>
+    <string name="plog_status">Namaz durumu</string>
+    <string name="plog_all_five">Beş vakit kılındı</string>
+    <string name="plog_stat_title">Beş vaktin kılındığı günler</string>
+    <string name="plog_this_week">Bu hafta</string>
+    <string name="plog_this_month">Bu ay</string>
+    <string name="plog_qada_title">Kaza namazları</string>
+    <string name="plog_made_up_one">Birini kaza ettim</string>
+    <string name="plog_edit_counts">Sayıları düzenle</string>
+    <string name="plog_note">Yalnızca işaretlediğiniz namazlar sayılır. Bir güne dokunarak namazlarını ekleyin veya değiştirin.</string>
+    <string name="plog_counts_footer">Her namazdan kaç kazanız olduğunu belirleyin; Noor\'u kullanmadan öncekiler dahil.</string>
+    <string name="plog_n_of_5">5 vakitten %1$s kılındı</string>
+    <string name="plog_to_make_up">%1$s kaza</string>
+    <string name="plog_today_prayers">Bugünün namazları</string>
+    <string name="plog_increase">Artır</string>
+    <string name="plog_decrease">Azalt</string>
+</resources>

@@ -123,6 +123,7 @@ fun TodayScreen(
             onSettings = { showSettings = true })
         NextPrayerHero(entries = entries, now = now, city = prayerPrefs.location,
                        openPrayer = openPrayer)
+        if (entries.isNotEmpty()) TodayPrayerDots(now = now, openPrayer = openPrayer)
         JumuahCard(now = now, openKahf = { openSurah(18) })
         ContinueReadingCard(openResume)
         ContinueListeningCard()
@@ -231,6 +232,28 @@ private fun TodayHeader(now: Date, onCalendar: () -> Unit, onSettings: () -> Uni
 }
 
 // MARK: - Next-prayer hero
+
+/// Quiet five-dot row for today's marked prayers; opens the Prayer tab.
+@Composable
+private fun TodayPrayerDots(now: Date, openPrayer: () -> Unit) {
+    val marks = PrayerLogStore.data.marks(PrayerLogData.dayKey(now))
+    val prayed = marks.count { it == PrayerMark.PRAYED }
+    val label = stringResource(R.string.plog_today_prayers)
+    val value = stringResource(R.string.plog_n_of_5, prayed.localizedDigits())
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(top = 4.dp)
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, onClick = openPrayer)
+            .padding(horizontal = 4.dp)
+            .semantics { contentDescription = "$label: $value" }
+    ) {
+        PrayerDotsRow(marks, size = 10.dp, spacing = 8.dp)
+    }
+}
 
 /// Green hero: next prayer name + time, big countdown, five progress
 /// capsules with the prayer names under them — per the iOS hero.

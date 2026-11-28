@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer log + qada counter. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plog_title">Journal des prières</string>
+    <string name="plog_row_subtitle">Vos prières et le décompte des rattrapages</string>
+    <string name="plog_prayed">Priée</string>
+    <string name="plog_missed">Manquée</string>
+    <string name="plog_not_marked">Non marquée</string>
+    <string name="plog_clear">Effacer</string>
+    <string name="plog_status">État de la prière</string>
+    <string name="plog_all_five">Les cinq prières faites</string>
+    <string name="plog_stat_title">Jours avec les cinq prières</string>
+    <string name="plog_this_week">Cette semaine</string>
+    <string name="plog_this_month">Ce mois-ci</string>
+    <string name="plog_qada_title">Prières à rattraper (qada)</string>
+    <string name="plog_made_up_one">J\'en ai rattrapé une</string>
+    <string name="plog_edit_counts">Modifier les nombres</string>
+    <string name="plog_note">Seules les prières que vous marquez sont comptées. Touchez un jour pour ajouter ou modifier ses prières.</string>
+    <string name="plog_counts_footer">Indiquez combien de chaque prière il vous reste à rattraper, y compris avant d\'utiliser Noor.</string>
+    <string name="plog_n_of_5">%1$s sur 5 priées</string>
+    <string name="plog_to_make_up">%1$s à rattraper</string>
+    <string name="plog_today_prayers">Prières du jour</string>
+    <string name="plog_increase">Augmenter</string>
+    <string name="plog_decrease">Diminuer</string>
+</resources>
