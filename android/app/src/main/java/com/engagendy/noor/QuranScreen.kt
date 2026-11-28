@@ -186,6 +186,15 @@ fun QuranScreen(
     }
     // The hifz tracker (memorization): same handled-serial pattern.
     var showHifz by rememberSaveable { mutableStateOf(false) }
+    // A reader request (deep link, search result, Today card, "Go to ayah")
+    // must win over an open Hifz or Learn screen: they are drawn in front of
+    // the reader, so without this the reader opened invisibly behind them.
+    var overlayRequest by rememberSaveable { mutableStateOf(requestSerial) }
+    if (overlayRequest != requestSerial) {
+        overlayRequest = requestSerial
+        showHifz = false
+        showLearn = false
+    }
     // "Go to ayah" from the similar-ayat sheet (reader or hifz review): the
     // existing open routing — close whatever is open, reopen at the ayah.
     fun goToAyah(surahId: Int, ayah: Int) {
