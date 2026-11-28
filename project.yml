@@ -66,6 +66,7 @@ targets:
       base:
         SWIFT_VERSION: 5.10
         GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: 7JM77223V5
         TEST_TARGET_NAME: Noor
 
   NoorTests:
@@ -79,6 +80,7 @@ targets:
       base:
         SWIFT_VERSION: 5.10
         GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: 7JM77223V5
 
   NoorWidgets:
     type: app-extension
