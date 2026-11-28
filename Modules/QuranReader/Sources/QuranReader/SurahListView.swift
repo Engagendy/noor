@@ -56,6 +56,8 @@ public struct SurahListView: View {
     /// Opens the learning area (matns + tajweed guide). The app layer owns
     /// the destination — QuranReader must not import another feature module.
     let onOpenLearn: (() -> Void)?
+    /// Opens the memorization tracker (app layer owns the destination).
+    let onOpenHifz: (() -> Void)?
 
     /// Screenshot/UI-test hook: NOOR_SEARCH=<query> opens with the field filled.
     @State private var searchText = ProcessInfo.processInfo.environment["NOOR_SEARCH"] ?? ""
@@ -80,8 +82,10 @@ public struct SurahListView: View {
         bookmarks: [BookmarkRef] = [],
         onRemoveBookmark: ((BookmarkRef) -> Void)? = nil,
         bookmarkActions: BookmarkActions? = nil,
-        onOpenLearn: (() -> Void)? = nil
+        onOpenLearn: (() -> Void)? = nil,
+        onOpenHifz: (() -> Void)? = nil
     ) {
+        self.onOpenHifz = onOpenHifz
         self.surahs = surahs
         self.structure = structure
         _selection = selection
@@ -197,6 +201,26 @@ public struct SurahListView: View {
                 // *index of the mushaf* (Surah / Juz / Bookmarks) and a
                 // "Learn" tab there would neither be an index nor survive
                 // the Arabic label widths.
+                if let onOpenHifz {
+                    Button(action: onOpenHifz) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "checkmark.seal")
+                                .font(.system(size: 13, weight: .semibold))
+                            Text("Hifz")
+                                .font(.noorScaled(14, weight: .semibold))
+                        }
+                        .foregroundStyle(NoorColor.accentPrimary)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 34)
+                        .background(
+                            Capsule().fill(NoorColor.accentPrimary.opacity(0.12)))
+                        .frame(minHeight: 44)
+                        .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Hifz")
+                    .accessibilityHint("Track what you have memorized and review it")
+                }
                 if let onOpenLearn {
                     Button(action: onOpenLearn) {
                         HStack(spacing: 6) {

@@ -231,6 +231,18 @@ class QuranDb private constructor(private val db: SQLiteDatabase) {
             }
         }
 
+    /// The 604 Madani page starting references (indexing metadata).
+    fun pageStarts(): List<DivisionStart> =
+        db.rawQuery(
+            "SELECT idx, surah_id, ayah FROM page_start ORDER BY idx", null
+        ).use { c ->
+            buildList {
+                while (c.moveToNext()) {
+                    add(DivisionStart(c.getInt(0), c.getInt(1), c.getInt(2)))
+                }
+            }
+        }
+
     /// The 240 hizb-quarter starting references (indexing metadata).
     fun quarterStarts(): List<DivisionStart> =
         db.rawQuery(

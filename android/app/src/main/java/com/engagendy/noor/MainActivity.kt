@@ -136,6 +136,8 @@ class MainActivity : AppCompatActivity() {
         KidsStore.load(this, freshLaunch = savedInstanceState == null)
         AthkarFavorites.load(this)
         PrayerLogStore.load(this)
+        // Hifz tracker: reads the Quran DB for page/juz geometry, so off-main.
+        Thread { HifzStore.load(applicationContext) }.start()
         val onboarded = KhatmahPlan.prefs(this).getBoolean("onboarding.done", false)
         if (onboarded) {
             requestNotificationPermission()
@@ -259,6 +261,7 @@ fun NoorApp(openRequest: OpenRequest? = null) {
     var searchHadithSerial by rememberSaveable { mutableStateOf(0) }
     var learnStart by androidx.compose.runtime.remember { mutableStateOf<LearnStart?>(null) }
     var learnSerial by rememberSaveable { mutableStateOf(0) }
+    var hifzSerial by rememberSaveable { mutableStateOf(0) }
     // Saved hadith place requested from Today / noor://hadith/continue; the
     // Hadith tab opens that book at that hadith (it re-checks the pack).
     var hadithResume by androidx.compose.runtime.remember { mutableStateOf<HadithResume?>(null) }
@@ -350,6 +353,7 @@ fun NoorApp(openRequest: OpenRequest? = null) {
                 val saved = HadithResume.load(KhatmahPlan.prefs(context))
                 if (saved != null) openHadithResume(saved) else tab = Tab.HADITH
             }
+            DeepLink.Hifz -> { hifzSerial++; tab = Tab.QURAN }
             DeepLink.LearnContinue -> {
                 val saved = MatnResume.load(KhatmahPlan.prefs(context))
                 val exists = saved != null && kotlinx.coroutines.withContext(
@@ -484,6 +488,7 @@ fun NoorApp(openRequest: OpenRequest? = null) {
                 openAthkar = { tab = Tab.ATHKAR },
                 openPrayer = { tab = Tab.PRAYER },
                 openSearch = { showSearch = true },
+                openHifz = { hifzSerial++; tab = Tab.QURAN },
                 openHadith = ::openHadithResume,
                 openMatn = ::openMatnResume)
             Tab.QURAN -> QuranScreen(modifier, mushafPage = mushafPage,
@@ -493,7 +498,8 @@ fun NoorApp(openRequest: OpenRequest? = null) {
                                      onMushafClosed = { mushafPage = 0 },
                                      onSurahClosed = { quranSurah = 0; quranAyah = 0 },
                                      learnStart = learnStart,
-                                     learnSerial = learnSerial)
+                                     learnSerial = learnSerial,
+                                     hifzSerial = hifzSerial)
             Tab.PRAYER -> PrayerScreen(modifier, openQibla = qiblaSerial != 0,
                                        onQiblaConsumed = { qiblaSerial = 0 })
             Tab.HADITH -> HadithScreen(modifier,

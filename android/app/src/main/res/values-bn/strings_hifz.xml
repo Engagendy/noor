@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hifz tracker. Same wording as the iOS catalog. -->
+<resources>
+    <string name="hifz_title">হিফজ</string>
+    <string name="hifz_hint">যা মুখস্থ করেছেন তা ট্র্যাক করুন ও পুনরায় পড়ুন</string>
+    <string name="hifz_mark">মুখস্থ হিসেবে চিহ্নিত করুন</string>
+    <string name="hifz_unmark">মুখস্থ চিহ্ন সরান</string>
+    <string name="hifz_up_to_here">এ পর্যন্ত মুখস্থ</string>
+    <string name="hifz_empty_title">এখনো কিছু মুখস্থ করা হয়নি</string>
+    <string name="hifz_empty_body">আয়াত শেখার সাথে সাথে চিহ্নিত করুন: রিডারে দীর্ঘ চাপ মেনু থেকে, অথবা নিচের কোনো সূরা থেকে।</string>
+    <string name="hifz_fraction">%1$d/%2$d</string>
+    <string name="hifz_total_label">%1$d/%2$d আয়াত মুখস্থ</string>
+    <string name="hifz_percent">কুরআনের %1$d%%</string>
+    <string name="hifz_juz_bar">পারা অনুযায়ী অগ্রগতি</string>
+    <string name="hifz_juz_bar_value">30টি পারার মধ্যে %1$dটিতে মুখস্থ আয়াত আছে</string>
+    <string name="hifz_none_due">আজ পুনরাবৃত্তির জন্য কিছু নেই।</string>
+    <string name="hifz_show_fewer">কম দেখান</string>
+    <string name="hifz_show_all">সব দেখান</string>
+    <string name="hifz_due_header">পুনরাবৃত্তির জন্য (%1$d)</string>
+    <string name="hifz_last_yesterday">সর্বশেষ পুনরাবৃত্তি: গতকাল</string>
+    <string name="hifz_last_days">সর্বশেষ পুনরাবৃত্তি: %1$d দিন আগে</string>
+    <string name="hifz_not_reviewed">এখনো পুনরাবৃত্তি করা হয়নি</string>
+    <string name="hifz_surah_a11y">%1$s, %2$d/%3$d আয়াত মুখস্থ</string>
+    <string name="hifz_mark_surah">পুরো সূরা মুখস্থ চিহ্নিত করুন</string>
+    <string name="hifz_choose_range">পরিসর বেছে নিন</string>
+    <string name="hifz_from">যে আয়াত থেকে</string>
+    <string name="hifz_to">যে আয়াত পর্যন্ত</string>
+    <string name="hifz_mark_range">পরিসর চিহ্নিত করুন</string>
+    <string name="hifz_unmark_range">পরিসরের চিহ্ন সরান</string>
+    <string name="hifz_clear_surah">এই সূরা মুছুন</string>
+    <string name="hifz_clear_confirm">এই সূরার অগ্রগতি মুছবেন?</string>
+    <string name="hifz_card_hidden">আয়াত %1$d, লুকানো</string>
+    <string name="hifz_tap_reveal">দেখাতে দুইবার ট্যাপ করুন</string>
+    <string name="hifz_tap_cover">ঢাকতে দুইবার ট্যাপ করুন</string>
+    <string name="hifz_reveal_all">সব দেখান</string>
+    <string name="hifz_cover_all">সব ঢাকুন</string>
+    <string name="hifz_finish">পুনরাবৃত্তি শেষ</string>
+    <string name="hifz_how_did_it_go">কেমন হলো?</string>
+    <string name="hifz_solid">দৃঢ়</string>
+    <string name="hifz_shaky">দ্বিধাগ্রস্ত</string>
+    <string name="hifz_forgot">ভুলে গেছি</string>
+    <string name="hifz_today_card">হিফজ পুনরাবৃত্তি: %1$dটি বাকি</string>
+    <string name="hifz_today_sub">আজ পুনরায় পড়ার পৃষ্ঠা</string>
+    <string name="backup_hifz_ayat">মুখস্থ আয়াত</string>
+    <string name="backup_hifz_included">আরও অন্তর্ভুক্ত: আপনার মুখস্থের অগ্রগতি (হিফজ) ও তার পুনরাবৃত্তির তারিখ।</string>
+</resources>

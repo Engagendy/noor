@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hifz tracker. Same wording as the iOS catalog. -->
+<resources>
+    <string name="hifz_title">حفظ</string>
+    <string name="hifz_hint">آنچه حفظ کرده‌اید را دنبال و مرور کنید</string>
+    <string name="hifz_mark">علامت‌گذاری به‌عنوان حفظ‌شده</string>
+    <string name="hifz_unmark">حذف علامت حفظ</string>
+    <string name="hifz_up_to_here">تا اینجا حفظ شده</string>
+    <string name="hifz_empty_title">هنوز چیزی حفظ نشده است</string>
+    <string name="hifz_empty_body">آیه‌ها را همین‌که حفظ کردید علامت بزنید: از منوی فشار طولانی در قرآن‌خوان یا از یکی از سوره‌های زیر.</string>
+    <string name="hifz_fraction">%1$d/%2$d</string>
+    <string name="hifz_total_label">%1$d از %2$d آیه حفظ شده</string>
+    <string name="hifz_percent">%1$d%% از قرآن</string>
+    <string name="hifz_juz_bar">پیشرفت به تفکیک جزء</string>
+    <string name="hifz_juz_bar_value">%1$d جزء از ۳۰ جزء دارای آیات حفظ‌شده است</string>
+    <string name="hifz_none_due">امروز چیزی برای مرور نیست.</string>
+    <string name="hifz_show_fewer">نمایش کمتر</string>
+    <string name="hifz_show_all">نمایش همه</string>
+    <string name="hifz_due_header">آماده مرور (%1$d)</string>
+    <string name="hifz_last_yesterday">آخرین مرور: دیروز</string>
+    <string name="hifz_last_days">آخرین مرور: %1$d روز پیش</string>
+    <string name="hifz_not_reviewed">هنوز مرور نشده</string>
+    <string name="hifz_surah_a11y">%1$s، %2$d از %3$d آیه حفظ شده</string>
+    <string name="hifz_mark_surah">علامت‌گذاری کل سوره</string>
+    <string name="hifz_choose_range">انتخاب محدوده</string>
+    <string name="hifz_from">از آیهٔ</string>
+    <string name="hifz_to">تا آیهٔ</string>
+    <string name="hifz_mark_range">علامت‌گذاری</string>
+    <string name="hifz_unmark_range">حذف علامت</string>
+    <string name="hifz_clear_surah">پاک‌کردن این سوره</string>
+    <string name="hifz_clear_confirm">پیشرفت این سوره پاک شود؟</string>
+    <string name="hifz_card_hidden">آیهٔ %1$d، پنهان</string>
+    <string name="hifz_tap_reveal">برای نمایش دوبار ضربه بزنید</string>
+    <string name="hifz_tap_cover">برای پوشاندن دوبار ضربه بزنید</string>
+    <string name="hifz_reveal_all">نمایش همه</string>
+    <string name="hifz_cover_all">پوشاندن همه</string>
+    <string name="hifz_finish">پایان مرور</string>
+    <string name="hifz_how_did_it_go">چطور بود؟</string>
+    <string name="hifz_solid">مسلط</string>
+    <string name="hifz_shaky">ناپایدار</string>
+    <string name="hifz_forgot">فراموش کردم</string>
+    <string name="hifz_today_card">مرور حفظ: %1$d مورد</string>
+    <string name="hifz_today_sub">صفحه‌هایی برای مرور امروز</string>
+    <string name="backup_hifz_ayat">آیات حفظ‌شده</string>
+    <string name="backup_hifz_included">همچنین شامل: پیشرفت حفظ شما و تاریخ‌های مرور آن.</string>
+</resources>

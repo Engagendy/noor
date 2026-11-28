@@ -57,6 +57,11 @@ struct MainTabView: View {
     @State private var searchModel: UniversalSearchModel?
     @State private var hadithOpenHit: HadithLibrary.SearchHit?
     @State private var quranOpenLearn: LearnRoute?
+    /// Open the hifz tracker (Today's review card, `noor://hifz`).
+    @State private var quranOpenHifz = false
+    /// The memorization tracker's one store (nil if the bundled database
+    /// could not be read, which hides every hifz entry point).
+    @State private var hifz = HifzStore.sharedInstance()
     /// Shared by the Learn hub and the one-search tafsir section, so the
     /// folded tafsir indexes (and pack downloads) are built once.
     @State private var learnSearch = LearnTafsirSearch()
@@ -224,7 +229,12 @@ struct MainTabView: View {
                     openMatn: { openMatnResume($0) },
                     openAthkar: { tab = .athkar },
                     openPrayer: { tab = .prayer },
-                    openSearch: { openSearch() })
+                    openSearch: { openSearch() },
+                    hifz: hifz,
+                    openHifz: {
+                        tab = .quran
+                        quranOpenHifz = true
+                    })
                     .safeAreaInset(edge: .bottom, spacing: 8) { globalPill }
             }
             .tabItem { Label("Today", systemImage: "sun.max") }
@@ -235,6 +245,8 @@ struct MainTabView: View {
                      openPageRequest: $quranOpenPage,
                      openTarget: $quranOpenTarget,
                      openLearn: $quranOpenLearn,
+                     openHifz: $quranOpenHifz,
+                     hifz: hifz,
                      learnSearch: learnSearch)
                 .tabItem { Label("Quran", systemImage: "book") }
                 .tag(Tab.quran)
@@ -407,6 +419,9 @@ struct MainTabView: View {
         case .hadith, .hadithDaily: tab = .hadith
         case .hadithContinue:
             if let saved = HadithResume.load() { openHadithResume(saved) } else { tab = .hadith }
+        case .hifz:
+            tab = .quran
+            quranOpenHifz = true
         case .learnContinue:
             if let saved = MatnResume.load() { openMatnResume(saved) } else {
                 tab = .quran
@@ -600,6 +615,9 @@ struct QuranTab: View {
     @Binding var openTarget: ReaderTarget?
     /// A Learn destination (matn line, tafsir entry) to push behind the hub.
     @Binding var openLearn: LearnRoute?
+    /// Push the hifz tracker (Today's review card, `noor://hifz`).
+    @Binding var openHifz: Bool
+    let hifz: HifzStore?
     /// Shared with the one-search screen — owned by `MainTabView`.
     let learnSearch: LearnTafsirSearch
 
@@ -617,6 +635,7 @@ struct QuranTab: View {
     /// Mac: the learning area is a sheet — the split view's detail pane
     /// belongs to the reader.
     @State private var showLearn = false
+    @State private var showHifz = false
     #endif
     /// Written by `SurahReaderView` as the user toggles the chrome.
     private let readerChrome = ReaderChrome.shared
@@ -651,7 +670,23 @@ struct QuranTab: View {
             deleteFolder: { library.deleteFolder($0) })
     }
 
-    private func listView(onLearn: @escaping () -> Void) -> some View {
+    /// Tracker rows for the reader's ayah actions.
+    private var hifzActions: HifzActions? {
+        guard let hifz else { return nil }
+        return HifzActions(
+            isMemorized: { hifz.state.isMemorized(surah: $0, ayah: $1) },
+            toggle: { hifz.toggle(surah: $0, ayah: $1) },
+            markUpTo: { hifz.mark(surah: $0, from: 1, to: $1) })
+    }
+
+    @ViewBuilder
+    private func hifzScreen() -> some View {
+        if let hifz {
+            HifzView(store: hifz, database: database, surahs: surahs)
+        }
+    }
+
+    private func listView(onLearn: @escaping () -> Void, onHifz: @escaping () -> Void) -> some View {
         SurahListView(
             surahs: surahs,
             structure: structure,
@@ -668,7 +703,8 @@ struct QuranTab: View {
                 library?.remove(BookmarkItem(surahId: ref.surahId, ayah: ref.ayah, createdAt: ref.createdAt))
             },
             bookmarkActions: bookmarkActions,
-            onOpenLearn: onLearn)
+            onOpenLearn: onLearn,
+            onOpenHifz: hifz == nil ? nil : onHifz)
             #if os(iOS)
             // Bars are declared per screen (stack-level modifiers don't
             // reach pushed destinations): index = own header + tabs.
@@ -699,6 +735,7 @@ struct QuranTab: View {
                     ($0.id, AyahMark(note: $0.note, highlight: $0.highlight, folder: $0.folder))
                 }, uniquingKeysWith: { first, _ in first }),
             markActions: bookmarkActions,
+            hifz: hifzActions,
             onExitReader: exit)
             .id("\(surahId)-\(ayah ?? 0)")
     }
@@ -720,11 +757,13 @@ struct QuranTab: View {
             // have stranded the reader. The stack keeps one code path,
             // one verified drawer edge, and a real way out.
             NavigationStack(path: $path) {
-                listView(onLearn: { path.append(LearnRoute.home) })
+                listView(onLearn: { path.append(LearnRoute.home) },
+                         onHifz: { path.append(HifzRoute.home) })
                     .navigationDestination(for: ReaderTarget.self) { target in
                         reader(surahId: target.surahId, ayah: target.ayah,
                                exit: { path = NavigationPath() })
                     }
+                    .navigationDestination(for: HifzRoute.self) { _ in hifzScreen() }
                     .learnDestinations { topic in tafsirScreen(topic) }
             }
             // On the STACK, not on its root: a pushed `LearnView` reads
@@ -767,11 +806,19 @@ struct QuranTab: View {
             consumeOpenRequest()
             if let auto = autoOpenSurah { open(auto, nil) }
             openLearnForScreenshots()
+            // Screenshot/UI-test hook: NOOR_HIFZ=1 (or review / surah:<id>,
+            // handled by HifzView) pushes the memorization tracker.
+            #if os(iOS)
+            if ProcessInfo.processInfo.environment["NOOR_HIFZ"] != nil, path.isEmpty, hifz != nil {
+                path.append(HifzRoute.home)
+            }
+            #endif
         }
         .onChange(of: openRequest) { _, _ in consumeOpenRequest() }
         .onChange(of: openPageRequest) { _, _ in consumeOpenRequest() }
         .onChange(of: openTarget) { _, _ in consumeOpenRequest() }
         .onChange(of: openLearn) { _, _ in consumeOpenRequest() }
+        .onChange(of: openHifz) { _, _ in consumeOpenRequest() }
     }
 
     /// The Learn hub's tafsir destinations. They live in the Tafsir module
@@ -830,7 +877,15 @@ struct QuranTab: View {
     /// there is a real window title bar to toggle it from.
     private var splitView: some View {
         NavigationSplitView {
-            listView(onLearn: { showLearn = true })
+            listView(onLearn: { showLearn = true }, onHifz: { showHifz = true })
+                .sheet(isPresented: $showHifz) {
+                    NavigationStack { hifzScreen() }
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button("Done") { showHifz = false }
+                            }
+                        }
+                }
                 .sheet(isPresented: $showLearn) {
                     NavigationStack {
                         LearnView()
@@ -855,6 +910,16 @@ struct QuranTab: View {
 extension QuranTab {
     /// Today's Continue Reading card requests a direct open at the resume point.
     fileprivate func consumeOpenRequest() {
+        if openHifz {
+            openHifz = false
+            #if os(iOS)
+            path = NavigationPath()
+            path.append(HifzRoute.home)
+            #else
+            showHifz = true
+            #endif
+            return
+        }
         if let route = openLearn {
             openLearn = nil
             #if os(iOS)

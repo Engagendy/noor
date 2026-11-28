@@ -8,6 +8,7 @@ import Foundation
 ///     noor://athkar                   noor://athkar/tasbih
 ///     noor://hadith                   noor://hadith/daily   noor://hadith/continue
 ///     noor://learn/continue
+///     noor://hifz
 ///
 /// Pure value parsing — no UI, no database. Anything unknown or out of range
 /// parses to `nil` and is ignored by the caller.
@@ -24,6 +25,7 @@ enum DeepLink: Equatable {
     case hadithDaily
     case hadithContinue
     case learnContinue
+    case hifz
 
     static let scheme = "noor"
     static let surahRange = 1...114
@@ -51,6 +53,7 @@ enum DeepLink: Equatable {
             case ["continue"]: return .hadithContinue
             default: return nil
             }
+        case "hifz": return parts.isEmpty ? .hifz : nil
         case "learn":
             return parts == ["continue"] ? .learnContinue : nil
         case "quran":

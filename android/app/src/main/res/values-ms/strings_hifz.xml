@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hifz tracker. Same wording as the iOS catalog. -->
+<resources>
+    <string name="hifz_title">Hafazan</string>
+    <string name="hifz_hint">Jejaki hafazan anda dan ulang kaji</string>
+    <string name="hifz_mark">Tandakan sebagai dihafaz</string>
+    <string name="hifz_unmark">Buang tanda dihafaz</string>
+    <string name="hifz_up_to_here">Dihafaz sehingga di sini</string>
+    <string name="hifz_empty_title">Belum ada yang dihafaz</string>
+    <string name="hifz_empty_body">Tandakan ayat semasa anda menghafaznya: melalui menu tekan lama dalam pembaca, atau daripada surah di bawah.</string>
+    <string name="hifz_fraction">%1$d/%2$d</string>
+    <string name="hifz_total_label">%1$d daripada %2$d ayat dihafaz</string>
+    <string name="hifz_percent">%1$d%% daripada Al-Quran</string>
+    <string name="hifz_juz_bar">Kemajuan mengikut juz</string>
+    <string name="hifz_juz_bar_value">%1$d daripada 30 juz mempunyai ayat dihafaz</string>
+    <string name="hifz_none_due">Tiada apa-apa untuk diulang kaji hari ini.</string>
+    <string name="hifz_show_fewer">Tunjuk kurang</string>
+    <string name="hifz_show_all">Tunjuk semua</string>
+    <string name="hifz_due_header">Perlu diulang kaji (%1$d)</string>
+    <string name="hifz_last_yesterday">Kali terakhir diulang kaji: semalam</string>
+    <string name="hifz_last_days">Kali terakhir diulang kaji: %1$d hari lalu</string>
+    <string name="hifz_not_reviewed">Belum diulang kaji</string>
+    <string name="hifz_surah_a11y">%1$s, %2$d daripada %3$d ayat dihafaz</string>
+    <string name="hifz_mark_surah">Tandakan seluruh surah</string>
+    <string name="hifz_choose_range">Pilih julat</string>
+    <string name="hifz_from">Dari ayat</string>
+    <string name="hifz_to">Hingga ayat</string>
+    <string name="hifz_mark_range">Tandakan julat</string>
+    <string name="hifz_unmark_range">Buang tanda julat</string>
+    <string name="hifz_clear_surah">Kosongkan surah ini</string>
+    <string name="hifz_clear_confirm">Kosongkan kemajuan surah ini?</string>
+    <string name="hifz_card_hidden">Ayat %1$d, tersembunyi</string>
+    <string name="hifz_tap_reveal">Ketik dua kali untuk memaparkan</string>
+    <string name="hifz_tap_cover">Ketik dua kali untuk menutup</string>
+    <string name="hifz_reveal_all">Paparkan semua</string>
+    <string name="hifz_cover_all">Tutup semua</string>
+    <string name="hifz_finish">Selesai</string>
+    <string name="hifz_how_did_it_go">Bagaimana tadi?</string>
+    <string name="hifz_solid">Mantap</string>
+    <string name="hifz_shaky">Teragak-agak</string>
+    <string name="hifz_forgot">Terlupa</string>
+    <string name="hifz_today_card">Ulang kaji hafazan: %1$d</string>
+    <string name="hifz_today_sub">Halaman untuk diulang kaji hari ini</string>
+    <string name="backup_hifz_ayat">Ayat dihafaz</string>
+    <string name="backup_hifz_included">Turut disertakan: kemajuan hafazan (hifz) anda dan tarikh ulang kajinya.</string>
+</resources>

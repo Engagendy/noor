@@ -22,6 +22,9 @@ struct BackupApplier {
     var prayerLog: PrayerLogStore
     var athkar: AthkarFavorites
     var hadith: HadithBookmarks
+    /// The live hifz store; nil leaves the section out of exports and
+    /// ignores it on import (tests, previews).
+    var hifz: HifzStore?
     var defaults: UserDefaults = .standard
 
     // MARK: Export
@@ -35,6 +38,7 @@ struct BackupApplier {
         data.khatmah = KhatmahState.load(defaults)
         data.athkarFavorites = athkar.keys.sorted()
         data.hadithBookmarks = hadith.keys.sorted()
+        if let hifz, hifz.hasMemorized { data.hifz = hifz.state }
         return BackupFile(createdAt: Int(now.timeIntervalSince1970), platform: platform,
                           appVersion: appVersion, data: data)
     }
@@ -66,6 +70,10 @@ struct BackupApplier {
         }
         if let keys = incoming.hadithBookmarks {
             hadith.setKeys(mode == .replace ? Set(keys) : BackupMerge.union(hadith.keys, keys))
+        }
+        if let imported = incoming.hifz, let hifz {
+            hifz.replace(with: mode == .replace
+                ? imported : HifzState.merged(local: hifz.state, imported: imported, hifz.geometry))
         }
         NotificationCenter.default.post(name: .noorBackupRestored, object: nil)
     }
@@ -125,6 +133,7 @@ struct BackupSummary: Equatable {
     var hasKhatmah = false
     var athkarFavorites = 0
     var hadithBookmarks = 0
+    var hifzAyat = 0
     var skipped = 0
 
     init(_ file: BackupFile) {
@@ -144,11 +153,12 @@ struct BackupSummary: Equatable {
         hasKhatmah = data.khatmah != nil
         athkarFavorites = data.athkarFavorites?.count ?? 0
         hadithBookmarks = data.hadithBookmarks?.count ?? 0
+        hifzAyat = data.hifz?.memorizedCount ?? 0
     }
 
     /// Nothing the file carries could be imported.
     var isEmpty: Bool {
         bookmarks == 0 && folders == 0 && loggedDays == 0 && qadaOwed == 0 && !hasResume
-            && !hasKhatmah && athkarFavorites == 0 && hadithBookmarks == 0
+            && !hasKhatmah && athkarFavorites == 0 && hadithBookmarks == 0 && hifzAyat == 0
     }
 }

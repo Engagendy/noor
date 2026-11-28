@@ -13,6 +13,7 @@ import java.util.Locale
 ///     noor://athkar                   noor://athkar/tasbih
 ///     noor://hadith                   noor://hadith/daily   noor://hadith/continue
 ///     noor://learn/continue
+///     noor://hifz
 ///
 /// [parse] is pure string handling (no Android types) and returns null for
 /// anything unknown or out of range, which callers simply ignore.
@@ -29,6 +30,7 @@ sealed interface DeepLink {
     data object HadithDaily : DeepLink
     data object HadithContinue : DeepLink
     data object LearnContinue : DeepLink
+    data object Hifz : DeepLink
 
     companion object {
         const val SCHEME = "noor"
@@ -60,6 +62,7 @@ sealed interface DeepLink {
                     listOf("continue") -> HadithContinue
                     else -> null
                 }
+                "hifz" -> Hifz.takeIf { tail.isEmpty() }
                 "learn" -> LearnContinue.takeIf { tail == listOf("continue") }
                 "quran" -> parseQuran(tail, ayahCount)
                 else -> null

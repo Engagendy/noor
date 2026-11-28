@@ -45,6 +45,8 @@ struct BackupData: Equatable {
     var khatmah: KhatmahState?
     var athkarFavorites: [String]?
     var hadithBookmarks: [String]?
+    /// The hifz tracker (`hifz.v1`), carried as-is.
+    var hifz: HifzState?
 }
 
 /// Saved positions, each with the moment it was last used (epoch seconds).
@@ -140,6 +142,7 @@ extension BackupFile {
         }
         if let favorites = data.athkarFavorites { sections["athkarFavorites"] = favorites.sorted() }
         if let keys = data.hadithBookmarks { sections["hadithBookmarks"] = keys.sorted() }
+        if let hifz = data.hifz { sections["hifz"] = hifz.jsonObject() }
 
         let root: [String: Any] = [
             "format": Self.format, "version": Self.currentVersion,
@@ -217,6 +220,13 @@ extension BackupFile {
                 return HadithCollectionID(rawValue: collection) != nil
                     && !key[key.index(after: colon)...].isEmpty
             }
+        }
+        if let section = sections["hifz"], !(section is NSNull) {
+            guard let parsed = HifzState.parse(section, ayahCounts: ayahCounts) else {
+                throw BackupError.malformed("hifz")
+            }
+            out.hifz = parsed.state
+            skipped += parsed.dropped
         }
         return BackupFile(createdAt: createdAt, platform: platform, appVersion: appVersion,
                           data: out, skipped: skipped)

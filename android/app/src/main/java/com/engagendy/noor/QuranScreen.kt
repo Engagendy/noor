@@ -103,6 +103,8 @@ fun QuranScreen(
     /// One-search result inside the learning area; `learnSerial` bumps per tap.
     learnStart: LearnStart? = null,
     learnSerial: Int = 0,
+    /// Bumped by Today's review card and `noor://hifz`: opens the hifz screen.
+    hifzSerial: Int = 0,
 ) {
     val context = LocalContext.current
     val db = remember { QuranDb.get(context) }
@@ -178,6 +180,19 @@ fun QuranScreen(
             showLearn = true
             openSurah = null; openMushafAt = 0
         }
+    }
+    // The hifz tracker (memorization): same handled-serial pattern.
+    var showHifz by rememberSaveable { mutableStateOf(false) }
+    var handledHifz by rememberSaveable { mutableStateOf(hifzSerial) }
+    if (handledHifz != hifzSerial) {
+        handledHifz = hifzSerial
+        showHifz = true
+        showLearn = false
+        openSurah = null; openMushafAt = 0
+    }
+    if (showHifz) {
+        HifzScreen(onBack = { showHifz = false }, modifier = modifier)
+        return
     }
     if (showLearn) {
         androidx.compose.runtime.key(learnSerial) {
@@ -346,6 +361,20 @@ fun QuranScreen(
             // not a fourth segment: the segmented control below is an INDEX
             // of the mushaf (Surah / Juz / Bookmarks), and "Learn" is not an
             // index of anything.
+            Text(
+                stringResource(R.string.hifz_title),
+                fontSize = 14.sp,
+                color = NoorColor.accentPrimary,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(NoorColor.accentPrimary.copy(alpha = 0.12f))
+                    .clickable(onClickLabel = stringResource(R.string.hifz_hint)) {
+                        showHifz = true
+                    }
+                    .heightIn(min = 44.dp)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
+            )
             Text(
                 stringResource(R.string.learn_open),
                 fontSize = 14.sp,
@@ -1624,34 +1653,12 @@ private fun SurahPage(
                                     ayah = verse.ayah,
                                     fontSize = fontSize)
                             } else {
-                                Text(
-                                    buildAnnotatedString {
-                                        if (key in meta.quarterKeys) {
-                                            withStyle(SpanStyle(color = NoorColor.accentGold)) {
-                                                append("۞ ")
-                                            }
-                                        }
-                                        // Same basmala de-duplication as the flow
-                                        // layout (QuranDb KDoc).
-                                        append(body)
-                                        if (key in meta.sajdaKeys) {
-                                            withStyle(SpanStyle(color = NoorColor.accentGold)) {
-                                                append(" ۩")
-                                            }
-                                        }
-                                        withStyle(SpanStyle(
-                                            color = NoorColor.accentGold,
-                                            fontSize = (fontSize * 0.62f).sp)) {
-                                            append("  ⁧﴿${verse.ayah.arabicIndic()}﴾⁩")
-                                        }
-                                    },
-                                    fontFamily = QuranFont,
-                                    fontSize = fontSize.sp,
-                                    lineHeight = (fontSize * 2.2f).sp,
-                                    color = NoorColor.inkPrimary,
-                                    // RTL paragraph whatever the UI language: the
-                                    // ayah-number chip lands at the line end (left).
-                                    style = arabicText(),
+                                AyahFlowText(
+                                    text = ayahAnnotatedText(
+                                        body = body, ayah = verse.ayah,
+                                        quarter = key in meta.quarterKeys,
+                                        sajda = key in meta.sajdaKeys, fontSize = fontSize),
+                                    fontSize = fontSize,
                                     onTextLayout = { geometry.layouts[verse.ayah] = it; ayahLayout = it },
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -2077,6 +2084,45 @@ private fun SizeButton(symbol: String, description: String, onClick: () -> Unit)
     }
 }
 
+
+/// The ayah-by-ayah reader's text for ONE ayah: optional ۞, the body (the
+/// caller passes it already de-duplicated of the basmala), ۩ on sajdah ayat
+/// and the gold end marker. Shared by the reader and the hifz review so a
+/// revealed ayah can never drift from the reader's rendering.
+internal fun ayahAnnotatedText(
+    body: String, ayah: Int, quarter: Boolean, sajda: Boolean, fontSize: Float,
+): androidx.compose.ui.text.AnnotatedString = buildAnnotatedString {
+    if (quarter) {
+        withStyle(SpanStyle(color = NoorColor.accentGold)) { append("۞ ") }
+    }
+    append(body)
+    if (sajda) {
+        withStyle(SpanStyle(color = NoorColor.accentGold)) { append(" ۩") }
+    }
+    withStyle(SpanStyle(color = NoorColor.accentGold, fontSize = (fontSize * 0.62f).sp)) {
+        append("  \u2067\ufd3f${ayah.arabicIndic()}\ufd3e\u2069")
+    }
+}
+
+/// The Text the ayah-by-ayah reader draws an ayah with (Quran font, 2.2x
+/// line height, RTL paragraph whatever the UI language).
+@Composable
+internal fun AyahFlowText(
+    text: androidx.compose.ui.text.AnnotatedString,
+    fontSize: Float,
+    modifier: Modifier = Modifier,
+    onTextLayout: (TextLayoutResult) -> Unit = {},
+) {
+    Text(
+        text,
+        fontFamily = QuranFont,
+        fontSize = fontSize.sp,
+        lineHeight = (fontSize * 2.2f).sp,
+        color = NoorColor.inkPrimary,
+        style = arabicText(),
+        onTextLayout = onTextLayout,
+        modifier = modifier)
+}
 
 /// Hifz mode: hide an ayah until it is tapped. A real blur needs
 /// RenderEffect (API 31+); on older devices — minSdk here is 26 — the text

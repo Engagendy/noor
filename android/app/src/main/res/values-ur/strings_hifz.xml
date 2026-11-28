@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hifz tracker. Same wording as the iOS catalog. -->
+<resources>
+    <string name="hifz_title">حفظ</string>
+    <string name="hifz_hint">جو آپ نے حفظ کیا اسے ٹریک کریں اور دہرائیں</string>
+    <string name="hifz_mark">حفظ شدہ کے طور پر نشان زد کریں</string>
+    <string name="hifz_unmark">حفظ کا نشان ہٹائیں</string>
+    <string name="hifz_up_to_here">یہاں تک حفظ</string>
+    <string name="hifz_empty_title">ابھی تک کچھ حفظ نہیں کیا</string>
+    <string name="hifz_empty_body">آیات کو حفظ کرتے ہی نشان زد کریں: ریڈر میں دیر تک دبانے والے مینو سے، یا نیچے کسی سورت سے۔</string>
+    <string name="hifz_fraction">%1$d/%2$d</string>
+    <string name="hifz_total_label">%1$d از %2$d آیات حفظ</string>
+    <string name="hifz_percent">قرآن کا %1$d%%</string>
+    <string name="hifz_juz_bar">پارہ وار پیش رفت</string>
+    <string name="hifz_juz_bar_value">30 میں سے %1$d پاروں میں حفظ شدہ آیات ہیں</string>
+    <string name="hifz_none_due">آج دہرانے کے لیے کچھ نہیں۔</string>
+    <string name="hifz_show_fewer">کم دکھائیں</string>
+    <string name="hifz_show_all">سب دکھائیں</string>
+    <string name="hifz_due_header">دہرانے کے لیے (%1$d)</string>
+    <string name="hifz_last_yesterday">آخری بار دہرایا: کل</string>
+    <string name="hifz_last_days">آخری بار دہرایا: %1$d دن پہلے</string>
+    <string name="hifz_not_reviewed">ابھی دہرایا نہیں</string>
+    <string name="hifz_surah_a11y">%1$s، %2$d از %3$d آیات حفظ</string>
+    <string name="hifz_mark_surah">پوری سورت نشان زد کریں</string>
+    <string name="hifz_choose_range">حد منتخب کریں</string>
+    <string name="hifz_from">آیت سے</string>
+    <string name="hifz_to">آیت تک</string>
+    <string name="hifz_mark_range">حد نشان زد کریں</string>
+    <string name="hifz_unmark_range">نشان ہٹائیں</string>
+    <string name="hifz_clear_surah">یہ سورت صاف کریں</string>
+    <string name="hifz_clear_confirm">اس سورت کی پیش رفت صاف کریں؟</string>
+    <string name="hifz_card_hidden">آیت %1$d، پوشیدہ</string>
+    <string name="hifz_tap_reveal">دکھانے کے لیے دو بار ٹیپ کریں</string>
+    <string name="hifz_tap_cover">چھپانے کے لیے دو بار ٹیپ کریں</string>
+    <string name="hifz_reveal_all">سب دکھائیں</string>
+    <string name="hifz_cover_all">سب چھپائیں</string>
+    <string name="hifz_finish">مکمل کریں</string>
+    <string name="hifz_how_did_it_go">کیسا رہا؟</string>
+    <string name="hifz_solid">پختہ</string>
+    <string name="hifz_shaky">کمزور</string>
+    <string name="hifz_forgot">بھول گیا</string>
+    <string name="hifz_today_card">حفظ کی دہرائی: %1$d باقی</string>
+    <string name="hifz_today_sub">آج دہرانے کے صفحات</string>
+    <string name="backup_hifz_ayat">حفظ شدہ آیات</string>
+    <string name="backup_hifz_included">نیز شامل: آپ کی حفظ کی پیش رفت اور اس کی دہرائی کی تاریخیں۔</string>
+</resources>

@@ -20,6 +20,8 @@ struct AyahActionsSheet: View {
     /// `markActions` hides the three rows.
     var marks: [String: AyahMark] = [:]
     var markActions: BookmarkActions?
+    /// Memorization tracker rows. Nil hides them.
+    var hifz: HifzActions?
 
     @State private var picked: Verse?
     @State private var showNote = false
@@ -185,6 +187,20 @@ struct AyahActionsSheet: View {
                                          onPick: { markActions.setFolder(verse.surahId, verse.ayah, $0) },
                                          onCreate: markActions.createFolder)
                         }
+                }
+                if let hifz {
+                    let memorized = hifz.isMemorized(verse.surahId, verse.ayah)
+                    actionRow(memorized ? "Unmark as memorized" : "Mark as memorized",
+                              icon: memorized ? "checkmark.circle.fill" : "checkmark.circle",
+                              gold: memorized) {
+                        hifz.toggle(verse.surahId, verse.ayah)
+                    }
+                    if verse.ayah > 1 {
+                        actionRow("Memorized up to here", icon: "text.line.first.and.arrowtriangle.forward") {
+                            hifz.markUpTo(verse.surahId, verse.ayah)
+                            dismiss()
+                        }
+                    }
                 }
                 if let onPlaceMarker {
                     if markerKey == verse.surahId * 1000 + verse.ayah {

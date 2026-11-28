@@ -57,6 +57,9 @@ class ResumeStripTest {
     @Test fun deepLinks() {
         assertEquals(DeepLink.HadithContinue, DeepLink.parse("noor://hadith/continue"))
         assertEquals(DeepLink.LearnContinue, DeepLink.parse("noor://learn/continue"))
+        assertEquals(DeepLink.Hifz, DeepLink.parse("noor://hifz"))
+        assertEquals(DeepLink.Hifz, DeepLink.parse("NOOR://Hifz"))
+        assertNull(DeepLink.parse("noor://hifz/review"))
         assertNull(DeepLink.parse("noor://learn"))
         assertNull(DeepLink.parse("noor://learn/continue/x"))
     }

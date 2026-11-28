@@ -65,6 +65,8 @@ data class BackupData(
     val khatmah: KhatmahState? = null,
     val athkarFavorites: List<String>? = null,
     val hadithBookmarks: List<String>? = null,
+    /// The hifz tracker (`hifz.v1`), carried as-is.
+    val hifz: HifzState? = null,
 )
 
 class BackupFile(
@@ -146,6 +148,7 @@ class BackupFile(
             }
             file.data.athkarFavorites?.let { sections.put("athkarFavorites", JSONArray(it.sorted())) }
             file.data.hadithBookmarks?.let { sections.put("hadithBookmarks", JSONArray(it.sorted())) }
+            file.data.hifz?.let { sections.put("hifz", it.toJsonObject()) }
             return JSONObject()
                 .put("format", FORMAT).put("version", CURRENT_VERSION)
                 .put("createdAt", file.createdAt).put("platform", file.platform)
@@ -224,7 +227,13 @@ class BackupFile(
                     }
                 },
             )
-            return BackupFile(createdAt, platform, appVersion, data, skipped.n)
+            val hifz = obj("hifz")?.let { section ->
+                val parsed = HifzState.parse(section, ayahCounts)
+                    ?: throw BackupException(BackupException.Kind.MALFORMED, "hifz")
+                skipped.n += parsed.second
+                parsed.first
+            }
+            return BackupFile(createdAt, platform, appVersion, data.copy(hifz = hifz), skipped.n)
         }
     }
 }
@@ -476,6 +485,9 @@ private class Rules(private val ayahCounts: List<Int>) {
 
 /// Merge rules of an import — identical to iOS BackupMerge.
 object BackupMerge {
+    fun hifz(local: HifzState, imported: HifzState, geo: HifzGeometry): HifzState =
+        HifzState.merged(local, imported, geo)
+
     /// Union by (surah, ayah); on a conflict LOCAL wins except that each of
     /// its empty fields (note, highlight, folder) is filled from the
     /// imported one. Folders: union by case-insensitive name, local spelling
@@ -561,10 +573,11 @@ data class BackupSummary(
     val athkarFavorites: Int,
     val hadithBookmarks: Int,
     val skipped: Int,
+    val hifzAyat: Int = 0,
 ) {
     /// Nothing the file carries can be restored on this platform.
     val isEmpty: Boolean get() = bookmarks == 0 && folders == 0 && loggedDays == 0 && qadaOwed == 0 &&
-        !hasResume && !hasKhatmah && athkarFavorites == 0
+        !hasResume && !hasKhatmah && athkarFavorites == 0 && hifzAyat == 0
 
     companion object {
         fun of(file: BackupFile): BackupSummary {
@@ -581,7 +594,7 @@ data class BackupSummary(
                 hasKhatmah = d.khatmah != null,
                 athkarFavorites = d.athkarFavorites?.size ?: 0,
                 hadithBookmarks = d.hadithBookmarks?.size ?: 0,
-                skipped = file.skipped)
+                skipped = file.skipped, hifzAyat = d.hifz?.memorizedCount ?: 0)
         }
     }
 }
@@ -674,7 +687,8 @@ object BackupApplier {
                 bookmarks = BookmarkStore.data,
                 resume = resume.takeIf { !it.isEmpty },
                 khatmah = localKhatmah(context),
-                athkarFavorites = AthkarFavorites.keys.sorted()))
+                athkarFavorites = AthkarFavorites.keys.sorted(),
+                hifz = HifzStore.state.takeIf { HifzStore.geometry != null && !it.isEmpty }))
     }
 
     fun apply(context: android.content.Context, file: BackupFile, mode: BackupMode) {
@@ -695,6 +709,12 @@ object BackupApplier {
         }
         d.athkarFavorites?.let {
             AthkarFavorites.setAll(context, if (replace) it.toSet() else AthkarFavorites.keys + it)
+        }
+        d.hifz?.let { imported ->
+            HifzStore.geometry?.let { geo ->
+                HifzStore.replace(context,
+                    if (replace) imported else BackupMerge.hifz(HifzStore.state, imported, geo))
+            }
         }
         // hadithBookmarks: Android has no hadith-bookmark feature; ignored.
     }

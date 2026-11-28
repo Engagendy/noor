@@ -155,6 +155,22 @@ fun AyahActionsSheet(
                     caption = mark?.folder
                 ) { onDismiss(); onAddToFolder() }
             }
+            // Memorization tracker (the global HifzStore lives above this
+            // sheet, so its actions are safe after the self-dismiss).
+            if (HifzStore.geometry != null) {
+                val hifzContext = androidx.compose.ui.platform.LocalContext.current
+                val memorized = HifzStore.state.isMemorized(verse.surahId, verse.ayah)
+                ActionRow(
+                    stringResource(if (memorized) R.string.hifz_unmark else R.string.hifz_mark),
+                    icon = R.drawable.ic_check, gold = memorized
+                ) { HifzStore.toggle(hifzContext, verse.surahId, verse.ayah) }
+                if (verse.ayah > 1) {
+                    ActionRow(stringResource(R.string.hifz_up_to_here), icon = R.drawable.ic_check) {
+                        onDismiss()
+                        HifzStore.mark(hifzContext, verse.surahId, 1, verse.ayah)
+                    }
+                }
+            }
             when (markerHere) {
                 true -> ActionRow(stringResource(R.string.feat_marker_remove),
                                   icon = R.drawable.ic_flag_slash, gold = true) {

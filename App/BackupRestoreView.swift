@@ -51,7 +51,8 @@ final class BackupViewModel {
         // A fresh log store every time: it reads the stored value, so it
         // can never be stale next to the one the Prayer tab holds.
         BackupApplier(library: LibraryStore.sharedInstance, prayerLog: PrayerLogStore(),
-                      athkar: AthkarFavorites.shared, hadith: HadithBookmarks.shared)
+                      athkar: AthkarFavorites.shared, hadith: HadithBookmarks.shared,
+                      hifz: HifzStore.sharedInstance())
     }
 
     func makeDocument() -> BackupDocument? {
@@ -110,6 +111,7 @@ struct BackupRestoreView: View {
             Section {
                 Text("A backup is one file holding your own data. Save it anywhere, then open it in Noor on this device, a new one, or the other platform (iPhone and Android).")
                 Text("Included: bookmarks with their notes, folders and highlights; the prayer log and make-up counts; where you stopped reading, listening and in the hadith books; your khatmah plan; favourite athkar and saved hadith.")
+                Text("Also included: your memorization progress (hifz) and its review dates.")
                 Text("Not included: your location or city, notification settings, kids mode and its PIN, and downloaded content.")
                 Text("The file is not encrypted. Anyone who gets it can read your notes and prayer log, so keep it somewhere you trust. Noor never uploads it; it stays wherever you put it.")
             }
@@ -202,6 +204,7 @@ struct BackupRestoreView: View {
             if summary.qadaOwed > 0 { count("Prayers owed (qada)", summary.qadaOwed) }
             if summary.athkarFavorites > 0 { count("Favourite athkar", summary.athkarFavorites) }
             if summary.hadithBookmarks > 0 { count("Saved hadith", summary.hadithBookmarks) }
+            if summary.hifzAyat > 0 { count("Memorized ayat", summary.hifzAyat) }
             if summary.hasResume { Text("Reading, listening and hadith positions") }
             if summary.hasKhatmah { Text("Khatmah plan") }
             if summary.skipped > 0 {

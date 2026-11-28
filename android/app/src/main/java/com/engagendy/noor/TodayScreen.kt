@@ -88,6 +88,7 @@ fun TodayScreen(
     openSearch: () -> Unit = {},
     openHadith: (HadithResume) -> Unit = {},
     openMatn: (MatnResume) -> Unit = {},
+    openHifz: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -131,6 +132,7 @@ fun TodayScreen(
         if (entries.isNotEmpty()) TodayPrayerDots(now = now, openPrayer = openPrayer)
         JumuahCard(now = now, openKahf = { openSurah(18) })
         ContinueStrip(openResume, openHadith, openMatn)
+        HifzTodayCard(openHifz)
         KhatmahCard(openPage)
         DailyCarousel(
             now = now,

@@ -127,6 +127,7 @@ public struct SurahReaderView: View {
     /// Notes / highlights / folders, "surah:ayah" → mark.
     private let marks: [String: AyahMark]
     private let markActions: BookmarkActions?
+    private let hifz: HifzActions?
     /// Explicit way out for the drawer's "Back to Quran" row. The app layer
     /// pops its own navigation path here: with both bars hidden, SwiftUI's
     /// `dismiss()` does NOT pop this reader on iOS 26 (verified on the
@@ -146,8 +147,10 @@ public struct SurahReaderView: View {
         onToggleBookmark: ((Int, Int) -> Void)? = nil,
         marks: [String: AyahMark] = [:],
         markActions: BookmarkActions? = nil,
+        hifz: HifzActions? = nil,
         onExitReader: (() -> Void)? = nil
     ) {
+        self.hifz = hifz
         self.onExitReader = onExitReader
         self.layout = layout
         _viewModel = State(initialValue: SurahReaderViewModel(database: database, surahId: surahId))
@@ -618,7 +621,8 @@ public struct SurahReaderView: View {
                 },
                 onRemoveMarker: { markerRaw = "" },
                 marks: marks,
-                markActions: markActions)
+                markActions: markActions,
+                hifz: hifz)
                 .presentationDetents([.medium, .large])
                 .environment(\.locale, locale)
                 .environment(\.layoutDirection, appDirection)
@@ -1167,6 +1171,22 @@ public struct SurahReaderView: View {
             shareVerse = verse
         } label: {
             Label("Share", systemImage: "square.and.arrow.up")
+        }
+        if let hifz {
+            let memorized = hifz.isMemorized(verse.surahId, verse.ayah)
+            Button {
+                hifz.toggle(verse.surahId, verse.ayah)
+            } label: {
+                Label(memorized ? "Unmark as memorized" : "Mark as memorized",
+                      systemImage: memorized ? "checkmark.circle.fill" : "checkmark.circle")
+            }
+            if verse.ayah > 1 {
+                Button {
+                    hifz.markUpTo(verse.surahId, verse.ayah)
+                } label: {
+                    Label("Memorized up to here", systemImage: "text.line.first.and.arrowtriangle.forward")
+                }
+            }
         }
         if marker?.key == verse.surahId * 1000 + verse.ayah {
             Button {

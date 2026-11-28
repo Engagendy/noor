@@ -35,6 +35,10 @@ struct TodayView: View {
     var openPrayer: () -> Void = {}
     /// Opens the one-search screen (magnifier in the header).
     var openSearch: () -> Void = {}
+    /// The memorization tracker; the review card shows only when something
+    /// is memorized and at least one page is due.
+    var hifz: HifzStore?
+    var openHifz: () -> Void = {}
     @State private var athkar: [DhikrCategory] = []
     @State private var hadiths: [HadithItem] = []
     @State private var dailySahih: (hadith: LibraryHadith, collection: HadithCollectionID)?
@@ -317,6 +321,7 @@ struct TodayView: View {
             }
             jumuahCard(now: now)
             continueStrip
+            hifzCard
             khatmahCard(now: now)
             TabView(selection: $cardPage) {
                 carouselPage { dailyAyahCard(now: now) }.tag(0)
@@ -359,6 +364,7 @@ struct TodayView: View {
             // Full width: up to four cards side by side read better than
             // squeezed into the left column.
             continueStrip
+            hifzCard
             HStack(alignment: .top, spacing: 16) {
                 VStack(spacing: 16) {
                     if inRamadan(now) {
@@ -1075,6 +1081,24 @@ struct TodayView: View {
             }
             .buttonStyle(.plain)
             .noorCard()
+        }
+    }
+
+    // MARK: - Hifz review
+
+    /// One small card, only when the user has memorized something and some
+    /// page is due. Reads the observed store, never writes.
+    @ViewBuilder
+    private var hifzCard: some View {
+        if let hifz, hifz.hasMemorized {
+            let due = hifz.due().count
+            if due > 0 {
+                resumeCardShell(
+                    icon: "checkmark.seal", tint: NoorColor.accentPrimary,
+                    title: localizedName("Hifz review: \(due) due"),
+                    detail: localizedName("Pages to revisit today"),
+                    action: openHifz)
+            }
         }
     }
 

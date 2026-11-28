@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hifz tracker. Same wording as the iOS catalog. -->
+<resources>
+    <string name="hifz_title">Hifz</string>
+    <string name="hifz_hint">Track what you have memorized and review it</string>
+    <string name="hifz_mark">Mark as memorized</string>
+    <string name="hifz_unmark">Unmark as memorized</string>
+    <string name="hifz_up_to_here">Memorized up to here</string>
+    <string name="hifz_empty_title">Nothing memorized yet</string>
+    <string name="hifz_empty_body">Mark ayat as you learn them: from the long-press menu in the reader, or from a surah below.</string>
+    <string name="hifz_fraction">%1$d/%2$d</string>
+    <string name="hifz_total_label">%1$d of %2$d ayat memorized</string>
+    <string name="hifz_percent">%1$d%% of the Quran</string>
+    <string name="hifz_juz_bar">Progress by juz</string>
+    <string name="hifz_juz_bar_value">%1$d of 30 juz have memorized ayat</string>
+    <string name="hifz_none_due">Nothing is due for review today.</string>
+    <string name="hifz_show_fewer">Show fewer</string>
+    <string name="hifz_show_all">Show all</string>
+    <string name="hifz_due_header">Due for review (%1$d)</string>
+    <string name="hifz_last_yesterday">Last reviewed yesterday</string>
+    <string name="hifz_last_days">Last reviewed %1$d days ago</string>
+    <string name="hifz_not_reviewed">Not reviewed yet</string>
+    <string name="hifz_surah_a11y">%1$s, %2$d of %3$d ayat memorized</string>
+    <string name="hifz_mark_surah">Mark whole surah</string>
+    <string name="hifz_choose_range">Choose a range</string>
+    <string name="hifz_from">From ayah</string>
+    <string name="hifz_to">To ayah</string>
+    <string name="hifz_mark_range">Mark range</string>
+    <string name="hifz_unmark_range">Unmark range</string>
+    <string name="hifz_clear_surah">Clear this surah</string>
+    <string name="hifz_clear_confirm">Clear this surah\'s progress?</string>
+    <string name="hifz_card_hidden">Ayah %1$d, hidden</string>
+    <string name="hifz_tap_reveal">Double-tap to reveal</string>
+    <string name="hifz_tap_cover">Double-tap to cover</string>
+    <string name="hifz_reveal_all">Reveal all</string>
+    <string name="hifz_cover_all">Cover all</string>
+    <string name="hifz_finish">Finish review</string>
+    <string name="hifz_how_did_it_go">How did it go?</string>
+    <string name="hifz_solid">Solid</string>
+    <string name="hifz_shaky">Shaky</string>
+    <string name="hifz_forgot">Forgot</string>
+    <string name="hifz_today_card">Hifz review: %1$d due</string>
+    <string name="hifz_today_sub">Pages to revisit today</string>
+    <string name="backup_hifz_ayat">Memorized ayat</string>
+    <string name="backup_hifz_included">Also included: your memorization progress (hifz) and its review dates.</string>
+</resources>

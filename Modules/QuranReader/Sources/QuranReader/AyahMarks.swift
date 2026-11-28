@@ -16,6 +16,25 @@ public struct AyahMark: Hashable, Sendable {
     }
 }
 
+/// The hifz (memorization) tracker as the reader sees it: closures only, so
+/// QuranReader needs no knowledge of the store behind them (the app layer
+/// builds this). nil = the feature is off (previews, kids reader).
+public struct HifzActions {
+    public var isMemorized: (_ surahId: Int, _ ayah: Int) -> Bool
+    /// Marks the ayah, or unmarks it when it is already memorized.
+    public var toggle: (_ surahId: Int, _ ayah: Int) -> Void
+    /// Marks ayah 1 ... `ayah` of the surah.
+    public var markUpTo: (_ surahId: Int, _ ayah: Int) -> Void
+
+    public init(isMemorized: @escaping (Int, Int) -> Bool,
+                toggle: @escaping (Int, Int) -> Void,
+                markUpTo: @escaping (Int, Int) -> Void) {
+        self.isMemorized = isMemorized
+        self.toggle = toggle
+        self.markUpTo = markUpTo
+    }
+}
+
 /// Every way the reader and the bookmarks list can change a bookmark. Built
 /// by the app layer around the Library store; nil = the feature is off
 /// (previews, kids reader).
