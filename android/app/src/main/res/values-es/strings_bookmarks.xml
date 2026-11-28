@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bookmarks: notes, folders, highlights. Same wording as the iOS catalog. -->
+<resources>
+    <string name="bm_add_note">Añadir nota</string>
+    <string name="bm_edit_note">Editar nota</string>
+    <string name="bm_highlight">Resaltar</string>
+    <string name="bm_clear_highlight">Quitar resaltado</string>
+    <string name="bm_no_highlight">Sin resaltado</string>
+    <string name="bm_color_amber">Ámbar</string>
+    <string name="bm_color_rose">Rosa</string>
+    <string name="bm_color_sky">Celeste</string>
+    <string name="bm_color_violet">Violeta</string>
+    <string name="bm_add_to_folder">Añadir a una carpeta</string>
+    <string name="bm_no_folder">Sin carpeta</string>
+    <string name="bm_new_folder">Carpeta nueva</string>
+    <string name="bm_folder_name">Nombre de la carpeta</string>
+    <string name="bm_create">Crear</string>
+    <string name="bm_manage_folders">Gestionar carpetas</string>
+    <string name="bm_folders">Carpetas</string>
+    <string name="bm_rename_folder">Renombrar carpeta</string>
+    <string name="bm_delete_folder">Eliminar carpeta</string>
+    <string name="bm_delete_folder_q">¿Eliminar esta carpeta?</string>
+    <string name="bm_delete_folder_msg">Sus marcadores se conservan, solo que sin carpeta.</string>
+    <string name="bm_remove_q">¿Quitar este marcador?</string>
+    <string name="bm_remove_confirm">Quitar marcador y nota</string>
+    <string name="bm_remove_msg">La nota de esta aleya también se eliminará.</string>
+    <string name="bm_open_note">Abrir nota</string>
+    <string name="bm_move_to_folder">Mover a carpeta</string>
+    <string name="bm_no_match">Ningún marcador coincide</string>
+    <string name="bm_all">Todas</string>
+    <string name="bm_cancel">Cancelar</string>
+    <string name="bm_save">Guardar</string>
+    <string name="bm_delete">Eliminar</string>
+    <string name="bm_done">Hecho</string>
+    <string name="bm_rename">Renombrar</string>
+    <string name="bm_note">Nota</string>
+    <string name="bm_actions">Más acciones</string>
+</resources>

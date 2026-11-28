@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bookmarks: notes, folders, highlights. Same wording as the iOS catalog. -->
+<resources>
+    <string name="bm_add_note">Tambah catatan</string>
+    <string name="bm_edit_note">Ubah catatan</string>
+    <string name="bm_highlight">Sorot</string>
+    <string name="bm_clear_highlight">Hapus sorotan</string>
+    <string name="bm_no_highlight">Tanpa sorotan</string>
+    <string name="bm_color_amber">Kuning ambar</string>
+    <string name="bm_color_rose">Merah muda</string>
+    <string name="bm_color_sky">Biru langit</string>
+    <string name="bm_color_violet">Ungu</string>
+    <string name="bm_add_to_folder">Tambahkan ke folder</string>
+    <string name="bm_no_folder">Tanpa folder</string>
+    <string name="bm_new_folder">Folder baru</string>
+    <string name="bm_folder_name">Nama folder</string>
+    <string name="bm_create">Buat</string>
+    <string name="bm_manage_folders">Kelola folder</string>
+    <string name="bm_folders">Folder</string>
+    <string name="bm_rename_folder">Ganti nama folder</string>
+    <string name="bm_delete_folder">Hapus folder</string>
+    <string name="bm_delete_folder_q">Hapus folder ini?</string>
+    <string name="bm_delete_folder_msg">Markahnya tetap tersimpan, hanya tidak lagi berada di folder.</string>
+    <string name="bm_remove_q">Hapus markah ini?</string>
+    <string name="bm_remove_confirm">Hapus markah dan catatan</string>
+    <string name="bm_remove_msg">Catatan pada ayat ini juga akan dihapus.</string>
+    <string name="bm_open_note">Buka catatan</string>
+    <string name="bm_move_to_folder">Pindahkan ke folder</string>
+    <string name="bm_no_match">Tidak ada markah yang cocok</string>
+    <string name="bm_all">Semua</string>
+    <string name="bm_cancel">Batal</string>
+    <string name="bm_save">Simpan</string>
+    <string name="bm_delete">Hapus</string>
+    <string name="bm_done">Selesai</string>
+    <string name="bm_rename">Ganti nama</string>
+    <string name="bm_note">Catatan</string>
+    <string name="bm_actions">Tindakan lainnya</string>
+</resources>

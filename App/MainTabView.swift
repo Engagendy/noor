@@ -517,6 +517,19 @@ struct QuranTab: View {
         path.append(ReaderTarget(surahId: surahId, ayah: ayah))
     }
 
+    /// Notes / highlights / folders, wired to the Library store.
+    private var bookmarkActions: BookmarkActions? {
+        guard let library else { return nil }
+        return BookmarkActions(
+            folders: library.folders,
+            setNote: { library.setNote($2, surahId: $0, ayah: $1) },
+            setHighlight: { library.setHighlight($2, surahId: $0, ayah: $1) },
+            setFolder: { library.setFolder($2, surahId: $0, ayah: $1) },
+            createFolder: { library.createFolder($0) },
+            renameFolder: { library.renameFolder($0, to: $1) },
+            deleteFolder: { library.deleteFolder($0) })
+    }
+
     private func listView(onLearn: @escaping () -> Void) -> some View {
         SurahListView(
             surahs: surahs,
@@ -527,11 +540,13 @@ struct QuranTab: View {
                 (try? database.searchVerseResults(query)) ?? .empty
             },
             bookmarks: (library?.bookmarks ?? []).map {
-                BookmarkRef(surahId: $0.surahId, ayah: $0.ayah, createdAt: $0.createdAt)
+                BookmarkRef(surahId: $0.surahId, ayah: $0.ayah, createdAt: $0.createdAt,
+                            note: $0.note, highlight: $0.highlight, folder: $0.folder)
             },
             onRemoveBookmark: { ref in
                 library?.remove(BookmarkItem(surahId: ref.surahId, ayah: ref.ayah, createdAt: ref.createdAt))
             },
+            bookmarkActions: bookmarkActions,
             onOpenLearn: onLearn)
             #if os(iOS)
             // Bars are declared per screen (stack-level modifiers don't
@@ -558,6 +573,11 @@ struct QuranTab: View {
             onToggleBookmark: { bookmarkSurah, bookmarkAyah in
                 library?.toggle(surahId: bookmarkSurah, ayah: bookmarkAyah)
             },
+            marks: Dictionary(
+                (library?.bookmarks ?? []).map {
+                    ($0.id, AyahMark(note: $0.note, highlight: $0.highlight, folder: $0.folder))
+                }, uniquingKeysWith: { first, _ in first }),
+            markActions: bookmarkActions,
             onExitReader: exit)
             .id("\(surahId)-\(ayah ?? 0)")
     }

@@ -22,6 +22,11 @@ private data class Palette(
     val accentPrimary: Color,
     val accentGold: Color,
     val stateReciting: Color,
+    /// The four user highlight washes (amber, rose, sky, violet) and their
+    /// solid inks. Soft tints so the ink on top stays readable; deliberately
+    /// no green — that hue is the playback wash. 1:1 with iOS NoorColors.
+    val highlights: List<Color>,
+    val highlightInks: List<Color>,
     val isDark: Boolean,
 )
 
@@ -35,6 +40,13 @@ private val LightPalette = Palette(
     accentPrimary = Color(0xFF0E6B5C),       // mihrab green
     accentGold = Color(0xFFB98A2F),
     stateReciting = Color(0x1F0E6B5C),       // accent @ 12%
+    highlights = listOf(
+        Color(0x42D9A21B),                   // amber @ 26%
+        Color(0x33D1495B),                   // rose @ 20%
+        Color(0x333B82C4),                   // sky @ 20%
+        Color(0x337C5CD6)),                  // violet @ 20%
+    highlightInks = listOf(
+        Color(0xFFB98A2F), Color(0xFFC03A4D), Color(0xFF2D6FAF), Color(0xFF6544C2)),
     isDark = false,
 )
 
@@ -46,6 +58,13 @@ private val DarkPalette = Palette(
     accentPrimary = Color(0xFF4FB3A0),
     accentGold = Color(0xFFD8B25E),
     stateReciting = Color(0x294FB3A0),       // accent @ 16%
+    highlights = listOf(
+        Color(0x42E3B341),                   // amber @ 26%
+        Color(0x42EE7C8B),                   // rose @ 26%
+        Color(0x426FB0E8),                   // sky @ 26%
+        Color(0x47A68CF0)),                  // violet @ 28%
+    highlightInks = listOf(
+        Color(0xFFE3B341), Color(0xFFEE7C8B), Color(0xFF6FB0E8), Color(0xFFA68CF0)),
     isDark = true,
 )
 
@@ -64,6 +83,10 @@ object NoorColor {
     val accentPrimary: Color get() = palette.value.accentPrimary
     val accentGold: Color get() = palette.value.accentGold
     val stateReciting: Color get() = palette.value.stateReciting
+
+    /// Highlight wash for a stored index (1..4); null for 0 / unknown.
+    fun highlight(index: Int): Color? = palette.value.highlights.getOrNull(index - 1)
+    fun highlightInk(index: Int): Color? = palette.value.highlightInks.getOrNull(index - 1)
 
     /// True when the dark ("Tahajjud") palette is active. State-backed, so
     /// reading it in composition subscribes to theme switches.

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bookmarks: notes, folders, highlights. Same wording as the iOS catalog. -->
+<resources>
+    <string name="bm_add_note">إضافة ملاحظة</string>
+    <string name="bm_edit_note">تعديل الملاحظة</string>
+    <string name="bm_highlight">تمييز بلون</string>
+    <string name="bm_clear_highlight">إزالة التمييز</string>
+    <string name="bm_no_highlight">بلا تمييز</string>
+    <string name="bm_color_amber">كهرماني</string>
+    <string name="bm_color_rose">وردي</string>
+    <string name="bm_color_sky">سماوي</string>
+    <string name="bm_color_violet">بنفسجي</string>
+    <string name="bm_add_to_folder">إضافة إلى مجلد</string>
+    <string name="bm_no_folder">بدون مجلد</string>
+    <string name="bm_new_folder">مجلد جديد</string>
+    <string name="bm_folder_name">اسم المجلد</string>
+    <string name="bm_create">إنشاء</string>
+    <string name="bm_manage_folders">إدارة المجلدات</string>
+    <string name="bm_folders">المجلدات</string>
+    <string name="bm_rename_folder">إعادة تسمية المجلد</string>
+    <string name="bm_delete_folder">حذف المجلد</string>
+    <string name="bm_delete_folder_q">حذف هذا المجلد؟</string>
+    <string name="bm_delete_folder_msg">تبقى إشاراته المرجعية محفوظة، لكن خارج أي مجلد.</string>
+    <string name="bm_remove_q">إزالة هذه الإشارة المرجعية؟</string>
+    <string name="bm_remove_confirm">إزالة الإشارة والملاحظة</string>
+    <string name="bm_remove_msg">ستُحذف الملاحظة المكتوبة على هذه الآية أيضًا.</string>
+    <string name="bm_open_note">فتح الملاحظة</string>
+    <string name="bm_move_to_folder">نقل إلى مجلد</string>
+    <string name="bm_no_match">لا توجد إشارات مطابقة</string>
+    <string name="bm_all">الكل</string>
+    <string name="bm_cancel">إلغاء</string>
+    <string name="bm_save">حفظ</string>
+    <string name="bm_delete">حذف</string>
+    <string name="bm_done">تم</string>
+    <string name="bm_rename">إعادة تسمية</string>
+    <string name="bm_note">ملاحظة</string>
+    <string name="bm_actions">المزيد من الإجراءات</string>
+</resources>

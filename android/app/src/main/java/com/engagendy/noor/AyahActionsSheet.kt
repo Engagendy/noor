@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,7 +59,15 @@ fun AyahActionsSheet(
     markerHere: Boolean? = null,
     onPlaceMarker: () -> Unit = {},
     onRemoveMarker: () -> Unit = {},
+    /// Note / highlight / folder on this ayah's bookmark. Highlight is applied
+    /// in place (the sheet stays open); the two editors dismiss the sheet
+    /// first, so the dialogs they open live at screen level.
+    mark: BookmarkEntry? = null,
+    onHighlight: ((Int) -> Unit)? = null,
+    onEditNote: (() -> Unit)? = null,
+    onAddToFolder: (() -> Unit)? = null,
 ) {
+    var confirmRemove by remember { mutableStateOf(false) }
     // Reset per ayah: a new long-press is a new selection.
     var count by remember(verse.surahId, verse.ayah) { mutableIntStateOf(1) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = NoorColor.bgPrimary) {
@@ -109,7 +118,43 @@ fun AyahActionsSheet(
                     if (isBookmarked) R.string.g2_bookmarked else R.string.g2_bookmark),
                 glyph = if (isBookmarked) "★" else "☆",
                 gold = isBookmarked,
-                onClick = onToggleBookmark)
+                onClick = {
+                    // A bookmark that carries a note asks first.
+                    if (isBookmarked && !mark?.note.isNullOrEmpty()) confirmRemove = true
+                    else onToggleBookmark()
+                })
+            if (onEditNote != null) {
+                val hasNote = !mark?.note.isNullOrEmpty()
+                ActionRow(
+                    stringResource(if (hasNote) R.string.bm_edit_note else R.string.bm_add_note),
+                    icon = R.drawable.ic_note, gold = hasNote
+                ) { onDismiss(); onEditNote() }
+            }
+            if (onHighlight != null) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(NoorColor.bgElevated)
+                        .border(1.dp, NoorColor.inkPrimary.copy(alpha = 0.07f), RoundedCornerShape(14.dp))
+                        .padding(horizontal = 18.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        stringResource(R.string.bm_highlight),
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = NoorColor.accentPrimary)
+                    HighlightSwatchRow(mark?.highlight ?: 0, onHighlight)
+                }
+            }
+            if (onAddToFolder != null) {
+                ActionRow(
+                    stringResource(R.string.bm_add_to_folder),
+                    icon = R.drawable.ic_folder, gold = mark?.folder != null,
+                    caption = mark?.folder
+                ) { onDismiss(); onAddToFolder() }
+            }
             when (markerHere) {
                 true -> ActionRow(stringResource(R.string.feat_marker_remove),
                                   icon = R.drawable.ic_flag_slash, gold = true) {
@@ -123,6 +168,11 @@ fun AyahActionsSheet(
             }
         }
       }
+    }
+    if (confirmRemove) {
+        ConfirmRemoveBookmarkDialog(
+            onConfirm = onToggleBookmark,
+            onDismiss = { confirmRemove = false })
     }
 }
 

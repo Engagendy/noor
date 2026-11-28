@@ -7,13 +7,29 @@ public struct BookmarkRef: Identifiable, Hashable, Sendable {
     public let surahId: Int
     public let ayah: Int
     public let createdAt: Date
+    public let note: String
+    public let highlight: Int
+    public let folder: String?
 
     public var id: String { "\(surahId):\(ayah)" }
 
-    public init(surahId: Int, ayah: Int, createdAt: Date) {
+    public init(surahId: Int, ayah: Int, createdAt: Date,
+                note: String = "", highlight: Int = 0, folder: String? = nil) {
         self.surahId = surahId
         self.ayah = ayah
         self.createdAt = createdAt
+        self.note = note
+        self.highlight = highlight
+        self.folder = folder
+    }
+
+    /// Search over the note text and the surah's names.
+    func matches(_ query: String, surahNames: [String]) -> Bool {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if q.isEmpty { return true }
+        let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
+        return note.range(of: q, options: options) != nil
+            || surahNames.contains { $0.range(of: q, options: options) != nil }
     }
 }
 
@@ -35,6 +51,8 @@ public struct SurahListView: View {
     /// Saved bookmarks (provided by the app layer from the Library store).
     let bookmarks: [BookmarkRef]
     let onRemoveBookmark: ((BookmarkRef) -> Void)?
+    /// Notes / highlights / folders on the bookmarks (nil = plain list).
+    let bookmarkActions: BookmarkActions?
     /// Opens the learning area (matns + tajweed guide). The app layer owns
     /// the destination — QuranReader must not import another feature module.
     let onOpenLearn: (() -> Void)?
@@ -61,6 +79,7 @@ public struct SurahListView: View {
         searchVerses: @escaping (_ query: String) -> VerseSearchResults = { _ in .empty },
         bookmarks: [BookmarkRef] = [],
         onRemoveBookmark: ((BookmarkRef) -> Void)? = nil,
+        bookmarkActions: BookmarkActions? = nil,
         onOpenLearn: (() -> Void)? = nil
     ) {
         self.surahs = surahs
@@ -70,6 +89,7 @@ public struct SurahListView: View {
         self.searchVerses = searchVerses
         self.bookmarks = bookmarks
         self.onRemoveBookmark = onRemoveBookmark
+        self.bookmarkActions = bookmarkActions
         self.onOpenLearn = onOpenLearn
     }
 
@@ -155,35 +175,11 @@ public struct SurahListView: View {
                         Text("Your bookmarks will gather here.")
                     }
                 } else {
-                    List {
-                        ForEach(bookmarks) { bookmark in
-                            Button {
-                                openReference(bookmark.surahId, bookmark.ayah)
-                            } label: {
-                                HStack(spacing: 12) {
-                                    Image(systemName: "bookmark.fill")
-                                        .font(.system(size: 14))
-                                        .foregroundStyle(NoorColor.accentGold)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(verbatim: "\(surahName(bookmark.surahId)) · \(bookmark.surahId):\(bookmark.ayah)")
-                                            .font(.noorScaled(15, weight: .semibold))
-                                            .foregroundStyle(NoorColor.inkPrimary)
-                                        Text(verbatim: bookmark.createdAt.formatted(date: .abbreviated, time: .omitted))
-                                            .font(NoorFont.caption)
-                                            .foregroundStyle(NoorColor.inkSecondary)
-                                    }
-                                    Spacer()
-                                }
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.borderless)
-                            .listRowBackground(Color.clear)
-                        }
-                        .onDelete { offsets in
-                            for offset in offsets { onRemoveBookmark?(bookmarks[offset]) }
-                        }
-                    }
-                    .listStyle(.plain)
+                    BookmarksListView(
+                        bookmarks: bookmarks, surahs: surahs, searchText: query,
+                        actions: bookmarkActions,
+                        open: { openReference($0, $1) },
+                        onRemove: onRemoveBookmark)
                 }
             }
         }

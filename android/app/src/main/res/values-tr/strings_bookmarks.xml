@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bookmarks: notes, folders, highlights. Same wording as the iOS catalog. -->
+<resources>
+    <string name="bm_add_note">Not ekle</string>
+    <string name="bm_edit_note">Notu düzenle</string>
+    <string name="bm_highlight">Vurgula</string>
+    <string name="bm_clear_highlight">Vurguyu kaldır</string>
+    <string name="bm_no_highlight">Vurgu yok</string>
+    <string name="bm_color_amber">Amber</string>
+    <string name="bm_color_rose">Gül pembesi</string>
+    <string name="bm_color_sky">Gök mavisi</string>
+    <string name="bm_color_violet">Mor</string>
+    <string name="bm_add_to_folder">Klasöre ekle</string>
+    <string name="bm_no_folder">Klasör yok</string>
+    <string name="bm_new_folder">Yeni klasör</string>
+    <string name="bm_folder_name">Klasör adı</string>
+    <string name="bm_create">Oluştur</string>
+    <string name="bm_manage_folders">Klasörleri yönet</string>
+    <string name="bm_folders">Klasörler</string>
+    <string name="bm_rename_folder">Klasörü yeniden adlandır</string>
+    <string name="bm_delete_folder">Klasörü sil</string>
+    <string name="bm_delete_folder_q">Bu klasör silinsin mi?</string>
+    <string name="bm_delete_folder_msg">Yer imleri korunur, yalnızca artık bir klasörde olmaz.</string>
+    <string name="bm_remove_q">Bu yer imi kaldırılsın mı?</string>
+    <string name="bm_remove_confirm">Yer imini ve notu kaldır</string>
+    <string name="bm_remove_msg">Bu ayetteki not da silinecek.</string>
+    <string name="bm_open_note">Notu aç</string>
+    <string name="bm_move_to_folder">Klasöre taşı</string>
+    <string name="bm_no_match">Eşleşen yer imi yok</string>
+    <string name="bm_all">Tümü</string>
+    <string name="bm_cancel">İptal</string>
+    <string name="bm_save">Kaydet</string>
+    <string name="bm_delete">Sil</string>
+    <string name="bm_done">Bitti</string>
+    <string name="bm_rename">Yeniden adlandır</string>
+    <string name="bm_note">Not</string>
+    <string name="bm_actions">Diğer işlemler</string>
+</resources>

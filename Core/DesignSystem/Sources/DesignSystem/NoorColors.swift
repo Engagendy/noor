@@ -17,6 +17,47 @@ public enum NoorColor {
     public static let stateReciting = dynamic(light: 0x0E6B5C, dark: 0x4FB3A0,
                                               lightAlpha: 0.12, darkAlpha: 0.16)
     public static let stateBookmark = accentGold
+
+    // MARK: - Ayah highlights
+    //
+    // The four user highlight colours for bookmarked ayat. Soft washes (like
+    // `stateReciting`), so the ink on top keeps its contrast in both themes.
+    // Deliberately no green/teal: that hue is the playback wash, which must
+    // stay the one thing that reads as "being recited".
+    public static let highlightAmber = dynamic(light: 0xD9A21B, dark: 0xE3B341,
+                                               lightAlpha: 0.26, darkAlpha: 0.26)
+    public static let highlightRose = dynamic(light: 0xD1495B, dark: 0xEE7C8B,
+                                              lightAlpha: 0.20, darkAlpha: 0.26)
+    public static let highlightSky = dynamic(light: 0x3B82C4, dark: 0x6FB0E8,
+                                             lightAlpha: 0.20, darkAlpha: 0.26)
+    public static let highlightViolet = dynamic(light: 0x7C5CD6, dark: 0xA68CF0,
+                                                lightAlpha: 0.20, darkAlpha: 0.28)
+    /// Solid ink of each highlight (swatch outline / chip glyph).
+    public static let highlightAmberInk = dynamic(light: 0xB98A2F, dark: 0xE3B341)
+    public static let highlightRoseInk = dynamic(light: 0xC03A4D, dark: 0xEE7C8B)
+    public static let highlightSkyInk = dynamic(light: 0x2D6FAF, dark: 0x6FB0E8)
+    public static let highlightVioletInk = dynamic(light: 0x6544C2, dark: 0xA68CF0)
+
+    /// The highlight palette, 1-based by stored index (0 = none).
+    public static let highlightCount = 4
+    public static func highlight(_ index: Int) -> Color? {
+        switch index {
+        case 1: highlightAmber
+        case 2: highlightRose
+        case 3: highlightSky
+        case 4: highlightViolet
+        default: nil
+        }
+    }
+    public static func highlightInk(_ index: Int) -> Color? {
+        switch index {
+        case 1: highlightAmberInk
+        case 2: highlightRoseInk
+        case 3: highlightSkyInk
+        case 4: highlightVioletInk
+        default: nil
+        }
+    }
     public static let prayerNext = accentPrimary
 
     // MARK: - Tajweed

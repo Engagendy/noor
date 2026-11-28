@@ -16,8 +16,15 @@ struct AyahActionsSheet: View {
     /// Moves the reading marker onto this ayah's line. Nil hides the row.
     var onPlaceMarker: ((Verse) -> Void)?
     var onRemoveMarker: (() -> Void)?
+    /// Notes / highlights / folders on bookmarks, by "surah:ayah". Nil
+    /// `markActions` hides the three rows.
+    var marks: [String: AyahMark] = [:]
+    var markActions: BookmarkActions?
 
     @State private var picked: Verse?
+    @State private var showNote = false
+    @State private var showFolder = false
+    @State private var confirmRemove = false
     @Environment(\.dismiss) private var dismiss
 
     private var current: Verse? {
@@ -122,8 +129,62 @@ struct AyahActionsSheet: View {
                     actionRow(isBookmarked ? "Bookmarked" : "Bookmark",
                               icon: isBookmarked ? "bookmark.fill" : "bookmark",
                               gold: isBookmarked) {
-                        onToggleBookmark(verse.surahId, verse.ayah)
+                        if isBookmarked, !(marks[verse.id]?.note ?? "").isEmpty {
+                            confirmRemove = true
+                        } else {
+                            onToggleBookmark(verse.surahId, verse.ayah)
+                        }
                     }
+                    .confirmationDialog("Remove this bookmark?", isPresented: $confirmRemove,
+                                        titleVisibility: .visible) {
+                        Button("Remove bookmark and note", role: .destructive) {
+                            onToggleBookmark(verse.surahId, verse.ayah)
+                        }
+                    } message: {
+                        Text("The note on this ayah will be deleted too.")
+                    }
+                }
+                if let markActions {
+                    let mark = marks[verse.id]
+                    actionRow((mark?.note ?? "").isEmpty ? "Add note" : "Edit note",
+                              icon: "note.text",
+                              gold: !(mark?.note ?? "").isEmpty) { showNote = true }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Label("Highlight", systemImage: "highlighter")
+                            .font(.noorScaled(17, weight: .semibold))
+                            .foregroundStyle(NoorColor.accentPrimary)
+                        HighlightPicker(selected: mark?.highlight ?? 0) { index in
+                            markActions.setHighlight(verse.surahId, verse.ayah, index)
+                        }
+                    }
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 14).fill(NoorColor.bgElevated))
+                    .overlay(RoundedRectangle(cornerRadius: 14)
+                        .stroke(NoorColor.inkPrimary.opacity(0.07), lineWidth: 1))
+                    actionRow("Add to folder", icon: "folder",
+                              gold: mark?.folder != nil) { showFolder = true }
+                    if let folder = mark?.folder {
+                        Text(verbatim: folder)
+                            .font(NoorFont.caption)
+                            .foregroundStyle(NoorColor.inkSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 18)
+                    }
+                    // Pushed inside this sheet's own stack: state lives here.
+                    Color.clear.frame(height: 0)
+                        .navigationDestination(isPresented: $showNote) {
+                            AyahNoteEditor(title: "\(verse.surahId):\(verse.ayah)",
+                                           initial: mark?.note ?? "") {
+                                markActions.setNote(verse.surahId, verse.ayah, $0)
+                            }
+                        }
+                        .navigationDestination(isPresented: $showFolder) {
+                            FolderPicker(folders: markActions.folders, current: mark?.folder,
+                                         onPick: { markActions.setFolder(verse.surahId, verse.ayah, $0) },
+                                         onCreate: markActions.createFolder)
+                        }
                 }
                 if let onPlaceMarker {
                     if markerKey == verse.surahId * 1000 + verse.ayah {

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bookmarks: notes, folders, highlights. Same wording as the iOS catalog. -->
+<resources>
+    <string name="bm_add_note">নোট যোগ করুন</string>
+    <string name="bm_edit_note">নোট সম্পাদনা করুন</string>
+    <string name="bm_highlight">হাইলাইট</string>
+    <string name="bm_clear_highlight">হাইলাইট সরান</string>
+    <string name="bm_no_highlight">হাইলাইট নেই</string>
+    <string name="bm_color_amber">অ্যাম্বার</string>
+    <string name="bm_color_rose">গোলাপি</string>
+    <string name="bm_color_sky">আকাশি</string>
+    <string name="bm_color_violet">বেগুনি</string>
+    <string name="bm_add_to_folder">ফোল্ডারে যোগ করুন</string>
+    <string name="bm_no_folder">কোনো ফোল্ডার নয়</string>
+    <string name="bm_new_folder">নতুন ফোল্ডার</string>
+    <string name="bm_folder_name">ফোল্ডারের নাম</string>
+    <string name="bm_create">তৈরি করুন</string>
+    <string name="bm_manage_folders">ফোল্ডার পরিচালনা</string>
+    <string name="bm_folders">ফোল্ডার</string>
+    <string name="bm_rename_folder">ফোল্ডারের নাম বদলান</string>
+    <string name="bm_delete_folder">ফোল্ডার মুছুন</string>
+    <string name="bm_delete_folder_q">এই ফোল্ডারটি মুছবেন?</string>
+    <string name="bm_delete_folder_msg">এর বুকমার্কগুলো থাকবে, শুধু আর কোনো ফোল্ডারে থাকবে না।</string>
+    <string name="bm_remove_q">এই বুকমার্কটি সরাবেন?</string>
+    <string name="bm_remove_confirm">বুকমার্ক ও নোট সরান</string>
+    <string name="bm_remove_msg">এই আয়াতের নোটটিও মুছে যাবে।</string>
+    <string name="bm_open_note">নোট খুলুন</string>
+    <string name="bm_move_to_folder">ফোল্ডারে সরান</string>
+    <string name="bm_no_match">কোনো মিলে যাওয়া বুকমার্ক নেই</string>
+    <string name="bm_all">সব</string>
+    <string name="bm_cancel">বাতিল</string>
+    <string name="bm_save">সংরক্ষণ</string>
+    <string name="bm_delete">মুছুন</string>
+    <string name="bm_done">সম্পন্ন</string>
+    <string name="bm_rename">নাম বদলান</string>
+    <string name="bm_note">নোট</string>
+    <string name="bm_actions">আরও কার্যক্রম</string>
+</resources>

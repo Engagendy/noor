@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bookmarks: notes, folders, highlights. Same wording as the iOS catalog. -->
+<resources>
+    <string name="bm_add_note">نوٹ شامل کریں</string>
+    <string name="bm_edit_note">نوٹ میں ترمیم کریں</string>
+    <string name="bm_highlight">نمایاں کریں</string>
+    <string name="bm_clear_highlight">نمایاں ہٹائیں</string>
+    <string name="bm_no_highlight">کوئی نمایاں نہیں</string>
+    <string name="bm_color_amber">عنبری</string>
+    <string name="bm_color_rose">گلابی</string>
+    <string name="bm_color_sky">آسمانی</string>
+    <string name="bm_color_violet">جامنی</string>
+    <string name="bm_add_to_folder">فولڈر میں شامل کریں</string>
+    <string name="bm_no_folder">کوئی فولڈر نہیں</string>
+    <string name="bm_new_folder">نیا فولڈر</string>
+    <string name="bm_folder_name">فولڈر کا نام</string>
+    <string name="bm_create">بنائیں</string>
+    <string name="bm_manage_folders">فولڈرز کا نظم</string>
+    <string name="bm_folders">فولڈرز</string>
+    <string name="bm_rename_folder">فولڈر کا نام بدلیں</string>
+    <string name="bm_delete_folder">فولڈر حذف کریں</string>
+    <string name="bm_delete_folder_q">یہ فولڈر حذف کریں؟</string>
+    <string name="bm_delete_folder_msg">اس کے بک مارکس محفوظ رہیں گے، بس کسی فولڈر میں نہیں رہیں گے۔</string>
+    <string name="bm_remove_q">یہ بک مارک ہٹائیں؟</string>
+    <string name="bm_remove_confirm">بک مارک اور نوٹ ہٹائیں</string>
+    <string name="bm_remove_msg">اس آیت پر لکھا نوٹ بھی حذف ہو جائے گا۔</string>
+    <string name="bm_open_note">نوٹ کھولیں</string>
+    <string name="bm_move_to_folder">فولڈر میں منتقل کریں</string>
+    <string name="bm_no_match">کوئی مماثل بک مارک نہیں</string>
+    <string name="bm_all">سب</string>
+    <string name="bm_cancel">منسوخ کریں</string>
+    <string name="bm_save">محفوظ کریں</string>
+    <string name="bm_delete">حذف کریں</string>
+    <string name="bm_done">مکمل</string>
+    <string name="bm_rename">نام بدلیں</string>
+    <string name="bm_note">نوٹ</string>
+    <string name="bm_actions">مزید اقدامات</string>
+</resources>

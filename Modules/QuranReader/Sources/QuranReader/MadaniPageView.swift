@@ -15,6 +15,9 @@ struct MadaniPageView: View {
     var basmala: String?
     /// surah*1000+ayah to softly highlight (arrival from search/bookmarks).
     var highlightKey: Int?
+    /// User highlights, surah*1000+ayah → colour index 1...4. Drawn through
+    /// the same per-line wash as `highlightKey` (which always wins).
+    var markHighlights: [Int: Int] = [:]
     /// Plain tap on the page (chrome toggle / close panels).
     var onTap: (() -> Void)?
     /// Printed line the reading marker sits on, when it is on THIS page.
@@ -224,6 +227,11 @@ struct MadaniPageView: View {
     /// Soft gold wash of the marked line; the recitation wash wins.
     private func lineFill(_ line: PageLine) -> Color {
         if isHighlighted(line) { return NoorColor.stateReciting }
+        if !markHighlights.isEmpty,
+           let index = line.ayahRefs.lazy.compactMap({ markHighlights[$0.surahId * 1000 + $0.ayah] }).first,
+           let tint = NoorColor.highlight(index) {
+            return tint
+        }
         if line.line == ribbonLine { return NoorColor.accentGold.opacity(0.16) }
         return .clear
     }

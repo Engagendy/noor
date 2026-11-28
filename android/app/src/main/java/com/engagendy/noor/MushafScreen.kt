@@ -369,6 +369,7 @@ fun MushafScreen(
     // Long-pressed ayah → the same actions sheet as the flow reader
     // (play from here, tafsir, share, copy, bookmark). Verse text and surah
     // info resolve off-main from the verified DB.
+    val bookmarkDialogs = rememberBookmarkDialogs()
     if (actionRefs.isNotEmpty()) {
         MushafAyahActions(
             actionRefs,
@@ -376,8 +377,12 @@ fun MushafScreen(
             // state must outlive it — it lives here on the screen.
             onOpenTafsir = { ref -> tafsirRef = ref },
             onShareVideo = { verse, surah, count -> videoShare.start(verse, surah, count) },
+            onEditNote = { bookmarkDialogs.noteFor = it },
+            onAddToFolder = { bookmarkDialogs.folderFor = it },
             onDismiss = { actionRefs = emptyList() })
     }
+    // Note / folder dialogs live on the screen, above the self-dismissing sheet.
+    BookmarkDialogsHost(bookmarkDialogs)
     ShareVideoProgressDialog(videoShare)
     tafsirRef?.let { ref -> MushafTafsir(ref, onDismiss = { tafsirRef = null }) }
     // Go-to-page (iOS GoToPageSheet): opened from the juz/page line in the
@@ -403,6 +408,9 @@ private fun MushafAyahActions(
     refs: List<AyahRef>,
     onOpenTafsir: (AyahRef) -> Unit,
     onShareVideo: (Verse, Surah, Int) -> Unit,
+    /// Hoisted to the screen: the sheet dismisses itself before firing.
+    onEditNote: (AyahRef) -> Unit,
+    onAddToFolder: (AyahRef) -> Unit,
     onDismiss: () -> Unit,
 ) {
     // One ayah → its actions directly; several → pick one first (iOS
@@ -425,13 +433,13 @@ private fun MushafAyahActions(
         }
     }
     val (verse, surah) = loaded ?: return
-    val prefs = remember { KhatmahPlan.prefs(context) }
-    var bookmarks by remember {
-        mutableStateOf(prefs.getStringSet("quran.bookmarks", emptySet())!!.toSet())
-    }
     AyahActionsSheet(
         verse = verse,
-        isBookmarked = "${surah.id}:${verse.ayah}" in bookmarks,
+        isBookmarked = BookmarkStore.data.entry(surah.id, verse.ayah) != null,
+        mark = BookmarkStore.data.entry(surah.id, verse.ayah),
+        onHighlight = { BookmarkStore.setHighlight(context, surah.id, verse.ayah, it) },
+        onEditNote = { onEditNote(AyahRef(surah.id, verse.ayah)) },
+        onAddToFolder = { onAddToFolder(AyahRef(surah.id, verse.ayah)) },
         onPlay = {
             scope.launch {
                 val pageEnd = withContext(Dispatchers.IO) {
@@ -471,14 +479,7 @@ private fun MushafAyahActions(
                     AyahShareRun.clipText(surah, run)))
             }
         },
-        onToggleBookmark = {
-            val key = "${surah.id}:${verse.ayah}"
-            // Prefs are the source of truth — the index screen toggles too.
-            val next = prefs.getStringSet("quran.bookmarks", emptySet())!!.toMutableSet()
-            if (!next.remove(key)) next.add(key)
-            bookmarks = next
-            prefs.edit().putStringSet("quran.bookmarks", next).apply()
-        },
+        onToggleBookmark = { BookmarkStore.toggle(context, surah.id, verse.ayah) },
         onDismiss = onDismiss,
         markerHere = ReadingMarkers.current?.key == surah.id * 1000 + verse.ayah,
         onPlaceMarker = { ReadingMarkers.placeAt(context, scope, surah.id, verse.ayah) },
@@ -965,6 +966,8 @@ private fun MadaniPageBody(
     // Recitation wins while playing; the arrival selection shows otherwise
     // (iOS highlightKey: recitingKey ?? selectedKey).
     val highlight = reciting ?: selected
+    // Bookmark highlights (observable; re-tints the page when edited).
+    val markData = BookmarkStore.data
     // Page height for the marker ribbon's row geometry.
     var pageHeight by remember { mutableStateOf(0f) }
     Box(Modifier.fillMaxSize().onSizeChanged { pageHeight = it.height.toFloat() }) {
@@ -1088,6 +1091,14 @@ private fun MadaniPageBody(
                 // carries the playing (or arrived-at) ayah — line-level, like
                 // iOS page mode.
                 val highlighted = highlight != null && highlight in line.ayahRefs
+                // The user's bookmark highlight rides the SAME per-line wash
+                // (the playback / arrival wash wins). Line-granular, like
+                // the playback wash: a line holding two ayat takes the first
+                // highlighted one's colour. Glyphs and layout are untouched.
+                val userTint = if (highlighted) null else line.ayahRefs.firstNotNullOfOrNull { ref ->
+                    markData.entry(ref.surahId, ref.ayah)?.highlight
+                        ?.let { NoorColor.highlight(it) }
+                }
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -1097,6 +1108,8 @@ private fun MadaniPageBody(
                             if (highlighted)
                                 Modifier.background(
                                     NoorColor.stateReciting, RoundedCornerShape(6.dp))
+                            else if (userTint != null)
+                                Modifier.background(userTint, RoundedCornerShape(6.dp))
                             else Modifier
                         )
                 ) {

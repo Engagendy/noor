@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bookmarks: notes, folders, highlights. Same wording as the iOS catalog. -->
+<resources>
+    <string name="bm_add_note">Add note</string>
+    <string name="bm_edit_note">Edit note</string>
+    <string name="bm_highlight">Highlight</string>
+    <string name="bm_clear_highlight">Clear highlight</string>
+    <string name="bm_no_highlight">No highlight</string>
+    <string name="bm_color_amber">Amber</string>
+    <string name="bm_color_rose">Rose</string>
+    <string name="bm_color_sky">Sky</string>
+    <string name="bm_color_violet">Violet</string>
+    <string name="bm_add_to_folder">Add to folder</string>
+    <string name="bm_no_folder">No folder</string>
+    <string name="bm_new_folder">New folder</string>
+    <string name="bm_folder_name">Folder name</string>
+    <string name="bm_create">Create</string>
+    <string name="bm_manage_folders">Manage folders</string>
+    <string name="bm_folders">Folders</string>
+    <string name="bm_rename_folder">Rename folder</string>
+    <string name="bm_delete_folder">Delete folder</string>
+    <string name="bm_delete_folder_q">Delete this folder?</string>
+    <string name="bm_delete_folder_msg">Its bookmarks are kept, just no longer in a folder.</string>
+    <string name="bm_remove_q">Remove this bookmark?</string>
+    <string name="bm_remove_confirm">Remove bookmark and note</string>
+    <string name="bm_remove_msg">The note on this ayah will be deleted too.</string>
+    <string name="bm_open_note">Open note</string>
+    <string name="bm_move_to_folder">Move to folder</string>
+    <string name="bm_no_match">No matching bookmarks</string>
+    <string name="bm_all">All</string>
+    <string name="bm_cancel">Cancel</string>
+    <string name="bm_save">Save</string>
+    <string name="bm_delete">Delete</string>
+    <string name="bm_done">Done</string>
+    <string name="bm_rename">Rename</string>
+    <string name="bm_note">Note</string>
+    <string name="bm_actions">More actions</string>
+</resources>

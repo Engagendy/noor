@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bookmarks: notes, folders, highlights. Same wording as the iOS catalog. -->
+<resources>
+    <string name="bm_add_note">افزودن یادداشت</string>
+    <string name="bm_edit_note">ویرایش یادداشت</string>
+    <string name="bm_highlight">هایلایت</string>
+    <string name="bm_clear_highlight">حذف هایلایت</string>
+    <string name="bm_no_highlight">بدون هایلایت</string>
+    <string name="bm_color_amber">کهربایی</string>
+    <string name="bm_color_rose">صورتی</string>
+    <string name="bm_color_sky">آسمانی</string>
+    <string name="bm_color_violet">بنفش</string>
+    <string name="bm_add_to_folder">افزودن به پوشه</string>
+    <string name="bm_no_folder">بدون پوشه</string>
+    <string name="bm_new_folder">پوشهٔ جدید</string>
+    <string name="bm_folder_name">نام پوشه</string>
+    <string name="bm_create">ایجاد</string>
+    <string name="bm_manage_folders">مدیریت پوشه‌ها</string>
+    <string name="bm_folders">پوشه‌ها</string>
+    <string name="bm_rename_folder">تغییر نام پوشه</string>
+    <string name="bm_delete_folder">حذف پوشه</string>
+    <string name="bm_delete_folder_q">این پوشه حذف شود؟</string>
+    <string name="bm_delete_folder_msg">نشانک‌های آن حفظ می‌شوند، فقط دیگر در پوشه‌ای نیستند.</string>
+    <string name="bm_remove_q">این نشانک حذف شود؟</string>
+    <string name="bm_remove_confirm">حذف نشانک و یادداشت</string>
+    <string name="bm_remove_msg">یادداشت این آیه نیز حذف می‌شود.</string>
+    <string name="bm_open_note">باز کردن یادداشت</string>
+    <string name="bm_move_to_folder">انتقال به پوشه</string>
+    <string name="bm_no_match">نشانکی مطابقت ندارد</string>
+    <string name="bm_all">همه</string>
+    <string name="bm_cancel">لغو</string>
+    <string name="bm_save">ذخیره</string>
+    <string name="bm_delete">حذف</string>
+    <string name="bm_done">تمام</string>
+    <string name="bm_rename">تغییر نام</string>
+    <string name="bm_note">یادداشت</string>
+    <string name="bm_actions">اقدامات بیشتر</string>
+</resources>

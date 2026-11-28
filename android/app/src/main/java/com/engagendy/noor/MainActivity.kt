@@ -110,6 +110,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Bookmarks (notes / folders / highlights): loaded once, reads the
+        // legacy "surah:ayah" set when no v2 document exists yet.
+        BookmarkStore.init(this)
         enableEdgeToEdge()
         NoorPlayer.init(this)
         // Resolve the stored theme before the first frame so there is no

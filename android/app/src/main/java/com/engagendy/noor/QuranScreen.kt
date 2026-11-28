@@ -135,27 +135,12 @@ fun QuranScreen(
         openAyah = resumeAyah
         openMushafAt = mushafPage
     }
-    // Bookmarks live in prefs as "surah:ayah" strings; prefs are the source
-    // of truth (MushafScreen toggles them too), state is a display mirror.
-    var bookmarks by remember {
-        mutableStateOf(prefs.getStringSet("quran.bookmarks", emptySet())!!.toSet())
-    }
-    fun toggleBookmark(surahId: Int, ayah: Int) {
-        val ref = "$surahId:$ayah"
-        val next = prefs.getStringSet("quran.bookmarks", emptySet())!!.toMutableSet()
-        if (!next.add(ref)) next.remove(ref)
-        bookmarks = next
-        prefs.edit().putStringSet("quran.bookmarks", next).apply()
-    }
-    // Re-sync after the Madani view closes: it may have toggled bookmarks
-    // from its own actions sheet while this screen stayed in composition.
-    // MushafScreen is reachable two ways (openMushafAt, or openSurah while
-    // reader.mode == "page"), so key on both closers.
-    LaunchedEffect(openMushafAt, openSurah) {
-        if (openMushafAt == 0 && openSurah == null) {
-            bookmarks = prefs.getStringSet("quran.bookmarks", emptySet())!!.toSet()
-        }
-    }
+    // Bookmarks (with notes / folders / highlights) live in the app-wide
+    // BookmarkStore — one Compose-observable source of truth shared with the
+    // readers, so no re-sync is needed when the Madani view closes.
+    BookmarkStore.init(context)
+    val bookmarks = BookmarkStore.data.refs
+    fun toggleBookmark(surahId: Int, ayah: Int) = BookmarkStore.toggle(context, surahId, ayah)
 
     // From inside the Madani view's options panel: مصحف / آية آية chosen —
     // persist the mode and reopen the flow/ayah reader at the location of
@@ -487,55 +472,17 @@ fun QuranScreen(
                     }
                 }
             }
-            "bookmarks" -> {
-                val refs = bookmarks.mapNotNull { ref ->
-                    val parts = ref.split(":")
-                    val s = parts.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
-                    val a = parts.getOrNull(1)?.toIntOrNull() ?: return@mapNotNull null
-                    s to a
-                }.sortedWith(compareBy({ it.first }, { it.second }))
-                if (refs.isEmpty()) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            stringResource(R.string.g2_bookmarks_empty),
-                            fontSize = 15.sp,
-                            color = NoorColor.inkSecondary
-                        )
-                    }
-                } else {
-                    LazyColumn(Modifier.fillMaxSize()) {
-                        items(refs, key = { "${it.first}:${it.second}" }) { (s, a) ->
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { openReference(s, a) }
-                                    .padding(horizontal = 20.dp, vertical = 12.dp)
-                            ) {
-                                Text("★", fontSize = 15.sp, color = NoorColor.accentGold)
-                                Text(
-                                    "${surahName(s)} · ${s.localizedDigits()}:${a.localizedDigits()}",
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = NoorColor.inkPrimary,
-                                    modifier = Modifier.weight(1f).padding(horizontal = 12.dp)
-                                )
-                                Icon(
-                                    painterResource(R.drawable.ic_close),
-                                    contentDescription = stringResource(R.string.g2_remove_bookmark),
-                                    tint = NoorColor.inkSecondary,
-                                    modifier = Modifier
-                                        .size(28.dp)
-                                        .clip(CircleShape)
-                                        .clickable { toggleBookmark(s, a) }
-                                        .padding(6.dp)
-                                )
-                            }
-                            HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
-                        }
-                    }
-                }
-            }
+            "bookmarks" -> BookmarksTab(
+                surahName = { surahName(it) },
+                surahNames = { id ->
+                    surahs.firstOrNull { it.id == id }
+                        ?.let { listOf(it.nameArabic, it.nameTransliterated, it.nameEnglish) }
+                        ?: emptyList()
+                },
+                query = query,
+                normalizedQuery = normalizedQuery,
+                emptyText = stringResource(R.string.g2_bookmarks_empty),
+                onOpen = { s, a -> openReference(s, a) })
             else -> LazyColumn(Modifier.fillMaxSize()) {
                 // Exact reference typed ("2:255" / Arabic-Indic): open it directly.
                 if (referenceHit != null) {
@@ -783,6 +730,12 @@ internal fun buildSurahFlow(
     // Kids reader only: ayat carrying an open parent note get a small
     // accent dot before their number — a marker beside the text, never in it.
     notedAyat: Set<Int> = emptySet(),
+    // Bookmark highlights (ayah -> wash) and ayat whose bookmark carries a
+    // note. The wash is the SAME background span the recitation highlight
+    // uses (which wins when both apply); the note mark is a small gold dot
+    // beside the text carrying a "note" annotation that opens the note.
+    tints: Map<Int, androidx.compose.ui.graphics.Color> = emptyMap(),
+    noteMarks: Set<Int> = emptySet(),
 ) = buildAnnotatedString {
     verses.forEach { verse ->
         val key = surahId * 1000 + verse.ayah
@@ -804,8 +757,11 @@ internal fun buildSurahFlow(
         // the reader draws its own basmala line above, so render only the
         // ayah's own words (see QuranDb KDoc).
         val body = db.textWithoutLeadingBasmala(verse)
+        val tint = tints[verse.ayah]
         if (highlightAyah == verse.ayah) {
             withStyle(SpanStyle(background = NoorColor.stateReciting)) { append(body) }
+        } else if (tint != null) {
+            withStyle(SpanStyle(background = tint)) { append(body) }
         } else {
             append(body)
         }
@@ -817,6 +773,14 @@ internal fun buildSurahFlow(
                 color = NoorColor.accentPrimary,
                 fontSize = (fontSize * 0.4f).sp,
                 fontFamily = androidx.compose.ui.text.font.FontFamily.Default)) { append(" ●") }
+        }
+        if (verse.ayah in noteMarks) {
+            pushStringAnnotation(tag = "note", annotation = verse.ayah.toString())
+            withStyle(SpanStyle(
+                color = NoorColor.accentGold,
+                fontSize = (fontSize * 0.55f).sp,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Default)) { append(" ●") }
+            pop()
         }
         withStyle(SpanStyle(
             color = NoorColor.accentGold,
@@ -1077,9 +1041,18 @@ fun ReaderScreen(
     // The iOS ayah-actions sheet: play from here, tafsir, share, copy,
     // bookmark. It dismisses itself BEFORE firing, so everything the action
     // needs (scope, videoShare, tafsirTarget) lives at screen level.
+    // Note / folder dialogs live HERE, above the sheet: it dismisses itself
+    // before firing, so the dialog state must outlive it.
+    val bookmarkDialogs = rememberBookmarkDialogs()
+    BookmarkDialogsHost(bookmarkDialogs)
     actionTarget?.let { (actionSurah, actionVerse) ->
+        val markEntry = BookmarkStore.data.entry(actionSurah.id, actionVerse.ayah)
         AyahActionsSheet(
             verse = actionVerse,
+            mark = markEntry,
+            onHighlight = { BookmarkStore.setHighlight(context, actionSurah.id, actionVerse.ayah, it) },
+            onEditNote = { bookmarkDialogs.noteFor = AyahRef(actionSurah.id, actionVerse.ayah) },
+            onAddToFolder = { bookmarkDialogs.folderFor = AyahRef(actionSurah.id, actionVerse.ayah) },
             isBookmarked = "${actionSurah.id}:${actionVerse.ayah}" in bookmarks,
             onPlay = { startPlayback(actionSurah, actionVerse.ayah) },
             onTafsir = { tafsirTarget = actionSurah to actionVerse },
@@ -1217,6 +1190,7 @@ fun ReaderScreen(
                         revealedKeys = revealedKeys,
                         onReveal = { key -> revealedKeys = revealedKeys + key },
                         onAyahTap = { s, verse -> wordCard = null; actionTarget = s to verse },
+                        onOpenNote = { s, ayah -> bookmarkDialogs.noteFor = AyahRef(s.id, ayah) },
                         wordMeanings = WordMeanings.enabled,
                         activeCard = wordCard?.takeIf { it.surahId == pageSurah.id },
                         onWord = ::showWord,
@@ -1328,6 +1302,8 @@ private fun SurahPage(
     revealedKeys: Set<Int> = emptySet(),
     onReveal: (Int) -> Unit = {},
     onAyahTap: (Surah, Verse) -> Unit,
+    /// The note dot of a bookmarked ayah was tapped.
+    onOpenNote: (Surah, Int) -> Unit = { _, _ -> },
     /// غريب القرآن hints + tap-a-word (see WordMeanings).
     wordMeanings: Boolean = false,
     /// The open word card, when it belongs to this surah.
@@ -1362,10 +1338,18 @@ private fun SurahPage(
         if (ReadingMarkers.current?.key == surah.id * 1000 + scrollToAyah) 0 else scrollToAyah
     }
     val highlightAyah = if (recitingAyah > 0) recitingAyah else arrivalAyah
-    val flow = remember(surah.id, verses, fontSize, highlightAyah, mode) {
+    // The user's bookmark marks for this surah (observable: edits repaint).
+    val bookmarkData = BookmarkStore.data
+    val tints = remember(bookmarkData, surah.id, NoorColor.isDark) { bookmarkData.tintsFor(surah.id) }
+    val noteMarks = remember(bookmarkData, surah.id) {
+        bookmarkData.bookmarks.filter { it.surahId == surah.id && it.note.isNotEmpty() }
+            .mapTo(HashSet()) { it.ayah }
+    }
+    val flow = remember(surah.id, verses, fontSize, highlightAyah, mode, tints, noteMarks, NoorColor.isDark) {
         if (mode == "ayah") androidx.compose.ui.text.AnnotatedString("")
         else buildSurahFlow(context, db, surah.id, verses, meta.juzAt, meta.quarterKeys,
-                            meta.sajdaKeys, fontSize, highlightAyah)
+                            meta.sajdaKeys, fontSize, highlightAyah,
+                            tints = tints, noteMarks = noteMarks)
     }
 
     // Word meanings: the surah's gharib bundle, cache-first (one silent fetch
@@ -1575,7 +1559,7 @@ private fun SurahPage(
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(
                                     if (verse.ayah == highlightAyah) NoorColor.stateReciting
-                                    else NoorColor.bgPrimary.copy(alpha = 0f))
+                                    else tints[verse.ayah] ?: NoorColor.bgPrimary.copy(alpha = 0f))
                                 .clickable(onClickLabel = tapLabel) {
                                     // First tap on a hidden ayah reveals it;
                                     // the actions sheet needs a second tap.
@@ -1687,6 +1671,9 @@ private fun SurahPage(
                                 // inside the Arabic block that wraps the page.
                                 TranslationLine(surah.id, verse.ayah)
                             }
+                            if (verse.ayah in noteMarks) {
+                                NoteMarkButton { onOpenNote(surah, verse.ayah) }
+                            }
                         }
                     }
                 }
@@ -1756,6 +1743,12 @@ private fun SurahPage(
                                 fun pick(position: Offset, longPress: Boolean) {
                                     val layout = textLayout ?: return
                                     val offset = layout.getOffsetForPosition(position)
+                                    // The gold note dot opens the note itself.
+                                    if (!longPress) {
+                                        val note = flow.getStringAnnotations("note", offset, offset)
+                                            .firstOrNull()?.item?.toIntOrNull()
+                                        if (note != null) { onOpenNote(surah, note); return }
+                                    }
                                     val anno = flow.getStringAnnotations("ayah", offset, offset)
                                         .firstOrNull() ?: return
                                     val verse = anno.item.toIntOrNull()
@@ -2283,3 +2276,21 @@ internal val intSetStateSaver =
         androidx.compose.runtime.MutableState<Set<Int>>, IntArray>(
         save = { it.value.toIntArray() },
         restore = { mutableStateOf(it.toSet()) })
+
+/// "This ayah has a note" mark for the ayah-by-ayah reader: a small gold
+/// note glyph inside a 44dp target, at the block's leading edge.
+@Composable
+internal fun NoteMarkButton(onClick: () -> Unit) {
+    val label = stringResource(R.string.bm_open_note)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .clickable(onClickLabel = label, onClick = onClick)
+            .semantics { contentDescription = label }
+    ) {
+        Icon(painterResource(R.drawable.ic_note), contentDescription = null,
+             tint = NoorColor.accentGold, modifier = Modifier.size(18.dp))
+    }
+}

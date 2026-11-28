@@ -55,6 +55,10 @@ public struct SurahReaderView: View {
     @State private var tafsirVerse: Verse?
     @State private var shareVerse: Verse?
     @State private var actionVerses: SurahReaderViewModel.PageGroup?
+    /// Ayah whose note is open (from the note mark or the context menu).
+    @State private var noteVerse: NoteTarget?
+    /// Bookmark removal waiting for "this will delete the note" consent.
+    @State private var removeVerse: Verse?
     /// Chrome visibility lives in the shared `ReaderChrome`, not in a local
     /// `@State`: the app layer's tab bar follows the same flag, so the bar
     /// and the top strip can never drift apart. Everything in this view
@@ -120,6 +124,9 @@ public struct SurahReaderView: View {
     private let scrollToAyah: Int?
     private let bookmarkedRefs: Set<String>       // "surah:ayah"
     private let onToggleBookmark: ((Int, Int) -> Void)?
+    /// Notes / highlights / folders, "surah:ayah" → mark.
+    private let marks: [String: AyahMark]
+    private let markActions: BookmarkActions?
     /// Explicit way out for the drawer's "Back to Quran" row. The app layer
     /// pops its own navigation path here: with both bars hidden, SwiftUI's
     /// `dismiss()` does NOT pop this reader on iOS 26 (verified on the
@@ -137,6 +144,8 @@ public struct SurahReaderView: View {
         layout: PageLayoutDatabase? = nil,
         bookmarkedRefs: Set<String> = [],
         onToggleBookmark: ((Int, Int) -> Void)? = nil,
+        marks: [String: AyahMark] = [:],
+        markActions: BookmarkActions? = nil,
         onExitReader: (() -> Void)? = nil
     ) {
         self.onExitReader = onExitReader
@@ -150,6 +159,8 @@ public struct SurahReaderView: View {
         self.translations = translations
         self.bookmarkedRefs = bookmarkedRefs
         self.onToggleBookmark = onToggleBookmark
+        self.marks = marks
+        self.markActions = markActions
         // Position the pager before the first frame — no page-1 flash.
         let initial = SurahReaderViewModel.initialPage(
             database: database, surahId: surahId, ayah: scrollToAyah)
@@ -605,10 +616,31 @@ public struct SurahReaderView: View {
                     }
                     if let line { placeMarker(page: group.page, line: line, ayah: verse.ayah) }
                 },
-                onRemoveMarker: { markerRaw = "" })
+                onRemoveMarker: { markerRaw = "" },
+                marks: marks,
+                markActions: markActions)
                 .presentationDetents([.medium, .large])
                 .environment(\.locale, locale)
                 .environment(\.layoutDirection, appDirection)
+        }
+        .sheet(item: $noteVerse) { verse in
+            if let markActions {
+                AyahNoteEditor(title: "\(verse.surahId):\(verse.ayah)",
+                               initial: marks[verse.id]?.note ?? "", standalone: true) {
+                    markActions.setNote(verse.surahId, verse.ayah, $0)
+                }
+                .presentationDetents([.medium, .large])
+                .environment(\.locale, locale)
+                .environment(\.layoutDirection, appDirection)
+            }
+        }
+        .confirmationDialog("Remove this bookmark?", isPresented: removeDialogShown,
+                            titleVisibility: .visible, presenting: removeVerse) { verse in
+            Button("Remove bookmark and note", role: .destructive) {
+                onToggleBookmark?(verse.surahId, verse.ayah)
+            }
+        } message: { _ in
+            Text("The note on this ayah will be deleted too.")
         }
         .sheet(item: $tafsirVerse) { verse in
             TafsirSheetView(surahId: verse.surahId, ayah: verse.ayah, ayahText: verse.text)
@@ -789,6 +821,7 @@ public struct SurahReaderView: View {
                 // Recitation wins while playing; a tapped/arrival selection
                 // shows only when nothing is being recited.
                 highlightKey: recitingKey ?? selectedKey,
+                markHighlights: markHighlights,
                 onTap: backgroundTapped,
                 markerLine: marker?.page == page ? marker?.line : nil,
                 hasMarker: marker != nil,
@@ -984,8 +1017,16 @@ public struct SurahReaderView: View {
                     .padding(.horizontal, 2)
                     .background(
                         RoundedRectangle(cornerRadius: 5)
-                            .fill(isSelected ? NoorColor.stateReciting : Color.clear)
+                            .fill(isSelected || recitingKey == key ? NoorColor.stateReciting
+                                  : markTint(key))
                     )
+                    .overlay(alignment: .top) {
+                        // Note mark on the ayah's end sign; opens the note.
+                        if item.kind == .marker, hasNote(key) {
+                            NoteIndicator { noteVerse = NoteTarget(surahId: item.surahId, ayah: item.ayah) }
+                                .offset(y: -22)
+                        }
+                    }
                     .modifier(WordMeaningDecor(
                         hinted: wordMeanings && isWord
                             && hintedWords(surahId: item.surahId, ayah: item.ayah).contains(item.wordIndex),
@@ -1029,6 +1070,32 @@ public struct SurahReaderView: View {
         }
     }
 
+    // MARK: Bookmark marks (highlight tint, note indicator)
+
+    /// The user's highlight wash for an ayah — the SAME fill slot the
+    /// recitation/selection wash uses, which always wins over it.
+    private func markTint(_ key: Int) -> Color {
+        NoorColor.highlight(marks["\(key / 1000):\(key % 1000)"]?.highlight ?? 0) ?? Color.clear
+    }
+
+    private func hasNote(_ key: Int) -> Bool {
+        markActions != nil && marks["\(key / 1000):\(key % 1000)"]?.note.isEmpty == false
+    }
+
+    /// surah*1000+ayah → highlight index, for page mode.
+    private var markHighlights: [Int: Int] {
+        var out: [Int: Int] = [:]
+        for (id, mark) in marks where mark.highlight != 0 {
+            let parts = id.split(separator: ":").compactMap { Int($0) }
+            if parts.count == 2 { out[parts[0] * 1000 + parts[1]] = mark.highlight }
+        }
+        return out
+    }
+
+    private var removeDialogShown: Binding<Bool> {
+        Binding(get: { removeVerse != nil }, set: { if !$0 { removeVerse = nil } })
+    }
+
     /// One VoiceOver stop for an ayah of the flow mushaf.
     private func flowAyahAccessibility(_ verse: Verse) -> some View {
         let key = verse.surahId * 1000 + verse.ayah
@@ -1064,10 +1131,36 @@ public struct SurahReaderView: View {
         }
         if let onToggleBookmark {
             Button {
-                onToggleBookmark(verse.surahId, verse.ayah)
+                if hasNote(verse.surahId * 1000 + verse.ayah) {
+                    removeVerse = verse
+                } else {
+                    onToggleBookmark(verse.surahId, verse.ayah)
+                }
             } label: {
                 Label("Bookmark",
                       systemImage: bookmarkedRefs.contains(verse.id) ? "bookmark.fill" : "bookmark")
+            }
+        }
+        if let markActions {
+            Button {
+                noteVerse = NoteTarget(surahId: verse.surahId, ayah: verse.ayah)
+            } label: {
+                Label(marks[verse.id]?.note.isEmpty == false ? "Edit note" : "Add note",
+                      systemImage: "note.text")
+            }
+            Menu {
+                ForEach(1...NoorColor.highlightCount, id: \.self) { index in
+                    Button(role: nil) {
+                        markActions.setHighlight(verse.surahId, verse.ayah, index)
+                    } label: {
+                        Text(AyahHighlight.name(index))
+                    }
+                }
+                Button("Clear highlight") {
+                    markActions.setHighlight(verse.surahId, verse.ayah, 0)
+                }
+            } label: {
+                Label("Highlight", systemImage: "highlighter")
             }
         }
         Button {
@@ -1228,8 +1321,13 @@ public struct SurahReaderView: View {
         .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: 10)
-                .fill(isSelected || isReciting ? NoorColor.stateReciting : Color.clear)
+                .fill(isSelected || isReciting ? NoorColor.stateReciting : markTint(key))
         )
+        .overlay(alignment: .topTrailing) {
+            if hasNote(key) {
+                NoteIndicator { noteVerse = NoteTarget(surahId: verse.surahId, ayah: verse.ayah) }
+            }
+        }
         .contentShape(Rectangle())
         // Word-by-word cards are not flow words: the block stands in as
         // one marker line (the plain flow reports every word itself).
@@ -1873,4 +1971,11 @@ struct GoToPageSheet: View {
         }
         .presentationDetents([.medium, .large])
     }
+}
+
+/// Which ayah's note editor is open.
+struct NoteTarget: Identifiable, Hashable {
+    let surahId: Int
+    let ayah: Int
+    var id: String { "\(surahId):\(ayah)" }
 }
