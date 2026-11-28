@@ -481,3 +481,62 @@ public extension View {
         modifier(NoorReadableWidth(limit: limit))
     }
 }
+
+
+/// A slim, non-blocking "continue where you stopped" bar a screen shows at
+/// its top edge. Tapping the body jumps; the trailing X dismisses it. Both
+/// targets are 44pt; the title wraps with Dynamic Type.
+public struct ResumeBanner: View {
+    let title: Text
+    let detail: String
+    let onContinue: () -> Void
+    let onDismiss: () -> Void
+
+    public init(title: Text, detail: String,
+                onContinue: @escaping () -> Void, onDismiss: @escaping () -> Void) {
+        self.title = title
+        self.detail = detail
+        self.onContinue = onContinue
+        self.onDismiss = onDismiss
+    }
+
+    public var body: some View {
+        HStack(spacing: 0) {
+            Button(action: onContinue) {
+                HStack(spacing: 10) {
+                    Image(systemName: "arrow.uturn.forward.circle.fill")
+                        .font(.system(size: 20))
+                        .foregroundStyle(NoorColor.accentPrimary)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        title
+                            .font(.noorScaled(14, weight: .semibold))
+                            .foregroundStyle(NoorColor.inkPrimary)
+                            .multilineTextAlignment(.leading)
+                        Text(verbatim: detail)
+                            .font(NoorFont.caption)
+                            .foregroundStyle(NoorColor.inkSecondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, 12)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Button(action: onDismiss) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(NoorColor.inkSecondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Close")
+        }
+        .background(RoundedRectangle(cornerRadius: 12).fill(NoorColor.accentPrimary.opacity(0.1)))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .contain)
+    }
+}

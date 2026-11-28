@@ -2,6 +2,7 @@ import Athkar
 import ContentDB
 import QuranReader
 import DesignSystem
+import Learn
 import PrayerTimes
 import QuranAudio
 import SwiftUI
@@ -18,6 +19,11 @@ struct TodayView: View {
     let openPage: (Int) -> Void
     /// Opens the reader at (surah, ayah) to resume listening.
     let openListening: (Int, Int) -> Void
+
+    /// Opens a saved hadith place (Hadith tab, that hadith's sheet).
+    var openHadith: (HadithResume) -> Void = { _ in }
+    /// Opens a saved matn place (Learn, the matn at that line).
+    var openMatn: (MatnResume) -> Void = { _ in }
 
     private func openListeningNoAutoplay(_ surah: Int) {
         UserDefaults.standard.set(false, forKey: "pending.autoplay")
@@ -42,6 +48,11 @@ struct TodayView: View {
     @State private var showSettings = false
     @State private var showAllEvents = false
     @State private var cardPage = 0
+    /// Today's "Continue" strip, most recent first. Refreshed when the tab
+    /// appears (the saved positions change while other tabs are on screen).
+    @State private var resumeItems: [ResumeItem] = []
+    @State private var resumeMatns: [Matn] = []
+    @Environment(\.scenePhase) private var scenePhase
     private let cardTimer = Timer.publish(every: 12, on: .main, in: .common).autoconnect()
 
     enum ShareItem: Identifiable {
@@ -149,6 +160,9 @@ struct TodayView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(NoorColor.bgPrimary)
         }
+        .onAppear { refreshResume() }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { refreshResume() } }
+        .onChange(of: markerRaw) { _, _ in refreshResume() }
         .task {
             if athkar.isEmpty { athkar = AthkarStore.load() }
             if hadiths.isEmpty { hadiths = HadithStore.load() }
@@ -193,7 +207,8 @@ struct TodayView: View {
                     collection: daily.collection,
                     bookTitle: isArabicUI
                         ? daily.collection.arabicName : daily.collection.englishName,
-                    isArabicUI: isArabicUI)
+                    isArabicUI: isArabicUI,
+                    recordsResume: false)
             }
         }
         .sheet(isPresented: $showHadithList) {
@@ -295,7 +310,7 @@ struct TodayView: View {
                 ramadanCard(now: now)
             }
             jumuahCard(now: now)
-            continueReadingCard
+            continueStrip
             khatmahCard(now: now)
             TabView(selection: $cardPage) {
                 carouselPage { dailyAyahCard(now: now) }.tag(0)
@@ -335,13 +350,15 @@ struct TodayView: View {
                 nextPrayerHero(day: day, now: now, large: true)
                 todayPrayerDots(now: now)
             }
+            // Full width: up to four cards side by side read better than
+            // squeezed into the left column.
+            continueStrip
             HStack(alignment: .top, spacing: 16) {
                 VStack(spacing: 16) {
                     if inRamadan(now) {
                         ramadanCard(now: now)
                     }
                     jumuahCard(now: now)
-                    continueReadingCard
                     khatmahCard(now: now)
                     // The long-text cards are the ones that stretch: they
                     // have text to put in the room, so the column fills
@@ -1055,46 +1072,180 @@ struct TodayView: View {
         }
     }
 
-    /// Resume the last recitation (surah + ayah persisted by the player).
+    // MARK: - Continue strip
+
+    /// Reads every saved position and rebuilds the strip. Cheap (a few
+    /// defaults + two small bundled JSON files), and only run from the
+    /// appear / foreground / marker handlers above — never from `body`.
+    private func refreshResume() {
+        let defaults = UserDefaults.standard
+        resumeMatns = MatnStore.load()
+        let matnIds = Set(resumeMatns.map(\.id))
+        let surahCount = (try? database.allSurahs().count) ?? 114
+        var surah = defaults.integer(forKey: "audio.lastSurah")
+        var ayah = defaults.integer(forKey: "audio.lastAyah")
+        if surah < 1 || surah > surahCount { surah = 0; ayah = 0 }
+        resumeItems = ResumeStrip.build(
+            // Always present, as the old reading card was: a new user still
+            // needs the way into the mushaf from Today.
+            readingAt: defaults.double(forKey: "reader.lastReadAt"),
+            listeningSurah: surah, listeningAyah: ayah,
+            listeningAt: defaults.double(forKey: "audio.lastAt"),
+            hadith: HadithResume.load(defaults),
+            hadithPackReady: { HadithLibrary.isDownloaded($0) },
+            matn: MatnResume.load(defaults),
+            matnExists: { matnIds.contains($0) })
+    }
+
+    private func surahName(_ id: Int) -> String {
+        let surah = (try? database.allSurahs().first { $0.id == id }) ?? nil
+        return surah?.displayName(arabicUI: isArabicUI) ?? ""
+    }
+
+    private func number(_ value: Int) -> String { isArabicUI ? value.arabicIndic : "\(value)" }
+
+    /// The strip: a label, then the cards — a horizontal scroller on the
+    /// phone (so a fourth card never squeezes the others), an even row of
+    /// equal cards on the iPad. Absent entirely when nothing can be resumed.
     @ViewBuilder
-    private var continueListeningCard: some View {
-        let surahId = UserDefaults.standard.integer(forKey: "audio.lastSurah")
-        let ayah = UserDefaults.standard.integer(forKey: "audio.lastAyah")
-        if surahId > 0, ayah > 0,
-           let surah = (try? database.allSurahs().first { $0.id == surahId }) ?? nil {
-            Button {
-                UserDefaults.standard.set(true, forKey: "pending.autoplay")
-                openListening(surahId, ayah)
-            } label: {
-                HStack(spacing: 14) {
-                    Image(systemName: "headphones")
-                        .font(.system(size: 17))
-                        .foregroundStyle(NoorColor.accentPrimary)
-                        .frame(width: 42, height: 42)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(NoorColor.accentPrimary.opacity(0.1)))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("CONTINUE LISTENING")
-                            .font(.noorScaled(12, weight: .semibold))
-                            .noorTracking(0.8)
-                            .foregroundStyle(NoorColor.inkSecondary)
-                        Text(verbatim: isArabicUI
-                             ? "\(surah.displayName(arabicUI: true)) · آية \(ayah.arabicIndic)"
-                             : "\(surah.displayName(arabicUI: false)) · Ayah \(ayah)")
-                            .font(.noorScaled(15, weight: .semibold))
-                            .foregroundStyle(NoorColor.inkPrimary)
+    private var continueStrip: some View {
+        if !resumeItems.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Continue")
+                    .textCase(.uppercase)
+                    .font(.noorScaled(12, weight: .semibold))
+                    .noorTracking(0.8)
+                    .foregroundStyle(NoorColor.inkSecondary)
+                    .accessibilityAddTraits(.isHeader)
+                if isRegularWidth {
+                    HStack(spacing: 12) {
+                        ForEach(resumeItems) { item in
+                            resumeCard(item).frame(maxWidth: .infinity)
+                        }
                     }
-                    Spacer()
-                    Image(systemName: "play.circle.fill")
-                        .font(.noorSystemScaled(26))
-                        .accessibilityHidden(true)
-                        .foregroundStyle(NoorColor.accentPrimary)
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) {
+                            ForEach(resumeItems) { item in
+                                resumeCard(item)
+                                    .frame(width: item.id == "reading" ? 300 : 250)
+                            }
+                        }
+                        .padding(.vertical, 1)
+                    }
+                    // Lets the cards run to the screen edge while the column
+                    // keeps its own margin at rest.
+                    .padding(.horizontal, -20)
+                    .contentMargins(.horizontal, 20, for: .scrollContent)
                 }
-                .padding(14)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func resumeCard(_ item: ResumeItem) -> some View {
+        switch item {
+        case .reading:
+            let marker = ReadingMarker(raw: markerRaw)
+            let page = UserDefaults.standard.integer(forKey: "reader.lastPage")
+            resumeCardShell(
+                icon: "book", tint: NoorColor.accentGold,
+                title: surahName(marker?.surahId ?? lastSurah),
+                detail: marker.map { isArabicUI ? "علامة القراءة · صفحة \(number($0.page))"
+                                                : "Reading marker · page \($0.page)" }
+                    ?? (page > 0 ? (isArabicUI ? "صفحة \(number(page))" : "Page \(page)") : ""),
+                action: {
+                    // With a marker, open AT its ayah (its page in the Madani
+                    // reader) without starting the recitation.
+                    if let marker {
+                        UserDefaults.standard.set(false, forKey: "pending.autoplay")
+                        openListening(marker.surahId, marker.ayah)
+                    } else {
+                        openReader()
+                    }
+                },
+                trailing: AnyView(
+                    Button {
+                        let start = continueReadingStart
+                        UserDefaults.standard.set(true, forKey: "pending.autoplay")
+                        openListening(start.surah, start.ayah)
+                    } label: {
+                        Image(systemName: "play.circle.fill")
+                            .font(.system(size: 28))
+                            .foregroundStyle(NoorColor.accentGold)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Listen")))
+        case .listening(let surah, let ayah, _):
+            resumeCardShell(
+                icon: "headphones", tint: NoorColor.accentPrimary,
+                title: surahName(surah),
+                detail: isArabicUI ? "آية \(number(ayah))" : "Ayah \(ayah)",
+                action: {
+                    // Opens at the ayah; it does not start playing by itself.
+                    UserDefaults.standard.set(false, forKey: "pending.autoplay")
+                    openListening(surah, ayah)
+                })
+        case .hadith(let saved):
+            let collection = HadithCollectionID(rawValue: saved.collection)
+            resumeCardShell(
+                icon: "text.book.closed", tint: NoorColor.accentGold,
+                title: isArabicUI ? (collection?.arabicName ?? "") : (collection?.englishName ?? ""),
+                detail: isArabicUI
+                    ? "الحديث \(Int(saved.number).map(number) ?? saved.number)"
+                    : "Hadith \(saved.number)",
+                action: { openHadith(saved) })
+        case .matn(let saved):
+            let matn = resumeMatns.first { $0.id == saved.id }
+            resumeCardShell(
+                icon: "text.quote", tint: NoorColor.accentPrimary,
+                title: matn?.navigationTitle(arabicUI: isArabicUI) ?? "",
+                detail: isArabicUI ? "البيت \(number(saved.line))" : "Line \(saved.line)",
+                action: { openMatn(saved) })
+        }
+    }
+
+    /// One small card: icon, title, one-line position, forward chevron
+    /// (`chevron.forward` flips by itself in RTL).
+    private func resumeCardShell(icon: String, tint: Color, title: String, detail: String,
+                                 action: @escaping () -> Void,
+                                 trailing: AnyView? = nil) -> some View {
+        HStack(spacing: 0) {
+            Button(action: action) {
+                HStack(spacing: 10) {
+                    Image(systemName: icon)
+                        .font(.system(size: 16))
+                        .foregroundStyle(tint)
+                        .frame(width: 36, height: 36)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(tint.opacity(0.12)))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(verbatim: title)
+                            .font(.noorScaled(14, weight: .semibold))
+                            .foregroundStyle(NoorColor.inkPrimary)
+                            .lineLimit(1)
+                        Text(verbatim: detail)
+                            .font(.noorScaled(12))
+                            .foregroundStyle(NoorColor.inkSecondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.forward")
+                        .font(.noorSystemScaled(12, weight: .semibold))
+                        .foregroundStyle(NoorColor.inkSecondary.opacity(0.7))
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .frame(minHeight: 56)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .noorCard()
+            if let trailing { trailing.padding(.trailing, 6) }
         }
+        .noorCard()
     }
 
     /// Where the reading card's play button starts reciting: the first ayah
@@ -1112,92 +1263,6 @@ struct TodayView: View {
         return (lastSurah, 1)
     }
 
-    private var continueReadingCard: some View {
-        let marker = ReadingMarker(raw: markerRaw)
-        let surah = (try? database.allSurahs().first { $0.id == (marker?.surahId ?? lastSurah) }) ?? nil
-        // Two side-by-side buttons rather than one nested inside the other:
-        // tapping the card reads, tapping the disc listens.
-        return HStack(spacing: 8) {
-            Button {
-                // With a marker, open AT its ayah (its page in the Madani
-                // reader) without starting the recitation.
-                if let marker {
-                    UserDefaults.standard.set(false, forKey: "pending.autoplay")
-                    openListening(marker.surahId, marker.ayah)
-                } else {
-                    openReader()
-                }
-            } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "book")
-                    .font(.system(size: 19))
-                    .foregroundStyle(NoorColor.accentGold)
-                    .frame(width: 42, height: 42)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(NoorColor.accentGold.opacity(0.12)))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("CONTINUE READING")
-                        .font(.noorScaled(12, weight: .semibold))
-                        .noorTracking(0.8)
-                        .foregroundStyle(NoorColor.inkSecondary)
-                    Text(verbatim: surah?.displayName(arabicUI: isArabicUI) ?? "")
-                        .font(isArabicUI ? NoorFont.quran(size: 18) : .noorScaled(16, weight: .semibold))
-                        .foregroundStyle(NoorColor.inkPrimary)
-                    if let marker {
-                        Label {
-                            Text("Reading marker · page \(marker.page)")
-                        } icon: {
-                            Image(systemName: "flag.fill")
-                        }
-                        .font(.noorScaled(11))
-                        .foregroundStyle(NoorColor.accentGold)
-                    }
-                    if khatmahMaxPage > 0 {
-                        GeometryReader { geometry in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(NoorColor.inkPrimary.opacity(0.07))
-                                Capsule().fill(NoorColor.accentGold)
-                                    .frame(width: geometry.size.width * CGFloat(khatmahMaxPage) / 604)
-                            }
-                        }
-                        .frame(height: 3)
-                        .padding(.top, 6)
-                        Text(verbatim: isArabicUI
-                             ? "الختمة · صفحة \(khatmahMaxPage.arabicIndic) من ٦٠٤"
-                             : "Khatmah · page \(khatmahMaxPage) of 604")
-                            .font(.noorScaled(11))
-                            .foregroundStyle(NoorColor.inkSecondary)
-                            .padding(.top, 2)
-                    }
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.forward")
-                    .font(.noorSystemScaled(14, weight: .semibold))
-                    .accessibilityHidden(true)
-                    .foregroundStyle(NoorColor.inkSecondary)
-            }
-            .padding(.leading, 16)
-            .padding(.vertical, 16)
-            .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
-            Button {
-                let start = continueReadingStart
-                UserDefaults.standard.set(true, forKey: "pending.autoplay")
-                openListening(start.surah, start.ayah)
-            } label: {
-                Image(systemName: "play.circle.fill")
-                    .font(.system(size: 28))
-                    .foregroundStyle(NoorColor.accentGold)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.trailing, 12)
-            .accessibilityLabel("Listen")
-        }
-        .noorCard()
-    }
 
     private func dailyAyahCard(now: Date) -> some View {
         let dayOfYear = Calendar.current.ordinality(of: .day, in: .year, for: now) ?? 1

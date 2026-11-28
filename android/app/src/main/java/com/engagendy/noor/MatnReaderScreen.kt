@@ -107,25 +107,65 @@ fun MatnReaderScreen(
     var flashed by remember { mutableIntStateOf(0) }
     var jumpTo by remember { mutableIntStateOf(0) }
     var didRestore by remember { mutableStateOf(false) }
+    // The line the "Continue from where you stopped" bar offers: captured once
+    // when the reader opens (the saved line keeps moving as the user scrolls
+    // from the top); 0 once taken, dismissed or reached.
+    var resumeOffer by remember { mutableIntStateOf(0) }
+    // True once the reader actually moved — an opened-and-left reader keeps
+    // the older saved place instead of refreshing its timestamp.
+    val moved = remember { booleanArrayOf(false) }
 
-    // Open where the search result pointed, else resume where the reader was
-    // last left. The marked line is deliberately NOT the resume target — it
-    // is the line being memorised, one tap away on the header pin.
+    // Open where the search result pointed; otherwise OFFER to resume where
+    // the reader was last left (never scroll there unasked — the user may
+    // want the start). The marked line is deliberately NOT the resume target
+    // — it is the line being memorised, one tap away on the header pin.
     LaunchedEffect(matn.id, openAtLine) {
         if (didRestore) return@LaunchedEffect
         didRestore = true
         val pinned = openAtLine.takeIf { it > 0 }
-        val target = pinned ?: prefs.getInt(lastLineKey, 0).takeIf { it > 1 } ?: return@LaunchedEffect
-        lineIndex[target]?.let { listState.scrollToItem(it) }
-        if (pinned != null) flashed = pinned
+        if (pinned != null) {
+            lineIndex[pinned]?.let { listState.scrollToItem(it) }
+            flashed = pinned
+            return@LaunchedEffect
+        }
+        val saved = prefs.getInt(lastLineKey, 0)
+        if (saved > 1 && lineIndex.containsKey(saved)) resumeOffer = saved
+    }
+    // Reports the place to `resume.matn` (Today's strip reads it) when the
+    // reader goes away or the app leaves the foreground — never from
+    // composition.
+    val topLine = {
+        when (val item = items.getOrNull(listState.firstVisibleItemIndex)) {
+            is MatnItem.Line -> item.line.number
+            is MatnItem.SectionHead -> matn.lines(item.section).firstOrNull()?.number
+            else -> null
+        }
+    }
+    fun saveResume() {
+        if (!moved[0]) return
+        val line = topLine() ?: return
+        if (line > 1) MatnResume.save(prefs, matn.id, line) else MatnResume.clear(prefs, matn.id)
+    }
+    val currentSave by androidx.compose.runtime.rememberUpdatedState(::saveResume)
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { currentSave() } }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) currentSave()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     // Where the reader actually is, written OUTSIDE composition and only for
     // real lines, so the title and the colophon never clear the saved place.
     LaunchedEffect(listState, items) {
+        var first = true
         snapshotFlow { listState.firstVisibleItemIndex }.collectLatest { i ->
+            if (first) first = false else moved[0] = true
             delay(400)
             (items.getOrNull(i) as? MatnItem.Line)?.let {
                 prefs.edit().putInt(lastLineKey, it.line.number).apply()
+                if (resumeOffer in 1..it.line.number) resumeOffer = 0
             }
         }
     }
@@ -192,6 +232,12 @@ fun MatnReaderScreen(
                 onValueChange = { searchText = it },
                 hint = stringResource(R.string.matn_search_hint),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            if (resumeOffer > 0 && query.isEmpty()) {
+                ResumeBanner(
+                    detail = stringResource(R.string.learn_line_n, resumeOffer.localizedDigits()),
+                    onContinue = { jumpTo = resumeOffer; resumeOffer = 0 },
+                    onDismiss = { resumeOffer = 0 })
+            }
 
             if (query.isNotEmpty()) {
                 // Matching lines, best matches first (whole word, then word

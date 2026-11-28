@@ -594,6 +594,7 @@ public final class QuranAudioPlayer {
             if current?.ayah != position.ayah {
                 current = Reference(surah: surah, ayah: position.ayah)
                 UserDefaults.standard.set(position.ayah, forKey: "audio.lastAyah")
+                UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "audio.lastAt")
                 updateNowPlaying()
             }
         }
@@ -744,6 +745,7 @@ public final class QuranAudioPlayer {
         isPlaying = true
         UserDefaults.standard.set(reference.surah, forKey: "audio.lastSurah")
         UserDefaults.standard.set(reference.ayah, forKey: "audio.lastAyah")
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "audio.lastAt")
         // Silence whatever is still queued (a translation segment, the
         // pre-enqueued next ayah) so its end can't advance us twice.
         player?.pause()

@@ -15,6 +15,10 @@ final class DeepLinkTests: XCTestCase {
         XCTAssertEqual(parse("noor://hadith"), .hadith)
         XCTAssertEqual(parse("noor://hadith/daily"), .hadithDaily)
         XCTAssertEqual(parse("noor://quran/continue"), .quranContinue)
+        XCTAssertEqual(parse("noor://hadith/continue"), .hadithContinue)
+        XCTAssertEqual(parse("noor://learn/continue"), .learnContinue)
+        XCTAssertNil(parse("noor://learn"))
+        XCTAssertNil(parse("noor://learn/continue/x"))
         XCTAssertEqual(parse("NOOR://Prayer"), .prayer)
     }
 

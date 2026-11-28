@@ -152,6 +152,8 @@ struct HadithBookView: View {
     @State private var hadithList: [LibraryHadith] = []
     @State private var searchText = ""
     @State private var selected: LibraryHadith?
+    /// The saved place, when it is in THIS book and still resolves.
+    @State private var resumeOffer: LibraryHadith?
     @Environment(\.locale) private var locale
 
     private var filtered: [LibraryHadith] {
@@ -200,9 +202,31 @@ struct HadithBookView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
+        .onChange(of: selected?.id) { _, id in
+            // Opening a hadith from the list is its own choice of place.
+            if id != nil { resumeOffer = nil }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if let target = resumeOffer {
+                ResumeBanner(
+                    title: Text("Continue from where you stopped"),
+                    detail: isArabicUI
+                        ? "الحديث \(Int(target.number).map(\.arabicIndic) ?? target.number)"
+                        : "Hadith \(target.number)",
+                    onContinue: {
+                        resumeOffer = nil
+                        selected = target
+                    },
+                    onDismiss: { resumeOffer = nil })
+            }
+        }
         .task {
             hadithList = await HadithLibrary.shared.hadiths(
                 collection: collection, book: book.index)
+            if let saved = HadithResume.load(), saved.collection == collection.rawValue,
+               saved.book == book.index {
+                resumeOffer = hadithList.first { $0.number == saved.number }
+            }
         }
         .sheet(item: $selected) { hadith in
             LibraryHadithDetail(hadiths: hadithList, initialId: hadith.id,
@@ -221,12 +245,16 @@ struct LibraryHadithDetail: View {
     let collection: HadithCollectionID
     let bookTitle: String
     let isArabicUI: Bool
+    /// False for the Today "daily hadith" sheet: a card the app picked is
+    /// not a place the user was reading.
+    let recordsResume: Bool
     @State private var index: Int
     @Environment(\.dismiss) private var dismiss
     @State private var sharing = false
 
     init(hadiths: [LibraryHadith], initialId: String, collection: HadithCollectionID,
-         bookTitle: String, isArabicUI: Bool) {
+         bookTitle: String, isArabicUI: Bool, recordsResume: Bool = true) {
+        self.recordsResume = recordsResume
         self.hadiths = hadiths
         self.collection = collection
         self.bookTitle = bookTitle
@@ -235,6 +263,12 @@ struct LibraryHadithDetail: View {
     }
 
     private var hadith: LibraryHadith { hadiths[index] }
+
+    /// The hadith on screen is where the user is reading (`resume.hadith`).
+    private func recordResume() {
+        guard recordsResume, hadiths.indices.contains(index) else { return }
+        HadithResume.save(collection: collection, book: hadith.book, number: hadith.number)
+    }
 
     private var reference: String {
         isArabicUI
@@ -307,6 +341,8 @@ struct LibraryHadithDetail: View {
                     .accessibilityLabel("Bookmark")
                 }
             }
+            .onAppear { recordResume() }
+            .onChange(of: index) { _, _ in recordResume() }
             .sheet(isPresented: $sharing) {
                 NoorShareSheet(
                     arabicText: hadith.arabic,

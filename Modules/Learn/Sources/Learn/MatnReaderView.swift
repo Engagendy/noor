@@ -34,6 +34,11 @@ public struct MatnReaderView: View {
     /// rows nobody has looked at, which reset the saved line to 1.
     @State private var position: Item?
     @State private var didRestore = false
+    /// The line the "Continue from where you stopped" bar offers. Captured
+    /// once when the reader opens (the saved `lastLine` keeps moving as the
+    /// user scrolls from the top), and nil once taken, dismissed or reached.
+    @State private var resumeOffer: Int?
+    @Environment(\.scenePhase) private var scenePhase
 
     /// Search inside this matn. The index folds every hemistich once when
     /// the reader appears (60 lines / ~3 KB — free), so a keystroke only
@@ -106,13 +111,29 @@ public struct MatnReaderView: View {
             // The field is added AFTER the overlay so it stays on top of the
             // results — inset first, and the overlay covered it.
             .safeAreaInset(edge: .top) {
-                if showSearch {
-                    NoorSearchField(text: $searchText,
-                                    placeholder: Text("Search this matn"))
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .background(NoorColor.bgPrimary)
+                VStack(spacing: 0) {
+                    if showSearch {
+                        NoorSearchField(text: $searchText,
+                                        placeholder: Text("Search this matn"))
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .background(NoorColor.bgPrimary)
+                    }
+                    if let line = resumeOffer, !isSearching {
+                        ResumeBanner(
+                            title: Text("Continue from where you stopped"),
+                            detail: lineReference(line),
+                            onContinue: {
+                                resumeOffer = nil
+                                withAnimation { position = .line(line) }
+                            },
+                            onDismiss: { resumeOffer = nil })
+                    }
                 }
+            }
+            .onDisappear { saveResume() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active { saveResume() }
             }
             .task(id: searchText) {
                 guard isSearching else { results = []; return }
@@ -185,6 +206,29 @@ public struct MatnReaderView: View {
         isArabicUI ? "البيت \(number.arabicIndic)" : "Line \(number)"
     }
 
+    /// The line at the top of the screen, or nil if the reader never moved.
+    private var topLine: Int? {
+        switch position {
+        case .line(let number)?: return number
+        case .section(let id)?:
+            return matn.sections.first { $0.id == id }.flatMap { matn.lines(in: $0).first?.number }
+        default: return nil
+        }
+    }
+
+    /// Reports the place to `MatnResume` (the Today strip reads it). Called
+    /// when the reader goes away or the app leaves the foreground — an
+    /// explicit handler, never a property observer. A reader that was only
+    /// opened and left alone keeps the older saved place untouched.
+    private func saveResume() {
+        guard let line = topLine else { return }
+        if line > 1 {
+            MatnResume.save(id: matn.id, line: line)
+        } else {
+            MatnResume.clear(id: matn.id)
+        }
+    }
+
     private func jump(to line: Int) {
         searchText = ""
         showSearch = false
@@ -221,7 +265,10 @@ public struct MatnReaderView: View {
         .onChange(of: position) { _, new in
             // Where the reader actually is — written only for real lines, so
             // the title and the colophon never clear the saved place.
-            if case .line(let number)? = new { lastLine = number }
+            if case .line(let number)? = new {
+                lastLine = number
+                if let offer = resumeOffer, number >= offer { resumeOffer = nil }
+            }
         }
         .task {
             guard !didRestore else { return }
@@ -235,11 +282,12 @@ public struct MatnReaderView: View {
                 if openAt != nil { flashedLine = pinned }
                 return
             }
-            // Resume where the reader last was. The marked line is
+            // Offer to resume where the reader last was — never scroll
+            // there unasked, the user may want the start. The marked line is
             // deliberately NOT the resume target — it is the line being
             // memorised, one tap away on the toolbar bookmark.
-            guard lastLine > 1 else { return }
-            position = .line(lastLine)
+            guard lastLine > 1, matn.lines.contains(where: { $0.number == lastLine }) else { return }
+            resumeOffer = lastLine
         }
         .onAppear {
             if searchIndex == nil { searchIndex = MatnSearchIndex(matn: matn) }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Continue where you stopped (hadith books, matns). Same wording as the iOS catalog. -->
+<resources>
+    <string name="resume_from_stopped">Kaldığınız yerden devam edin</string>
+</resources>

@@ -45,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
@@ -85,6 +86,8 @@ fun TodayScreen(
     openAthkar: () -> Unit,
     openPrayer: () -> Unit,
     openSearch: () -> Unit = {},
+    openHadith: (HadithResume) -> Unit = {},
+    openMatn: (MatnResume) -> Unit = {},
 ) {
     val context = LocalContext.current
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -127,8 +130,7 @@ fun TodayScreen(
                        openPrayer = openPrayer)
         if (entries.isNotEmpty()) TodayPrayerDots(now = now, openPrayer = openPrayer)
         JumuahCard(now = now, openKahf = { openSurah(18) })
-        ContinueReadingCard(openResume)
-        ContinueListeningCard()
+        ContinueStrip(openResume, openHadith, openMatn)
         KhatmahCard(openPage)
         DailyCarousel(
             now = now,
@@ -421,98 +423,119 @@ private fun JumuahCard(now: Date, openKahf: () -> Unit) {
 
 // MARK: - Continue reading
 
+/// Today's one "Continue" strip: Quran reading, listening, hadith and matn,
+/// most recent first (at most four). Absent when nothing can be resumed.
+/// Reading and listening keep their old behaviour: reading opens the reader
+/// (the play disc recites from that point), listening plays in place.
 @Composable
-private fun ContinueReadingCard(openResume: () -> Unit) {
+private fun ContinueStrip(
+    openResume: () -> Unit,
+    openHadith: (HadithResume) -> Unit,
+    openMatn: (MatnResume) -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val maxPage = remember { KhatmahPlan.prefs(context).getInt("khatmah.maxPage", 0) }
-    // The reading marker, when set, is what Continue Reading opens.
     val marker = ReadingMarkers.current
-    // Surah name needs the DB — loads off-main.
-    val resumeLabel by produceState<String?>(initialValue = null, marker) {
+    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
+
+    // Everything is read off-main (prefs, DB, bundled JSON, pack files). The
+    // Today tab is recomposed on every visit, so this refreshes on return.
+    class Loaded(val items: List<ResumeItem>, val surahs: Map<Int, Surah>, val matns: Map<String, Matn>)
+    val loaded by produceState<Loaded?>(initialValue = null, marker) {
         value = withContext(Dispatchers.IO) {
-            val p = KhatmahPlan.prefs(context)
-            if (marker != null) {
-                return@withContext QuranDb.get(context).surahs().firstOrNull { it.id == marker.surahId }
-                    ?.let { context.getString(R.string.g1_surah_prefix, it.displayName()) }
-            }
-            when (p.getString("reader.lastMode", null)) {
-                "surah" -> {
-                    val id = p.getInt("reader.lastSurah", 0)
-                    QuranDb.get(context).surahs().firstOrNull { it.id == id }
-                        ?.let { context.getString(R.string.g1_surah_prefix, it.displayName()) }
+            val noor = KhatmahPlan.prefs(context)
+            val audio = context.getSharedPreferences("audio", android.content.Context.MODE_PRIVATE)
+            val surahs = QuranDb.get(context).surahs().associateBy { it.id }
+            val matns = MatnStore.load(context).associateBy { it.id }
+            var surah = audio.getInt("audio.lastSurah", 0)
+            var ayah = audio.getInt("audio.lastAyah", 0)
+            if (surah !in surahs) { surah = 0; ayah = 0 }
+            val items = ResumeStrip.build(
+                // Always present (iOS): a new user still needs the way into the mushaf.
+                readingAt = noor.getLong("reader.lastReadAt", 0L).toDouble(),
+                listeningSurah = surah, listeningAyah = ayah,
+                listeningAt = audio.getLong("audio.lastAt", 0L).toDouble(),
+                hadith = HadithResume.load(noor),
+                hadithPackReady = { HadithLibrary.isDownloaded(context, it) },
+                matn = MatnResume.load(noor),
+                matnExists = { it in matns })
+            Loaded(items, surahs, matns)
+        }
+    }
+    val data = loaded ?: return
+    if (data.items.isEmpty()) return
+
+    val cards: List<@Composable (Modifier) -> Unit> = data.items.map { item ->
+        @Composable { mod: Modifier ->
+            when (item) {
+                is ResumeItem.Reading -> {
+                    val prefs = KhatmahPlan.prefs(context)
+                    val surahId = marker?.surahId
+                        ?: prefs.getInt("reader.lastSurah", 1).coerceAtLeast(1)
+                    val page = prefs.getInt("reader.lastPage", 0)
+                    ResumeCardShell(
+                        icon = R.drawable.ic_book, tint = NoorColor.accentGold,
+                        title = data.surahs[surahId]?.displayName() ?: "",
+                        detail = if (marker != null)
+                            stringResource(R.string.feat_marker_page, marker.page.localizedDigits())
+                        else if (page > 0 && prefs.getString("reader.lastMode", null) == "page")
+                            stringResource(R.string.g1_page_n, page.localizedDigits())
+                        else "",
+                        onClick = openResume,
+                        modifier = mod,
+                        trailing = {
+                            // Listening picks up where the eye left off.
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(CircleShape)
+                                    .clickable { scope.launch { playFromResumePoint(context) } }
+                            ) {
+                                Icon(painterResource(R.drawable.ic_play_circle_fill),
+                                     contentDescription = stringResource(R.string.g1_play),
+                                     tint = NoorColor.accentGold, modifier = Modifier.size(28.dp))
+                            }
+                        })
                 }
-                "page" -> context.getString(
-                    R.string.g1_page_n,
-                    p.getInt("reader.lastPage", 1).localizedDigits())
-                else -> QuranDb.get(context).surahs().firstOrNull { it.id == 1 }
-                    ?.let { context.getString(R.string.g1_surah_prefix, it.displayName()) }
+                is ResumeItem.Listening -> {
+                    val surah = data.surahs[item.surah]
+                    ResumeCardShell(
+                        icon = R.drawable.ic_headphones, tint = NoorColor.accentPrimary,
+                        title = surah?.displayName() ?: "",
+                        detail = stringResource(R.string.kids_ayah_number, item.ayah.localizedDigits()),
+                        onClick = {
+                            if (surah != null) {
+                                NoorPlayer.play(surah.id, surah.ayahCount, item.ayah, surah.displayName())
+                            }
+                        },
+                        modifier = mod)
+                }
+                is ResumeItem.Hadith -> {
+                    val collection = HadithCollection.entries.firstOrNull { it.key == item.saved.collection }
+                    ResumeCardShell(
+                        icon = R.drawable.ic_hadith, tint = NoorColor.accentGold,
+                        title = collection?.localizedName ?: "",
+                        detail = stringResource(R.string.g1_hadith_n,
+                                                item.saved.number.toIntOrNull()?.localizedDigits()
+                                                    ?: item.saved.number),
+                        onClick = { openHadith(item.saved) },
+                        modifier = mod)
+                }
+                is ResumeItem.Matn -> ResumeCardShell(
+                    icon = R.drawable.ic_list, tint = NoorColor.accentPrimary,
+                    title = data.matns[item.saved.id]?.navigationTitle() ?: "",
+                    detail = stringResource(R.string.learn_line_n, item.saved.line.localizedDigits()),
+                    onClick = { openMatn(item.saved) },
+                    modifier = mod)
             }
         }
     }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .padding(top = 12.dp)
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(NoorColor.bgElevated, RoundedCornerShape(18.dp))
-            .clickable(onClick = openResume)
-            .padding(16.dp)
-    ) {
-        // Gold book badge, like the iOS card.
-        Icon(
-            painterResource(R.drawable.ic_book),
-            contentDescription = null,
-            tint = NoorColor.accentGold,
-            modifier = Modifier
-                .size(42.dp)
-                .background(NoorColor.accentGold.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
-                .padding(10.dp))
-        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-            Text(stringResource(R.string.g1_continue_reading), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                 color = NoorColor.inkSecondary)
-            Text(resumeLabel ?: "", fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-                 color = NoorColor.inkPrimary,
-                 modifier = Modifier.padding(top = 2.dp))
-            if (marker != null) {
-                Row(verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(top = 2.dp)) {
-                    Icon(painterResource(R.drawable.ic_flag), contentDescription = null,
-                         tint = NoorColor.accentGold, modifier = Modifier.size(12.dp))
-                    Text(stringResource(R.string.feat_marker_page, marker.page.localizedDigits()),
-                         fontSize = 11.sp, color = NoorColor.accentGold,
-                         modifier = Modifier.padding(start = 4.dp))
-                }
-            }
-            if (maxPage > 0) {
-                ProgressBar(maxPage / 604f, NoorColor.accentGold,
-                            Modifier.padding(top = 8.dp), height = 3.dp)
-                Text(stringResource(R.string.g1_khatmah_page_of,
-                                    maxPage.localizedDigits(), 604.localizedDigits()),
-                     fontSize = 11.sp, color = NoorColor.inkSecondary,
-                     modifier = Modifier.padding(top = 3.dp))
-            }
-        }
-        // Disclosure ("go deeper") points forward: LEFT in RTL, RIGHT in LTR.
-        Icon(painterResource(NoorIcons.chevronForward()), contentDescription = null,
-             tint = NoorColor.inkSecondary, modifier = Modifier.size(16.dp))
-        // Listening picks up where the eye left off, without opening the
-        // reader first — the Continue Listening card below plays in place
-        // too, so the idiom matches.
-        Box(
-            contentAlignment = Alignment.Center,
-            // Clip before clickable so the ripple stays inside the circle.
-            modifier = Modifier
-                .padding(start = 6.dp)
-                .size(48.dp)
-                .clip(CircleShape)
-                .clickable { scope.launch { playFromResumePoint(context) } }
-        ) {
-            Icon(painterResource(R.drawable.ic_play_circle_fill),
-                 contentDescription = stringResource(R.string.g1_play),
-                 tint = NoorColor.accentGold, modifier = Modifier.size(28.dp))
-        }
+    Column(Modifier.padding(top = 12.dp)) {
+        Text(stringResource(R.string.g1_continue), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+             color = NoorColor.inkSecondary,
+             modifier = Modifier.padding(bottom = 6.dp).semantics { heading() })
+        ResumeStripRow(wide, cards)
     }
 }
 
@@ -537,59 +560,6 @@ private suspend fun playFromResumePoint(context: android.content.Context) {
         Triple(surah, ref?.ayah ?: 1, surah.displayName())
     } ?: return
     NoorPlayer.play(target.first.id, target.first.ayahCount, target.second, target.third)
-}
-
-// MARK: - Continue listening
-
-/// Resume the last recitation (surah + ayah persisted by the player) —
-/// shown only when a position was saved, per the iOS card.
-@Composable
-private fun ContinueListeningCard() {
-    val context = LocalContext.current
-    val saved = remember {
-        val p = context.getSharedPreferences("audio", android.content.Context.MODE_PRIVATE)
-        val surah = p.getInt("audio.lastSurah", 0)
-        val ayah = p.getInt("audio.lastAyah", 0)
-        if (surah > 0 && ayah > 0) surah to ayah else null
-    } ?: return
-    val surahInfo by produceState<Surah?>(initialValue = null) {
-        value = withContext(Dispatchers.IO) {
-            QuranDb.get(context).surahs().firstOrNull { it.id == saved.first }
-        }
-    }
-    val surah = surahInfo ?: return
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .padding(top = 12.dp)
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(NoorColor.bgElevated, RoundedCornerShape(18.dp))
-            .clickable {
-                NoorPlayer.play(surah.id, surah.ayahCount, saved.second, surah.displayName())
-            }
-            .padding(14.dp)
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_headphones),
-            contentDescription = null,
-            tint = NoorColor.accentPrimary,
-            modifier = Modifier
-                .size(42.dp)
-                .background(NoorColor.accentPrimary.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
-                .padding(11.dp))
-        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-            Text(stringResource(R.string.g1_continue_listening), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                 color = NoorColor.inkSecondary)
-            Text(stringResource(R.string.g1_listening_line,
-                                surah.displayName(), saved.second.localizedDigits()),
-                 fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                 color = NoorColor.inkPrimary,
-                 modifier = Modifier.padding(top = 2.dp))
-        }
-        Icon(painterResource(R.drawable.ic_play_circle_fill), contentDescription = stringResource(R.string.g1_play),
-             tint = NoorColor.accentPrimary, modifier = Modifier.size(26.dp))
-    }
 }
 
 // MARK: - Khatmah plan

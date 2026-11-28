@@ -259,6 +259,10 @@ fun NoorApp(openRequest: OpenRequest? = null) {
     var searchHadithSerial by rememberSaveable { mutableStateOf(0) }
     var learnStart by androidx.compose.runtime.remember { mutableStateOf<LearnStart?>(null) }
     var learnSerial by rememberSaveable { mutableStateOf(0) }
+    // Saved hadith place requested from Today / noor://hadith/continue; the
+    // Hadith tab opens that book at that hadith (it re-checks the pack).
+    var hadithResume by androidx.compose.runtime.remember { mutableStateOf<HadithResume?>(null) }
+    var hadithResumeSerial by rememberSaveable { mutableStateOf(0) }
     // Madani page requested from Today (khatmah frontier); 0 = none.
     var mushafPage by rememberSaveable { mutableStateOf(0) }
     // Surah requested from Today (continue reading); 0 = none.
@@ -302,6 +306,14 @@ fun NoorApp(openRequest: OpenRequest? = null) {
         }
         tab = Tab.QURAN
     }
+    fun openHadithResume(saved: HadithResume) {
+        hadithResume = saved; hadithResumeSerial++; tab = Tab.HADITH
+    }
+    // Same route one-search matn results use (learnStart/learnSerial).
+    fun openMatnResume(saved: MatnResume) {
+        learnStart = LearnStart("matn:${saved.id}", line = saved.line)
+        learnSerial++; tab = Tab.QURAN
+    }
     // Reading-reminder tap: straight to the continue-reading position.
     // (Separate from the athkar effect above: openResume is declared here.)
     LaunchedEffect(openRequest) {
@@ -334,6 +346,17 @@ fun NoorApp(openRequest: OpenRequest? = null) {
             DeepLink.Athkar -> tab = Tab.ATHKAR
             DeepLink.Tasbih -> { tasbihSerial = openRequest.serial; tab = Tab.ATHKAR }
             DeepLink.Hadith, DeepLink.HadithDaily -> tab = Tab.HADITH
+            DeepLink.HadithContinue -> {
+                val saved = HadithResume.load(KhatmahPlan.prefs(context))
+                if (saved != null) openHadithResume(saved) else tab = Tab.HADITH
+            }
+            DeepLink.LearnContinue -> {
+                val saved = MatnResume.load(KhatmahPlan.prefs(context))
+                val exists = saved != null && kotlinx.coroutines.withContext(
+                    kotlinx.coroutines.Dispatchers.IO) { MatnStore.matn(context, saved.id) != null }
+                if (saved != null && exists) openMatnResume(saved)
+                else { learnStart = LearnStart("home"); learnSerial++; tab = Tab.QURAN }
+            }
         }
     }
     fun routeSearch(route: SearchRoute) {
@@ -460,7 +483,9 @@ fun NoorApp(openRequest: OpenRequest? = null) {
                 },
                 openAthkar = { tab = Tab.ATHKAR },
                 openPrayer = { tab = Tab.PRAYER },
-                openSearch = { showSearch = true })
+                openSearch = { showSearch = true },
+                openHadith = ::openHadithResume,
+                openMatn = ::openMatnResume)
             Tab.QURAN -> QuranScreen(modifier, mushafPage = mushafPage,
                                      resumeSurahId = quranSurah,
                                      resumeAyah = quranAyah,
@@ -475,6 +500,9 @@ fun NoorApp(openRequest: OpenRequest? = null) {
                                        openArabic = searchHadithArabic,
                                        openReference = searchHadithRef,
                                        openSerial = searchHadithSerial,
+                                       resume = hadithResume,
+                                       resumeSerial = hadithResumeSerial,
+                                       onResumeConsumed = { hadithResume = null },
                                        onOpenConsumed = { searchHadithArabic = null; searchHadithRef = null })
             Tab.ATHKAR -> AthkarScreen(modifier, openCategoryTitle = athkarCategory,
                                        openSerial = athkarSerial,

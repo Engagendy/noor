@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -49,11 +50,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /// One page of the detail pager, whatever the hadith's source.
-private data class HadithPage(val arabic: String, val reference: String)
+private data class HadithPage(val arabic: String, val reference: String, val number: String? = null)
 
 /// What the detail screen shows: the tapped hadith plus its neighbours,
 /// swipeable like iOS's TabView page style (HadithDetailView.swift).
-private data class HadithDetail(val pages: List<HadithPage>, val initialIndex: Int) {
+/// `collection`/`book` (set for Sahih-pack books) let the pager record the
+/// reading place (`resume.hadith`).
+private data class HadithDetail(
+    val pages: List<HadithPage>, val initialIndex: Int,
+    val collection: HadithCollection? = null, val book: Int = 0,
+) {
     constructor(arabic: String, reference: String) :
         this(listOf(HadithPage(arabic, reference)), 0)
 }
@@ -77,6 +83,11 @@ fun HadithScreen(
     openReference: String? = null,
     openSerial: Int = 0,
     onOpenConsumed: () -> Unit = {},
+    /// Today's Continue card / noor://hadith/continue: open this saved
+    /// place (book + hadith). Dropped silently if the pack is gone.
+    resume: HadithResume? = null,
+    resumeSerial: Int = 0,
+    onResumeConsumed: () -> Unit = {},
 ) {
     val context = LocalContext.current
 
@@ -117,6 +128,24 @@ fun HadithScreen(
             detail = HadithDetail(openArabic, openReference)
             onOpenConsumed()
         }
+    }
+    LaunchedEffect(resumeSerial) {
+        val saved = resume ?: return@LaunchedEffect
+        onResumeConsumed()
+        val target = withContext(Dispatchers.IO) {
+            val collection = HadithCollection.entries.firstOrNull { it.key == saved.collection }
+                ?: return@withContext null
+            if (!HadithLibrary.isDownloaded(context, collection)) return@withContext null
+            val book = HadithLibrary.books(context, collection).firstOrNull { it.index == saved.book }
+                ?: return@withContext null
+            val list = HadithLibrary.hadiths(context, collection, book.index)
+            val at = list.indexOfFirst { it.number == saved.number }
+            if (at < 0) null else Triple(collection, book, bookDetail(collection, book, list, at))
+        } ?: return@LaunchedEffect
+        openForty = null
+        openSahih = target.first
+        openBook = target.second
+        detail = target.third
     }
     LaunchedEffect(query) {
         delay(350)
@@ -430,6 +459,14 @@ private fun SahihBooksScreen(collection: HadithCollection, onBack: () -> Unit,
     }
 }
 
+/// The detail pager over a whole book (iOS pages over the full book list).
+private fun bookDetail(collection: HadithCollection, book: HadithBook,
+                       list: List<LibraryHadith>, at: Int) = HadithDetail(
+    pages = list.map {
+        HadithPage(it.arabic, "${collection.localizedName} · ${it.number} · ${book.arabicTitle}", it.number)
+    },
+    initialIndex = at.coerceAtLeast(0), collection = collection, book = book.index)
+
 /// The hadiths of one book, searchable within.
 @Composable
 private fun BookHadithsScreen(collection: HadithCollection, book: HadithBook, onBack: () -> Unit,
@@ -437,9 +474,18 @@ private fun BookHadithsScreen(collection: HadithCollection, book: HadithBook, on
     val context = LocalContext.current
     var hadithList by remember { mutableStateOf<List<LibraryHadith>>(emptyList()) }
     var query by rememberSaveable { mutableStateOf("") }
+    // The saved place, when it is in THIS book and still resolves.
+    var resumeOffer by remember { mutableStateOf<LibraryHadith?>(null) }
     LaunchedEffect(collection, book.index) {
-        hadithList = withContext(Dispatchers.IO) {
-            HadithLibrary.hadiths(context, collection, book.index)
+        val loaded = withContext(Dispatchers.IO) {
+            val list = HadithLibrary.hadiths(context, collection, book.index)
+            val saved = HadithResume.load(KhatmahPlan.prefs(context))
+            list to saved
+        }
+        hadithList = loaded.first
+        val saved = loaded.second
+        if (saved != null && saved.collection == collection.key && saved.book == book.index) {
+            resumeOffer = hadithList.firstOrNull { it.number == saved.number }
         }
     }
     val trimmed = query.trim()
@@ -449,6 +495,17 @@ private fun BookHadithsScreen(collection: HadithCollection, book: HadithBook, on
     Column(modifier.fillMaxSize()) {
         HadithHeaderBar(book.arabicTitle, onBack)
         HadithSearchField(query, onChange = { query = it }, placeholder = stringResource(R.string.g2_search_hadiths))
+        resumeOffer?.let { target ->
+            ResumeBanner(
+                detail = stringResource(R.string.g1_hadith_n,
+                                        target.number.toIntOrNull()?.localizedDigits() ?: target.number),
+                onContinue = {
+                    resumeOffer = null
+                    openDetail(bookDetail(collection, book, hadithList,
+                                          hadithList.indexOf(target)))
+                },
+                onDismiss = { resumeOffer = null })
+        }
         LazyColumn(Modifier.fillMaxSize()) {
             items(filtered) { hadith ->
                 ArabicDirection { Row(
@@ -457,13 +514,9 @@ private fun BookHadithsScreen(collection: HadithCollection, book: HadithBook, on
                         .clickable {
                             // iOS pages over the full book list even when tapped
                             // from a filtered search within the book.
-                            openDetail(HadithDetail(
-                                pages = hadithList.map {
-                                    HadithPage(
-                                        it.arabic,
-                                        "${collection.localizedName} · ${it.number} · ${book.arabicTitle}")
-                                },
-                                initialIndex = hadithList.indexOf(hadith).coerceAtLeast(0)))
+                            resumeOffer = null
+                            openDetail(bookDetail(collection, book, hadithList,
+                                                  hadithList.indexOf(hadith)))
                         }
                         .padding(horizontal = 20.dp, vertical = 10.dp)
                 ) {
@@ -490,6 +543,19 @@ private fun HadithDetailScreen(detail: HadithDetail, onBack: () -> Unit,
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState(initialPage = detail.initialIndex) { detail.pages.size }
+    // Record the hadith on screen as the reading place once its page settles
+    // (a flow collector, never composition).
+    val collection = detail.collection
+    if (collection != null) {
+        LaunchedEffect(detail) {
+            snapshotFlow { pagerState.settledPage }.collect { i ->
+                val number = detail.pages.getOrNull(i)?.number ?: return@collect
+                withContext(Dispatchers.IO) {
+                    HadithResume.save(KhatmahPlan.prefs(context), collection, detail.book, number)
+                }
+            }
+        }
+    }
     Column(modifier.fillMaxSize()) {
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,

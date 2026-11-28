@@ -791,7 +791,8 @@ object NoorPlayer {
         // Resume point for the Today "continue listening" card — written
         // from user-driven playback only, never from a compose observer.
         appContext?.getSharedPreferences("audio", Context.MODE_PRIVATE)?.edit()
-            ?.putInt("audio.lastSurah", surah)?.putInt("audio.lastAyah", ayah)?.apply()
+            ?.putInt("audio.lastSurah", surah)?.putInt("audio.lastAyah", ayah)
+            ?.putLong("audio.lastAt", System.currentTimeMillis() / 1000)?.apply()
         prepareWatchdog?.let(handler::removeCallbacks)
         media?.release()
         // Never over an adhan preview (see AdhanPreview).

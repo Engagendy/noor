@@ -123,6 +123,7 @@ object ReadingProgress {
         if (page > p.getInt("khatmah.maxPage", 0)) edit.putInt("khatmah.maxPage", page)
         edit.putInt("reader.lastPage", page)
         edit.putString("reader.lastMode", "page")
+        edit.putLong("reader.lastReadAt", System.currentTimeMillis() / 1000)
         // Khatmah frontier: only SEQUENTIAL reading advances the plan —
         // viewing the next-unread page marks it read. Jumping around
         // (search, bookmarks, browsing) never inflates progress.
@@ -140,6 +141,7 @@ object ReadingProgress {
         val edit = p.edit()
             .putInt("reader.lastSurah", surahId)
             .putString("reader.lastMode", "surah")
+            .putLong("reader.lastReadAt", System.currentTimeMillis() / 1000)
         countToday(p, edit)
         edit.apply()
     }

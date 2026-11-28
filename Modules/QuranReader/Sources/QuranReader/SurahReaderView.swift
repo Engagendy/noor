@@ -1491,6 +1491,8 @@ public struct SurahReaderView: View {
             defaults.set(page, forKey: "khatmah.maxPage")
         }
         defaults.set(page, forKey: "reader.lastPage")
+        // When, for the Today "Continue" strip's most-recent-first order.
+        defaults.set(Date().timeIntervalSince1970, forKey: "reader.lastReadAt")
         if let surah = viewModel.surah(forPage: page) {
             defaults.set(surah.id, forKey: "reader.lastSurah")
         }

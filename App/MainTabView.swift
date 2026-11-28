@@ -214,6 +214,8 @@ struct MainTabView: View {
                         tab = .quran
                         quranOpenTarget = ReaderTarget(surahId: surah, ayah: ayah)
                     },
+                    openHadith: { openHadithResume($0) },
+                    openMatn: { openMatnResume($0) },
                     openAthkar: { tab = .athkar },
                     openPrayer: { tab = .prayer },
                     openSearch: { openSearch() })
@@ -344,6 +346,34 @@ struct MainTabView: View {
         }
     }
 
+    /// Today's Continue card (and `noor://hadith/continue`): the Hadith tab,
+    /// that hadith in its sheet. Silently does nothing more than switch tabs
+    /// when the pack was removed or the hadith no longer resolves.
+    private func openHadithResume(_ saved: HadithResume) {
+        tab = .hadith
+        guard let collection = HadithCollectionID(rawValue: saved.collection),
+              HadithLibrary.isDownloaded(collection) else { return }
+        let arabicUI = locale.language.languageCode?.identifier == "ar"
+        Task {
+            guard let found = await HadithLibrary.shared.lookup(
+                collection: collection, number: saved.number) else { return }
+            let hit = HadithLibrary.SearchHit(
+                collection: collection,
+                bookTitle: arabicUI ? found.bookAr : found.bookEn,
+                hadith: found.hadith)
+            try? await Task.sleep(for: .milliseconds(300))
+            hadithOpenHit = hit
+        }
+    }
+
+    /// Today's Continue card (and `noor://learn/continue`): the matn, opened
+    /// at the saved line through the same Learn route search results use.
+    private func openMatnResume(_ saved: MatnResume) {
+        guard MatnStore.matn(id: saved.id) != nil else { return }
+        tab = .quran
+        quranOpenLearn = .matnLine(id: saved.id, line: saved.line)
+    }
+
     private func ayahCount(_ surah: Int) -> Int? {
         (try? database.allSurahs())?.first(where: { $0.id == surah })?.ayahCount
     }
@@ -369,6 +399,13 @@ struct MainTabView: View {
             tab = .athkar
             athkarOpenTasbih = true
         case .hadith, .hadithDaily: tab = .hadith
+        case .hadithContinue:
+            if let saved = HadithResume.load() { openHadithResume(saved) } else { tab = .hadith }
+        case .learnContinue:
+            if let saved = MatnResume.load() { openMatnResume(saved) } else {
+                tab = .quran
+                quranOpenLearn = .home
+            }
         }
     }
 
