@@ -1276,6 +1276,16 @@ public struct SurahReaderView: View {
             .onChange(of: viewModel.verses.count) {
                 if let ayah = arrivalAyah { proxy.scrollTo(ayah, anchor: .top) }
             }
+            // UI-test finding: when the list is first built the verses are
+            // already loaded, so the count never CHANGES and the onChange
+            // above never fired — `noor://quran/2/58`, a search result or a
+            // bookmark opened ayah-by-ayah mode at ayah 1 instead of the ayah.
+            // Scroll once when the list appears (after a layout tick).
+            .task {
+                guard let ayah = arrivalAyah, ayah > 1 else { return }
+                try? await Task.sleep(for: .milliseconds(150))
+                proxy.scrollTo(ayah, anchor: .top)
+            }
             // Drawer jump: land at the top of the new surah even when the
             // ayah count happens to be unchanged.
             .onChange(of: readingSurahId) {
