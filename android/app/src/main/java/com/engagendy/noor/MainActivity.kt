@@ -394,6 +394,13 @@ fun NoorApp(openRequest: OpenRequest? = null) {
     val readerImmersive =
         ReaderChrome.readerOpen && ReaderChrome.chromeHides && tab == Tab.QURAN
     val barVisible = !readerImmersive || ReaderChrome.chromeVisible
+    // The flow / ayah-by-ayah reader keeps its tab bar, EXCEPT while a
+    // recitation is playing: then the bar steps aside so the text and the
+    // player pill have the page to themselves, as in the Madani reader. It
+    // returns as soon as playback pauses or stops, so the tabs are never
+    // out of reach for long.
+    val flowListening = ReaderChrome.readerOpen && !ReaderChrome.chromeHides &&
+        tab == Tab.QURAN && NoorPlayer.isPlaying
     // The tab bar drawn as ONE composable, used inline (normal tabs) or as a
     // floating overlay (reader) — same items, same colors, no duplication.
     val tabBar: @Composable () -> Unit = {
@@ -438,7 +445,7 @@ fun NoorApp(openRequest: OpenRequest? = null) {
             // NavigationBar consumes the system gesture-bar inset; while the
             // reader is open it is not in this Column, so the pill (and a
             // page with no pill) would otherwise sit under the system bar.
-            modifier = if (readerImmersive)
+            modifier = if (readerImmersive || flowListening)
                 Modifier.navigationBarsPadding()
             else Modifier
           ) {
@@ -460,7 +467,7 @@ fun NoorApp(openRequest: OpenRequest? = null) {
             // Scaffold's bottomBar insets its content by design, and a bar
             // that takes height re-flows every one of the Madani page's
             // fifteen rows on every tap.
-            if (!readerImmersive) tabBar()
+            if (!readerImmersive && !flowListening) tabBar()
           }
         }
     ) { padding ->
