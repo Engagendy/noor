@@ -121,6 +121,7 @@ struct HighlightPicker: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("highlight.\(index)")
                 .accessibilityLabel(Text(AyahHighlight.name(index)))
                 .accessibilityAddTraits(selected == index ? .isSelected : [])
             }
@@ -179,6 +180,7 @@ struct AyahNoteEditor: View {
                 .overlay(RoundedRectangle(cornerRadius: 12)
                     .stroke(NoorColor.inkPrimary.opacity(0.08), lineWidth: 1))
                 .focused($focused)
+                .accessibilityIdentifier("note.editor")
                 .accessibilityLabel(Text("Note"))
                 .onChange(of: text) { _, new in
                     if new.count > AyahHighlight.noteLimit {

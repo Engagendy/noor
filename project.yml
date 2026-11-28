@@ -45,8 +45,9 @@ schemes:
       targets:
         Noor: all
         NoorTests: [test]
+        NoorUITests: [test]
     test:
-      targets: [NoorTests]
+      targets: [NoorTests, NoorUITests]
     run:
       config: Debug
       executable: Noor
@@ -54,6 +55,19 @@ schemes:
       config: Release
 
 targets:
+  NoorUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [UITests]
+    dependencies:
+      - target: Noor
+    settings:
+      base:
+        SWIFT_VERSION: 5.10
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Noor
+
   NoorTests:
     type: bundle.unit-test
     platform: iOS

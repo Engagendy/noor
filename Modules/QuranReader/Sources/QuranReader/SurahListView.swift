@@ -164,6 +164,7 @@ public struct SurahListView: View {
                         .buttonStyle(.borderless)
                         .tag(surah.id)
                         .listRowBackground(Color.clear)
+                        .accessibilityIdentifier("surah.row.\(surah.id)")
                     }
                     ayatSection
                 }
@@ -218,6 +219,7 @@ public struct SurahListView: View {
                         .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("quran.hifz")
                     .accessibilityLabel("Hifz")
                     .accessibilityHint("Track what you have memorized and review it")
                 }

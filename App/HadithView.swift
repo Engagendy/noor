@@ -221,6 +221,7 @@ struct HadithDetailView: View {
                               ? "bookmark.fill" : "bookmark")
                             .foregroundStyle(NoorColor.accentGold)
                     }
+                    .accessibilityIdentifier("hadith.bookmark")
                     .accessibilityLabel("Bookmark")
                 }
             }

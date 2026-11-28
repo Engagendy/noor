@@ -354,6 +354,7 @@ struct UniversalSearchView: View {
                                 onSubmit: { model.remember() })
                 Button("Done") { dismiss() }
                     .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityIdentifier("search.done")
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
@@ -394,6 +395,7 @@ struct UniversalSearchView: View {
                     }
                     .buttonStyle(.borderless)
                     .listRowBackground(Color.clear)
+                    .accessibilityIdentifier("search.recent")
                 }
             } header: {
                 HStack {
@@ -431,6 +433,7 @@ struct UniversalSearchView: View {
                         }
                         .buttonStyle(.borderless)
                         .listRowBackground(Color.clear)
+                        .accessibilityIdentifier("search.showAll.\(section.rawValue)")
                     }
                 } header: {
                     HStack {
@@ -493,6 +496,7 @@ struct UniversalSearchView: View {
         }
         .buttonStyle(.borderless)
         .listRowBackground(Color.clear)
+        .accessibilityIdentifier("search.row.\(item.id)")
     }
 
     @ViewBuilder

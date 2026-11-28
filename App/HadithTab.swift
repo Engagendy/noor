@@ -71,6 +71,7 @@ struct HadithTab: View {
                         .padding(.vertical, 4)
                     }
                     .listRowBackground(Color.clear)
+                    .accessibilityIdentifier("hadith.forty.\(group.key)")
                 }
             } header: {
                 Text(verbatim: isArabicUI ? "الأربعينات" : "The Forty collections")
@@ -181,6 +182,7 @@ struct HadithTab: View {
                     .padding(.vertical, 4)
                 }
                 .listRowBackground(Color.clear)
+                .accessibilityIdentifier("hadith.bookmarked")
             }
         }
     }
@@ -272,6 +274,7 @@ struct FortyList: View {
             }
             .buttonStyle(.borderless)
             .listRowBackground(Color.clear)
+            .accessibilityIdentifier("hadith.row.\(hadith.collection):\(hadith.number)")
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)

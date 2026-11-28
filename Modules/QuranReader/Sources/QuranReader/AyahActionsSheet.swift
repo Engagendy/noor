@@ -262,6 +262,8 @@ struct AyahActionsSheet: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // Stable id for UI tests: the title is localized (and carries counts).
+        .accessibilityIdentifier("ayah.action.\(icon)")
     }
 }
 

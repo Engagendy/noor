@@ -308,6 +308,7 @@ public struct PrayerTimesView: View {
                     Button { logStore.set(.unmarked, for: fard, on: key) } label: { Text("Clear") }
                 }
             }
+            .accessibilityIdentifier("prayer.mark.\(fard.rawValue)")
             .accessibilityLabel(Text("Prayer status") + Text(verbatim: ": ") + Text(entry.name))
             .accessibilityValue(Text(mark.title))
             .accessibilityAction(named: Text("Prayed")) {
@@ -529,6 +530,7 @@ public struct PrayerTimesView: View {
         }
         .buttonStyle(.plain)
         .noorCard()
+        .accessibilityIdentifier("prayer.log.open")
     }
 
     private var settingsRow: some View {

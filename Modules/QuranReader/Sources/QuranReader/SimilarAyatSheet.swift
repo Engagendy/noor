@@ -170,6 +170,7 @@ public struct SimilarAyatSheet: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Go to ayah"))
                 .accessibilityValue(Text(verbatim: ref))
+                .accessibilityIdentifier("similar.goto.\(block.surahId):\(block.from)")
             }
         }
         .padding(14)
@@ -189,6 +190,7 @@ public struct SimilarAyatSheet: View {
         .foregroundStyle(NoorColor.inkSecondary)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 6)
+        .accessibilityIdentifier("similar.footer")
     }
 }
 

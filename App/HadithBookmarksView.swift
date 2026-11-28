@@ -42,6 +42,7 @@ struct HadithBookmarksView: View {
             }
             .buttonStyle(.borderless)
             .listRowBackground(Color.clear)
+            .accessibilityIdentifier("hadith.bookmark.row.\(entry.key)")
             .swipeActions {
                 Button(role: .destructive) {
                     bookmarks.toggle(entry.key)

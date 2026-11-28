@@ -126,12 +126,14 @@ struct BackupRestoreView: View {
                     Label("Save a backup file", systemImage: "square.and.arrow.up")
                         .frame(minHeight: 44, alignment: .leading)
                 }
+                .accessibilityIdentifier("backup.export")
                 Button {
                     showImporter = true
                 } label: {
                     Label("Restore from a backup file", systemImage: "square.and.arrow.down")
                         .frame(minHeight: 44, alignment: .leading)
                 }
+                .accessibilityIdentifier("backup.import")
                 .disabled(model.phase == .reading)
                 if model.exported {
                     Label("Backup saved.", systemImage: "checkmark.circle")

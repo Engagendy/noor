@@ -48,6 +48,7 @@ struct HifzView: View {
                     Button { surahTarget = surah } label: { surahRow(surah) }
                         .buttonStyle(.borderless)
                         .listRowBackground(Color.clear)
+                        .accessibilityIdentifier("hifz.surah.\(surah.id)")
                 }
             } header: {
                 Text("Surahs").foregroundStyle(NoorColor.inkSecondary)
@@ -99,6 +100,7 @@ struct HifzView: View {
                 Text("\(count)/\(geometry.total)")
                     .font(.noorScaled(34, weight: .bold))
                     .foregroundStyle(NoorColor.inkPrimary)
+                    .accessibilityIdentifier("hifz.total")
                     .accessibilityLabel(Text("\(count) of \(geometry.total) ayat memorized"))
                 Text("\(state.percent(geometry))% of the Quran")
                     .font(NoorFont.caption)
@@ -149,6 +151,7 @@ struct HifzView: View {
                     Button { reviewTarget = HifzPageTarget(page: item.page) } label: { dueRow(item) }
                         .buttonStyle(.borderless)
                         .listRowBackground(Color.clear)
+                        .accessibilityIdentifier("hifz.due.\(item.page)")
                 }
                 if due.count > Self.dueLimit {
                     Button { showAllDue.toggle() } label: {
@@ -281,7 +284,7 @@ struct HifzSurahSheet: View {
                             .foregroundStyle(NoorColor.inkPrimary)
                         HifzBar(fraction: store.state.fraction(surah: surah.id, store.geometry))
                     }
-                    actionRow("Mark whole surah", icon: "checkmark.circle") {
+                    actionRow("Mark whole surah", icon: "checkmark.circle", id: "hifz.markWhole") {
                         store.mark(surah: surah.id, from: 1, to: surah.ayahCount)
                     }
                     VStack(alignment: .leading, spacing: 10) {
@@ -308,7 +311,7 @@ struct HifzSurahSheet: View {
                     .overlay(RoundedRectangle(cornerRadius: 14)
                         .stroke(NoorColor.inkPrimary.opacity(0.07), lineWidth: 1))
                     if done > 0 {
-                        actionRow("Clear this surah", icon: "xmark.circle", gold: true) {
+                        actionRow("Clear this surah", icon: "xmark.circle", gold: true, id: "hifz.clear") {
                             confirmClear = true
                         }
                     }
@@ -372,6 +375,7 @@ struct HifzSurahSheet: View {
     }
 
     private func actionRow(_ title: LocalizedStringKey, icon: String, gold: Bool = false,
+                           id: String = "",
                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 14) {
@@ -389,6 +393,7 @@ struct HifzSurahSheet: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
     }
 }
 
@@ -495,6 +500,7 @@ struct HifzReviewView: View {
         .accessibilityValue(isRevealed ? Text(verbatim: verse.text) : Text(verbatim: ""))
         .accessibilityHint(isRevealed ? Text("Double-tap to cover") : Text("Double-tap to reveal"))
         .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("hifz.card.\(verse.id)")
         // Only on a REVEALED card: a covered one shows nothing about its ayah.
         if isRevealed, let count = SimilarAyat.shared?.count(surah: verse.surahId, ayah: verse.ayah),
            count > 0 {
@@ -508,6 +514,7 @@ struct HifzReviewView: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text("Shows ayat commonly confused with this one"))
+            .accessibilityIdentifier("hifz.similar.\(verse.id)")
         }
         }
     }

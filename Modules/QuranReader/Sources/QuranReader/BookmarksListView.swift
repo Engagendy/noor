@@ -123,6 +123,7 @@ struct BookmarksListView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("bookmarks.manageFolders")
                 .accessibilityLabel(Text("Manage folders"))
             }
             .padding(.horizontal, 16)
@@ -142,6 +143,7 @@ struct BookmarksListView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("bookmarks.chip")
     }
 
     // MARK: Rows
@@ -152,6 +154,7 @@ struct BookmarksListView: View {
                 Button { open(bookmark.surahId, bookmark.ayah) } label: { row(bookmark) }
                     .buttonStyle(.borderless)
                     .listRowBackground(Color.clear)
+                    .accessibilityIdentifier("bookmark.row.\(bookmark.surahId):\(bookmark.ayah)")
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button(role: .destructive) { requestRemove(bookmark) } label: {
                             Label("Delete", systemImage: "trash")

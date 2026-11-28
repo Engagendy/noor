@@ -214,6 +214,7 @@ public struct PrayerLogView: View {
         .disabled(isFuture)
         .opacity(isFuture ? 0.35 : 1)
         .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier("prayerlog.day.\(key)")
         .accessibilityLabel(Text(verbatim: date.formatted(
             .dateTime.weekday(.wide).day().month(.wide).locale(locale))))
         .accessibilityValue(Text("\(prayed) of 5 prayed"))
@@ -296,6 +297,7 @@ public struct PrayerLogView: View {
                         Text(owed, format: .number.locale(locale))
                             .font(.noorScaled(18, weight: .semibold).monospacedDigit())
                             .foregroundStyle(owed == 0 ? NoorColor.inkSecondary : NoorColor.inkPrimary)
+                            .accessibilityIdentifier("qada.count.\(prayer.rawValue)")
                             .accessibilityLabel(Text(prayer.name) + Text(verbatim: ", ")
                                                 + Text("\(owed) to make up"))
                         Button {
@@ -311,6 +313,7 @@ public struct PrayerLogView: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(owed == 0)
+                        .accessibilityIdentifier("qada.madeUp.\(prayer.rawValue)")
                         .accessibilityLabel(Text("Made up one") + Text(verbatim: ", ") + Text(prayer.name))
                     }
                     .padding(.horizontal, 16)
@@ -355,6 +358,7 @@ struct PrayerDayEditor: View {
                     }
                     .frame(minHeight: 44)
                     .disabled(!enabled)
+                    .accessibilityIdentifier("dayeditor.\(prayer.rawValue)")
                 }
             }
             .navigationTitle(Text(verbatim: date.formatted(
