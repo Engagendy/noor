@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup & restore (Settings). Same wording as the iOS catalog. -->
+<resources>
+    <string name="backup_title">بیک اپ اور بحالی</string>
+    <string name="backup_intro">بیک اپ ایک فائل ہے جس میں آپ کا اپنا ڈیٹا ہوتا ہے۔ اسے جہاں چاہیں محفوظ کریں، پھر اسی ڈیوائس پر، نئی ڈیوائس پر یا دوسرے پلیٹ فارم (آئی فون اور اینڈرائیڈ) پر نور میں کھولیں۔</string>
+    <string name="backup_included">شامل: نوٹس، فولڈرز اور ہائی لائٹس کے ساتھ بک مارکس؛ نماز کا لاگ اور قضا کی گنتی؛ تلاوت، سماعت اور حدیث کی کتابوں میں آپ کہاں رکے؛ ختم کا منصوبہ؛ پسندیدہ اذکار اور محفوظ احادیث۔</string>
+    <string name="backup_excluded">شامل نہیں: آپ کا مقام یا شہر، اطلاعات کی ترتیبات، بچوں کا موڈ اور اس کا پن، اور ڈاؤن لوڈ کیا ہوا مواد۔</string>
+    <string name="backup_privacy">فائل انکرپٹڈ نہیں ہے۔ جس کے ہاتھ لگے وہ آپ کے نوٹس اور نماز کا لاگ پڑھ سکتا ہے، اس لیے اسے کسی قابلِ اعتماد جگہ رکھیں۔ نور اسے کبھی اپ لوڈ نہیں کرتا؛ یہ وہیں رہتی ہے جہاں آپ رکھیں۔</string>
+    <string name="backup_export">بیک اپ فائل محفوظ کریں</string>
+    <string name="backup_import">بیک اپ فائل سے بحال کریں</string>
+    <string name="backup_saved">بیک اپ محفوظ ہو گیا۔</string>
+    <string name="backup_summary_title">اس فائل میں کیا ہے</string>
+    <string name="backup_created">تاریخِ تخلیق</string>
+    <string name="backup_made_in">بنایا گیا</string>
+    <string name="backup_platform_ios">آئی فون، آئی پیڈ اور میک کے لیے نور</string>
+    <string name="backup_platform_android">اینڈرائیڈ کے لیے نور</string>
+    <string name="backup_bookmarks">بک مارکس</string>
+    <string name="backup_notes">نوٹس</string>
+    <string name="backup_highlights">ہائی لائٹس</string>
+    <string name="backup_folders">فولڈرز</string>
+    <string name="backup_days">نماز کے لاگ میں درج دن</string>
+    <string name="backup_qada">قضا نمازیں</string>
+    <string name="backup_athkar">پسندیدہ اذکار</string>
+    <string name="backup_hadith">محفوظ احادیث</string>
+    <string name="backup_positions">تلاوت، سماعت اور حدیث کے مقامات</string>
+    <string name="backup_khatmah">ختم کا منصوبہ</string>
+    <string name="backup_skipped">%1$s اندراجات قابلِ استعمال نہ تھے اور چھوڑ دیے گئے۔</string>
+    <string name="backup_merge">ضم کریں</string>
+    <string name="backup_merge_help">اس ڈیوائس پر جو ہے اسے رکھتا ہے اور جو نہیں ہے اسے شامل کرتا ہے۔ کچھ حذف نہیں ہوتا۔</string>
+    <string name="backup_replace">تبدیل کریں</string>
+    <string name="backup_replace_help">اس فائل کا ڈیٹا اس ڈیوائس کے متعلقہ ڈیٹا کو بدل دیتا ہے۔ جو فائل میں نہیں اسے چھیڑا نہیں جاتا۔</string>
+    <string name="backup_replace_title">اس ڈیوائس کا ڈیٹا تبدیل کریں؟</string>
+    <string name="backup_done_title">بحالی مکمل</string>
+    <string name="backup_done_body">آپ کا بیک اپ لاگو ہو گیا۔</string>
+    <string name="backup_nothing">اس فائل میں بحال کرنے کے قابل کچھ نہیں۔</string>
+    <string name="backup_err_large">یہ فائل نور کے بیک اپ کے لیے بہت بڑی ہے (حد 10 ایم بی)۔</string>
+    <string name="backup_err_json">فائل پڑھی نہ جا سکی۔ یہ درست بیک اپ ڈیٹا نہیں ہے۔</string>
+    <string name="backup_err_format">یہ نور کی بیک اپ فائل نہیں ہے۔</string>
+    <string name="backup_err_version">یہ بیک اپ نور کے نئے ورژن نے بنایا ہے۔ ایپ اپ ڈیٹ کر کے دوبارہ کوشش کریں۔</string>
+    <string name="backup_err_damaged">بیک اپ فائل خراب ہے، اس لیے کچھ بحال نہیں ہوا۔</string>
+    <string name="backup_err_open">فائل کھولی نہ جا سکی۔</string>
+    <string name="backup_cancel">منسوخ کریں</string>
+</resources>

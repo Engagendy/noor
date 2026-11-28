@@ -163,6 +163,12 @@ struct TodayView: View {
         .onAppear { refreshResume() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { refreshResume() } }
         .onChange(of: markerRaw) { _, _ in refreshResume() }
+        // A backup was just restored: the saved positions changed.
+        .task {
+            for await _ in NotificationCenter.default.notifications(named: .noorBackupRestored) {
+                refreshResume()
+            }
+        }
         .task {
             if athkar.isEmpty { athkar = AthkarStore.load() }
             if hadiths.isEmpty { hadiths = HadithStore.load() }

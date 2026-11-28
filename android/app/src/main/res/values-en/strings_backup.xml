@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup & restore (Settings). Same wording as the iOS catalog. -->
+<resources>
+    <string name="backup_title">Backup &amp; restore</string>
+    <string name="backup_intro">A backup is one file holding your own data. Save it anywhere, then open it in Noor on this device, a new one, or the other platform (iPhone and Android).</string>
+    <string name="backup_included">Included: bookmarks with their notes, folders and highlights; the prayer log and make-up counts; where you stopped reading, listening and in the hadith books; your khatmah plan; favourite athkar and saved hadith.</string>
+    <string name="backup_excluded">Not included: your location or city, notification settings, kids mode and its PIN, and downloaded content.</string>
+    <string name="backup_privacy">The file is not encrypted. Anyone who gets it can read your notes and prayer log, so keep it somewhere you trust. Noor never uploads it; it stays wherever you put it.</string>
+    <string name="backup_export">Save a backup file</string>
+    <string name="backup_import">Restore from a backup file</string>
+    <string name="backup_saved">Backup saved.</string>
+    <string name="backup_summary_title">What is in this file</string>
+    <string name="backup_created">Created</string>
+    <string name="backup_made_in">Made in</string>
+    <string name="backup_platform_ios">Noor for iPhone, iPad and Mac</string>
+    <string name="backup_platform_android">Noor for Android</string>
+    <string name="backup_bookmarks">Bookmarks</string>
+    <string name="backup_notes">Notes</string>
+    <string name="backup_highlights">Highlights</string>
+    <string name="backup_folders">Folders</string>
+    <string name="backup_days">Logged prayer days</string>
+    <string name="backup_qada">Prayers owed (qada)</string>
+    <string name="backup_athkar">Favourite athkar</string>
+    <string name="backup_hadith">Saved hadith</string>
+    <string name="backup_positions">Reading, listening and hadith positions</string>
+    <string name="backup_khatmah">Khatmah plan</string>
+    <string name="backup_skipped">%1$s entries could not be used and were skipped.</string>
+    <string name="backup_merge">Merge</string>
+    <string name="backup_merge_help">Keeps what is on this device and adds what is missing. Nothing is removed.</string>
+    <string name="backup_replace">Replace</string>
+    <string name="backup_replace_help">The data in this file overwrites the matching data on this device. Anything the file does not contain is left alone.</string>
+    <string name="backup_replace_title">Replace data on this device?</string>
+    <string name="backup_done_title">Restore complete</string>
+    <string name="backup_done_body">Your backup has been applied.</string>
+    <string name="backup_nothing">This file has nothing that can be restored.</string>
+    <string name="backup_err_large">This file is too large to be a Noor backup (the limit is 10 MB).</string>
+    <string name="backup_err_json">The file could not be read. It is not valid backup data.</string>
+    <string name="backup_err_format">This is not a Noor backup file.</string>
+    <string name="backup_err_version">This backup was made by a newer version of Noor. Update the app, then try again.</string>
+    <string name="backup_err_damaged">The backup file is damaged, so nothing was restored.</string>
+    <string name="backup_err_open">The file could not be opened.</string>
+    <string name="backup_cancel">Cancel</string>
+</resources>

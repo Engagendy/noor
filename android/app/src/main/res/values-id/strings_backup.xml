@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup & restore (Settings). Same wording as the iOS catalog. -->
+<resources>
+    <string name="backup_title">Cadangan &amp; pemulihan</string>
+    <string name="backup_intro">Cadangan adalah satu berkas berisi data Anda sendiri. Simpan di mana saja, lalu buka di Noor pada perangkat ini, perangkat baru, atau platform lain (iPhone dan Android).</string>
+    <string name="backup_included">Termasuk: penanda beserta catatan, folder, dan sorotannya; log salat dan hitungan qada; posisi terakhir membaca, mendengarkan, dan di kitab hadis; rencana khatam; zikir favorit dan hadis tersimpan.</string>
+    <string name="backup_excluded">Tidak termasuk: lokasi atau kota Anda, pengaturan notifikasi, mode anak beserta PIN-nya, dan konten yang diunduh.</string>
+    <string name="backup_privacy">Berkas ini tidak dienkripsi. Siapa pun yang memilikinya dapat membaca catatan dan log salat Anda, jadi simpan di tempat yang Anda percaya. Noor tidak pernah mengunggahnya; berkas tetap di tempat Anda menyimpannya.</string>
+    <string name="backup_export">Simpan berkas cadangan</string>
+    <string name="backup_import">Pulihkan dari berkas cadangan</string>
+    <string name="backup_saved">Cadangan tersimpan.</string>
+    <string name="backup_summary_title">Isi berkas ini</string>
+    <string name="backup_created">Dibuat</string>
+    <string name="backup_made_in">Dibuat di</string>
+    <string name="backup_platform_ios">Noor untuk iPhone, iPad, dan Mac</string>
+    <string name="backup_platform_android">Noor untuk Android</string>
+    <string name="backup_bookmarks">Penanda</string>
+    <string name="backup_notes">Catatan</string>
+    <string name="backup_highlights">Sorotan</string>
+    <string name="backup_folders">Folder</string>
+    <string name="backup_days">Hari salat tercatat</string>
+    <string name="backup_qada">Salat yang harus diqada</string>
+    <string name="backup_athkar">Zikir favorit</string>
+    <string name="backup_hadith">Hadis tersimpan</string>
+    <string name="backup_positions">Posisi membaca, mendengarkan, dan hadis</string>
+    <string name="backup_khatmah">Rencana khatam</string>
+    <string name="backup_skipped">%1$s entri tidak dapat digunakan dan dilewati.</string>
+    <string name="backup_merge">Gabungkan</string>
+    <string name="backup_merge_help">Mempertahankan yang ada di perangkat ini dan menambahkan yang belum ada. Tidak ada yang dihapus.</string>
+    <string name="backup_replace">Ganti</string>
+    <string name="backup_replace_help">Data dalam berkas ini menimpa data yang sesuai di perangkat ini. Apa pun yang tidak ada dalam berkas dibiarkan.</string>
+    <string name="backup_replace_title">Ganti data di perangkat ini?</string>
+    <string name="backup_done_title">Pemulihan selesai</string>
+    <string name="backup_done_body">Cadangan Anda telah diterapkan.</string>
+    <string name="backup_nothing">Berkas ini tidak berisi apa pun yang dapat dipulihkan.</string>
+    <string name="backup_err_large">Berkas ini terlalu besar untuk menjadi cadangan Noor (batasnya 10 MB).</string>
+    <string name="backup_err_json">Berkas tidak dapat dibaca. Ini bukan data cadangan yang valid.</string>
+    <string name="backup_err_format">Ini bukan berkas cadangan Noor.</string>
+    <string name="backup_err_version">Cadangan ini dibuat oleh versi Noor yang lebih baru. Perbarui aplikasi, lalu coba lagi.</string>
+    <string name="backup_err_damaged">Berkas cadangan rusak, sehingga tidak ada yang dipulihkan.</string>
+    <string name="backup_err_open">Berkas tidak dapat dibuka.</string>
+    <string name="backup_cancel">Batal</string>
+</resources>

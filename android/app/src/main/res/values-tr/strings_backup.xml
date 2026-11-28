@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup & restore (Settings). Same wording as the iOS catalog. -->
+<resources>
+    <string name="backup_title">Yedekleme ve geri yükleme</string>
+    <string name="backup_intro">Yedek, kendi verilerinizi içeren tek bir dosyadır. İstediğiniz yere kaydedin, sonra bu cihazda, yeni bir cihazda veya diğer platformda (iPhone ve Android) Noor ile açın.</string>
+    <string name="backup_included">Dahil olanlar: notları, klasörleri ve vurgularıyla yer imleri; namaz kaydı ve kaza sayıları; okuma, dinleme ve hadis kitaplarında kaldığınız yer; hatim planınız; favori zikirler ve kayıtlı hadisler.</string>
+    <string name="backup_excluded">Dahil olmayanlar: konumunuz veya şehriniz, bildirim ayarları, çocuk modu ve PIN\'i, indirilen içerik.</string>
+    <string name="backup_privacy">Dosya şifrelenmez. Ona sahip olan herkes notlarınızı ve namaz kaydınızı okuyabilir; bu yüzden güvendiğiniz bir yerde saklayın. Noor onu asla yüklemez; koyduğunuz yerde kalır.</string>
+    <string name="backup_export">Yedek dosyası kaydet</string>
+    <string name="backup_import">Yedek dosyasından geri yükle</string>
+    <string name="backup_saved">Yedek kaydedildi.</string>
+    <string name="backup_summary_title">Bu dosyanın içeriği</string>
+    <string name="backup_created">Oluşturulma</string>
+    <string name="backup_made_in">Oluşturan</string>
+    <string name="backup_platform_ios">iPhone, iPad ve Mac için Noor</string>
+    <string name="backup_platform_android">Android için Noor</string>
+    <string name="backup_bookmarks">Yer imleri</string>
+    <string name="backup_notes">Notlar</string>
+    <string name="backup_highlights">Vurgular</string>
+    <string name="backup_folders">Klasörler</string>
+    <string name="backup_days">Kaydedilen namaz günleri</string>
+    <string name="backup_qada">Kaza namazları</string>
+    <string name="backup_athkar">Favori zikirler</string>
+    <string name="backup_hadith">Kayıtlı hadisler</string>
+    <string name="backup_positions">Okuma, dinleme ve hadis konumları</string>
+    <string name="backup_khatmah">Hatim planı</string>
+    <string name="backup_skipped">%1$s kayıt kullanılamadı ve atlandı.</string>
+    <string name="backup_merge">Birleştir</string>
+    <string name="backup_merge_help">Bu cihazdakileri korur, eksikleri ekler. Hiçbir şey silinmez.</string>
+    <string name="backup_replace">Değiştir</string>
+    <string name="backup_replace_help">Bu dosyadaki veriler, bu cihazdaki eşleşen verilerin üzerine yazılır. Dosyada olmayan hiçbir şeye dokunulmaz.</string>
+    <string name="backup_replace_title">Bu cihazdaki veriler değiştirilsin mi?</string>
+    <string name="backup_done_title">Geri yükleme tamamlandı</string>
+    <string name="backup_done_body">Yedeğiniz uygulandı.</string>
+    <string name="backup_nothing">Bu dosyada geri yüklenebilecek bir şey yok.</string>
+    <string name="backup_err_large">Bu dosya bir Noor yedeği olamayacak kadar büyük (sınır 10 MB).</string>
+    <string name="backup_err_json">Dosya okunamadı. Geçerli bir yedek verisi değil.</string>
+    <string name="backup_err_format">Bu bir Noor yedek dosyası değil.</string>
+    <string name="backup_err_version">Bu yedek Noor\'un daha yeni bir sürümüyle oluşturulmuş. Uygulamayı güncelleyip tekrar deneyin.</string>
+    <string name="backup_err_damaged">Yedek dosyası bozuk, bu yüzden hiçbir şey geri yüklenmedi.</string>
+    <string name="backup_err_open">Dosya açılamadı.</string>
+    <string name="backup_cancel">İptal</string>
+</resources>

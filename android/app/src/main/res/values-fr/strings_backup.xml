@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup & restore (Settings). Same wording as the iOS catalog. -->
+<resources>
+    <string name="backup_title">Sauvegarde et restauration</string>
+    <string name="backup_intro">Une sauvegarde est un fichier qui contient vos propres données. Enregistrez-le où vous voulez, puis ouvrez-le dans Noor sur cet appareil, un nouvel appareil ou l\'autre plateforme (iPhone et Android).</string>
+    <string name="backup_included">Inclus : signets avec leurs notes, dossiers et surlignages ; le journal des prières et les prières à rattraper ; où vous vous êtes arrêté en lecture, en écoute et dans les livres de hadiths ; votre plan de khatma ; adhkar favoris et hadiths enregistrés.</string>
+    <string name="backup_excluded">Non inclus : votre position ou ville, les réglages de notifications, le mode enfant et son code PIN, et le contenu téléchargé.</string>
+    <string name="backup_privacy">Le fichier n\'est pas chiffré. Quiconque l\'obtient peut lire vos notes et votre journal de prières ; gardez-le donc en lieu sûr. Noor ne l\'envoie jamais nulle part : il reste là où vous le placez.</string>
+    <string name="backup_export">Enregistrer un fichier de sauvegarde</string>
+    <string name="backup_import">Restaurer depuis un fichier de sauvegarde</string>
+    <string name="backup_saved">Sauvegarde enregistrée.</string>
+    <string name="backup_summary_title">Contenu de ce fichier</string>
+    <string name="backup_created">Créé le</string>
+    <string name="backup_made_in">Créé dans</string>
+    <string name="backup_platform_ios">Noor pour iPhone, iPad et Mac</string>
+    <string name="backup_platform_android">Noor pour Android</string>
+    <string name="backup_bookmarks">Signets</string>
+    <string name="backup_notes">Notes</string>
+    <string name="backup_highlights">Surlignages</string>
+    <string name="backup_folders">Dossiers</string>
+    <string name="backup_days">Jours de prière enregistrés</string>
+    <string name="backup_qada">Prières à rattraper (qada)</string>
+    <string name="backup_athkar">Adhkar favoris</string>
+    <string name="backup_hadith">Hadiths enregistrés</string>
+    <string name="backup_positions">Positions de lecture, d\'écoute et de hadiths</string>
+    <string name="backup_khatmah">Plan de khatma</string>
+    <string name="backup_skipped">%1$s entrées étaient inutilisables et ont été ignorées.</string>
+    <string name="backup_merge">Fusionner</string>
+    <string name="backup_merge_help">Conserve ce qui est sur cet appareil et ajoute ce qui manque. Rien n\'est supprimé.</string>
+    <string name="backup_replace">Remplacer</string>
+    <string name="backup_replace_help">Les données de ce fichier écrasent les données correspondantes de cet appareil. Ce que le fichier ne contient pas n\'est pas touché.</string>
+    <string name="backup_replace_title">Remplacer les données de cet appareil ?</string>
+    <string name="backup_done_title">Restauration terminée</string>
+    <string name="backup_done_body">Votre sauvegarde a été appliquée.</string>
+    <string name="backup_nothing">Ce fichier ne contient rien à restaurer.</string>
+    <string name="backup_err_large">Ce fichier est trop volumineux pour être une sauvegarde Noor (limite : 10 Mo).</string>
+    <string name="backup_err_json">Le fichier n\'a pas pu être lu. Ce ne sont pas des données de sauvegarde valides.</string>
+    <string name="backup_err_format">Ce n\'est pas un fichier de sauvegarde Noor.</string>
+    <string name="backup_err_version">Cette sauvegarde a été créée par une version plus récente de Noor. Mettez l\'app à jour, puis réessayez.</string>
+    <string name="backup_err_damaged">Le fichier de sauvegarde est endommagé : rien n\'a été restauré.</string>
+    <string name="backup_err_open">Le fichier n\'a pas pu être ouvert.</string>
+    <string name="backup_cancel">Annuler</string>
+</resources>

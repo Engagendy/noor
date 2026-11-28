@@ -58,6 +58,14 @@ public final class AthkarFavorites {
         toggle(key)
     }
 
+    /// Backup import: the favourites become exactly `newKeys` (the caller
+    /// has already unioned them for a merge).
+    public func setKeys(_ newKeys: Set<String>) {
+        guard newKeys != keys else { return }
+        keys = newKeys
+        persist()
+    }
+
     private func persist() {
         let list = Array(keys).sorted()
         defaults.set(list, forKey: Self.storageKey)

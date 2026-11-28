@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup & restore (Settings). Same wording as the iOS catalog. -->
+<resources>
+    <string name="backup_title">Copia de seguridad y restauración</string>
+    <string name="backup_intro">Una copia de seguridad es un archivo con tus propios datos. Guárdalo donde quieras y ábrelo en Noor en este dispositivo, en uno nuevo o en la otra plataforma (iPhone y Android).</string>
+    <string name="backup_included">Incluye: marcadores con sus notas, carpetas y resaltados; el registro de oraciones y las oraciones por recuperar; dónde dejaste la lectura, la escucha y los libros de hadices; tu plan de jatma; adhkar favoritos y hadices guardados.</string>
+    <string name="backup_excluded">No incluye: tu ubicación o ciudad, los ajustes de notificaciones, el modo infantil y su PIN, ni el contenido descargado.</string>
+    <string name="backup_privacy">El archivo no está cifrado. Quien lo obtenga podrá leer tus notas y tu registro de oraciones, así que guárdalo en un lugar de confianza. Noor nunca lo sube a ninguna parte; queda donde tú lo pongas.</string>
+    <string name="backup_export">Guardar un archivo de copia de seguridad</string>
+    <string name="backup_import">Restaurar desde un archivo de copia de seguridad</string>
+    <string name="backup_saved">Copia de seguridad guardada.</string>
+    <string name="backup_summary_title">Contenido de este archivo</string>
+    <string name="backup_created">Creado</string>
+    <string name="backup_made_in">Creado en</string>
+    <string name="backup_platform_ios">Noor para iPhone, iPad y Mac</string>
+    <string name="backup_platform_android">Noor para Android</string>
+    <string name="backup_bookmarks">Marcadores</string>
+    <string name="backup_notes">Notas</string>
+    <string name="backup_highlights">Resaltados</string>
+    <string name="backup_folders">Carpetas</string>
+    <string name="backup_days">Días registrados de oración</string>
+    <string name="backup_qada">Oraciones por recuperar (qada)</string>
+    <string name="backup_athkar">Adhkar favoritos</string>
+    <string name="backup_hadith">Hadices guardados</string>
+    <string name="backup_positions">Posiciones de lectura, escucha y hadices</string>
+    <string name="backup_khatmah">Plan de jatma</string>
+    <string name="backup_skipped">%1$s entradas no se pudieron usar y se omitieron.</string>
+    <string name="backup_merge">Combinar</string>
+    <string name="backup_merge_help">Conserva lo que hay en este dispositivo y añade lo que falta. No se elimina nada.</string>
+    <string name="backup_replace">Reemplazar</string>
+    <string name="backup_replace_help">Los datos de este archivo sobrescriben los datos equivalentes de este dispositivo. Lo que el archivo no contiene no se toca.</string>
+    <string name="backup_replace_title">¿Reemplazar los datos de este dispositivo?</string>
+    <string name="backup_done_title">Restauración completada</string>
+    <string name="backup_done_body">Se aplicó tu copia de seguridad.</string>
+    <string name="backup_nothing">Este archivo no contiene nada que se pueda restaurar.</string>
+    <string name="backup_err_large">Este archivo es demasiado grande para ser una copia de Noor (el límite es 10 MB).</string>
+    <string name="backup_err_json">No se pudo leer el archivo. No son datos de copia de seguridad válidos.</string>
+    <string name="backup_err_format">Este no es un archivo de copia de seguridad de Noor.</string>
+    <string name="backup_err_version">Esta copia se hizo con una versión más reciente de Noor. Actualiza la app e inténtalo de nuevo.</string>
+    <string name="backup_err_damaged">El archivo de copia de seguridad está dañado, así que no se restauró nada.</string>
+    <string name="backup_err_open">No se pudo abrir el archivo.</string>
+    <string name="backup_cancel">Cancelar</string>
+</resources>

@@ -37086,6 +37086,2246 @@
           }
         }
       }
+    },
+    "Backup & restore": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النسخ الاحتياطي والاستعادة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ব্যাকআপ ও পুনরুদ্ধার"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup & restore"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia de seguridad y restauración"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پشتیبان‌گیری و بازیابی"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde et restauration"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadangan & pemulihan"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandaran & pemulihan"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedekleme ve geri yükleme"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بیک اپ اور بحالی"
+          }
+        }
+      }
+    },
+    "A backup is one file holding your own data. Save it anywhere, then open it in Noor on this device, a new one, or the other platform (iPhone and Android).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النسخة الاحتياطية ملف واحد يضم بياناتك الخاصة. احفظه أينما شئت، ثم افتحه في نور على هذا الجهاز أو على جهاز جديد أو على المنصة الأخرى (آيفون وأندرويد)."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ব্যাকআপ হলো আপনার নিজের ডেটা নিয়ে একটি ফাইল। এটি যেকোনো জায়গায় সংরক্ষণ করুন, তারপর এই ডিভাইসে, নতুন ডিভাইসে বা অন্য প্ল্যাটফর্মে (আইফোন ও অ্যান্ড্রয়েড) নূরে খুলুন।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A backup is one file holding your own data. Save it anywhere, then open it in Noor on this device, a new one, or the other platform (iPhone and Android)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una copia de seguridad es un archivo con tus propios datos. Guárdalo donde quieras y ábrelo en Noor en este dispositivo, en uno nuevo o en la otra plataforma (iPhone y Android)."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پشتیبان یک فایل است که داده‌های خودتان را در بر دارد. آن را هر جا خواستید ذخیره کنید و بعد در نور روی همین دستگاه، دستگاه تازه یا پلتفرم دیگر (آیفون و اندروید) باز کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une sauvegarde est un fichier qui contient vos propres données. Enregistrez-le où vous voulez, puis ouvrez-le dans Noor sur cet appareil, un nouvel appareil ou l'autre plateforme (iPhone et Android)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadangan adalah satu berkas berisi data Anda sendiri. Simpan di mana saja, lalu buka di Noor pada perangkat ini, perangkat baru, atau platform lain (iPhone dan Android)."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandaran ialah satu fail yang mengandungi data anda sendiri. Simpan di mana-mana, kemudian buka dalam Noor pada peranti ini, peranti baharu atau platform lain (iPhone dan Android)."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedek, kendi verilerinizi içeren tek bir dosyadır. İstediğiniz yere kaydedin, sonra bu cihazda, yeni bir cihazda veya diğer platformda (iPhone ve Android) Noor ile açın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بیک اپ ایک فائل ہے جس میں آپ کا اپنا ڈیٹا ہوتا ہے۔ اسے جہاں چاہیں محفوظ کریں، پھر اسی ڈیوائس پر، نئی ڈیوائس پر یا دوسرے پلیٹ فارم (آئی فون اور اینڈرائیڈ) پر نور میں کھولیں۔"
+          }
+        }
+      }
+    },
+    "Included: bookmarks with their notes, folders and highlights; the prayer log and make-up counts; where you stopped reading, listening and in the hadith books; your khatmah plan; favourite athkar and saved hadith.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يشمل: العلامات المرجعية مع ملاحظاتها ومجلداتها وألوان التمييز؛ سجل الصلوات وعدّاد القضاء؛ موضع توقفك في القراءة والاستماع وكتب الحديث؛ خطة الختمة؛ الأذكار المفضلة والأحاديث المحفوظة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "যা থাকে: নোট, ফোল্ডার ও হাইলাইটসহ বুকমার্ক; নামাজের লগ ও কাযার সংখ্যা; তিলাওয়াত, শ্রবণ ও হাদীসের বইয়ে যেখানে থেমেছেন; খতমের পরিকল্পনা; প্রিয় আযকার ও সংরক্ষিত হাদীস।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Included: bookmarks with their notes, folders and highlights; the prayer log and make-up counts; where you stopped reading, listening and in the hadith books; your khatmah plan; favourite athkar and saved hadith."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluye: marcadores con sus notas, carpetas y resaltados; el registro de oraciones y las oraciones por recuperar; dónde dejaste la lectura, la escucha y los libros de hadices; tu plan de jatma; adhkar favoritos y hadices guardados."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شامل: نشانک‌ها با یادداشت‌ها، پوشه‌ها و رنگ‌های برجسته؛ ثبت نمازها و شمار قضا؛ جایی که در قرائت، شنیدن و کتاب‌های حدیث ایستادید؛ برنامهٔ ختم؛ اذکار دلخواه و حدیث‌های ذخیره‌شده."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclus : signets avec leurs notes, dossiers et surlignages ; le journal des prières et les prières à rattraper ; où vous vous êtes arrêté en lecture, en écoute et dans les livres de hadiths ; votre plan de khatma ; adhkar favoris et hadiths enregistrés."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termasuk: penanda beserta catatan, folder, dan sorotannya; log salat dan hitungan qada; posisi terakhir membaca, mendengarkan, dan di kitab hadis; rencana khatam; zikir favorit dan hadis tersimpan."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termasuk: penanda buku dengan nota, folder dan serlahannya; log solat dan kiraan qada; kedudukan terakhir membaca, mendengar dan dalam kitab hadis; pelan khatam; zikir kegemaran dan hadis tersimpan."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dahil olanlar: notları, klasörleri ve vurgularıyla yer imleri; namaz kaydı ve kaza sayıları; okuma, dinleme ve hadis kitaplarında kaldığınız yer; hatim planınız; favori zikirler ve kayıtlı hadisler."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شامل: نوٹس، فولڈرز اور ہائی لائٹس کے ساتھ بک مارکس؛ نماز کا لاگ اور قضا کی گنتی؛ تلاوت، سماعت اور حدیث کی کتابوں میں آپ کہاں رکے؛ ختم کا منصوبہ؛ پسندیدہ اذکار اور محفوظ احادیث۔"
+          }
+        }
+      }
+    },
+    "Not included: your location or city, notification settings, kids mode and its PIN, and downloaded content.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يشمل: موقعك أو مدينتك، وإعدادات الإشعارات، ووضع الأطفال ورمزه السري، والمحتوى المنزَّل."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "যা থাকে না: আপনার অবস্থান বা শহর, বিজ্ঞপ্তির সেটিংস, শিশু মোড ও তার পিন, এবং ডাউনলোড করা কনটেন্ট।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not included: your location or city, notification settings, kids mode and its PIN, and downloaded content."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No incluye: tu ubicación o ciudad, los ajustes de notificaciones, el modo infantil y su PIN, ni el contenido descargado."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شامل نیست: موقعیت یا شهر شما، تنظیمات اعلان‌ها، حالت کودک و رمز آن، و محتوای دانلودشده."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non inclus : votre position ou ville, les réglages de notifications, le mode enfant et son code PIN, et le contenu téléchargé."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak termasuk: lokasi atau kota Anda, pengaturan notifikasi, mode anak beserta PIN-nya, dan konten yang diunduh."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak termasuk: lokasi atau bandar anda, tetapan pemberitahuan, mod kanak-kanak dan PIN-nya, serta kandungan yang dimuat turun."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dahil olmayanlar: konumunuz veya şehriniz, bildirim ayarları, çocuk modu ve PIN'i, indirilen içerik."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شامل نہیں: آپ کا مقام یا شہر، اطلاعات کی ترتیبات، بچوں کا موڈ اور اس کا پن، اور ڈاؤن لوڈ کیا ہوا مواد۔"
+          }
+        }
+      }
+    },
+    "The file is not encrypted. Anyone who gets it can read your notes and prayer log, so keep it somewhere you trust. Noor never uploads it; it stays wherever you put it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملف غير مشفّر. يستطيع كل من يحصل عليه قراءة ملاحظاتك وسجل صلواتك، فاحتفظ به في مكان تثق به. لا يرفعه نور إلى أي مكان؛ يبقى حيث تضعه."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ফাইলটি এনক্রিপ্ট করা নয়। যে-ই এটি পাবে সে আপনার নোট ও নামাজের লগ পড়তে পারবে, তাই বিশ্বস্ত জায়গায় রাখুন। নূর এটি কখনো আপলোড করে না; আপনি যেখানে রাখবেন সেখানেই থাকবে।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is not encrypted. Anyone who gets it can read your notes and prayer log, so keep it somewhere you trust. Noor never uploads it; it stays wherever you put it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo no está cifrado. Quien lo obtenga podrá leer tus notas y tu registro de oraciones, así que guárdalo en un lugar de confianza. Noor nunca lo sube a ninguna parte; queda donde tú lo pongas."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فایل رمزگذاری نشده است. هر کس به آن دسترسی پیدا کند می‌تواند یادداشت‌ها و ثبت نمازهای شما را بخواند؛ پس آن را در جای مطمئنی نگه دارید. نور هرگز آن را بارگذاری نمی‌کند؛ همان‌جا که بگذارید می‌ماند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier n'est pas chiffré. Quiconque l'obtient peut lire vos notes et votre journal de prières ; gardez-le donc en lieu sûr. Noor ne l'envoie jamais nulle part : il reste là où vous le placez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berkas ini tidak dienkripsi. Siapa pun yang memilikinya dapat membaca catatan dan log salat Anda, jadi simpan di tempat yang Anda percaya. Noor tidak pernah mengunggahnya; berkas tetap di tempat Anda menyimpannya."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fail ini tidak disulitkan. Sesiapa yang memperolehnya boleh membaca nota dan log solat anda, jadi simpan di tempat yang anda percayai. Noor tidak pernah memuat naiknya; ia kekal di mana-mana anda letakkannya."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya şifrelenmez. Ona sahip olan herkes notlarınızı ve namaz kaydınızı okuyabilir; bu yüzden güvendiğiniz bir yerde saklayın. Noor onu asla yüklemez; koyduğunuz yerde kalır."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فائل انکرپٹڈ نہیں ہے۔ جس کے ہاتھ لگے وہ آپ کے نوٹس اور نماز کا لاگ پڑھ سکتا ہے، اس لیے اسے کسی قابلِ اعتماد جگہ رکھیں۔ نور اسے کبھی اپ لوڈ نہیں کرتا؛ یہ وہیں رہتی ہے جہاں آپ رکھیں۔"
+          }
+        }
+      }
+    },
+    "Save a backup file": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظ ملف نسخة احتياطية"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ব্যাকআপ ফাইল সংরক্ষণ করুন"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save a backup file"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar un archivo de copia de seguridad"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذخیرهٔ فایل پشتیبان"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer un fichier de sauvegarde"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simpan berkas cadangan"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simpan fail sandaran"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedek dosyası kaydet"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بیک اپ فائل محفوظ کریں"
+          }
+        }
+      }
+    },
+    "Restore from a backup file": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاستعادة من ملف نسخة احتياطية"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ব্যাকআপ ফাইল থেকে পুনরুদ্ধার করুন"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore from a backup file"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar desde un archivo de copia de seguridad"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بازیابی از فایل پشتیبان"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer depuis un fichier de sauvegarde"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulihkan dari berkas cadangan"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulihkan daripada fail sandaran"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedek dosyasından geri yükle"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بیک اپ فائل سے بحال کریں"
+          }
+        }
+      }
+    },
+    "Backup saved.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم حفظ النسخة الاحتياطية."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ব্যাকআপ সংরক্ষিত হয়েছে।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup saved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia de seguridad guardada."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پشتیبان ذخیره شد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde enregistrée."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadangan tersimpan."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandaran disimpan."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedek kaydedildi."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بیک اپ محفوظ ہو گیا۔"
+          }
+        }
+      }
+    },
+    "What is in this file": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما في هذا الملف"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ফাইলে যা আছে"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is in this file"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenido de este archivo"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محتوای این فایل"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenu de ce fichier"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isi berkas ini"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kandungan fail ini"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosyanın içeriği"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس فائل میں کیا ہے"
+          }
+        }
+      }
+    },
+    "Created": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاريخ الإنشاء"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "তৈরির তারিখ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Created"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creado"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاریخ ساخت"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créé le"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dibuat"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dicipta"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oluşturulma"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاریخِ تخلیق"
+          }
+        }
+      }
+    },
+    "Made in": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُنشئ في"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "তৈরি হয়েছে"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Made in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creado en"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ساخته‌شده در"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créé dans"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dibuat di"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dicipta dalam"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oluşturan"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بنایا گیا"
+          }
+        }
+      }
+    },
+    "Noor for iPhone, iPad and Mac": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نور لآيفون وآيباد وماك"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আইফোন, আইপ্যাড ও ম্যাকের জন্য নূর"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor for iPhone, iPad and Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor para iPhone, iPad y Mac"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نور برای آیفون، آیپد و مک"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor pour iPhone, iPad et Mac"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor untuk iPhone, iPad, dan Mac"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor untuk iPhone, iPad dan Mac"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone, iPad ve Mac için Noor"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آئی فون، آئی پیڈ اور میک کے لیے نور"
+          }
+        }
+      }
+    },
+    "Noor for Android": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نور لأندرويد"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অ্যান্ড্রয়েডের জন্য নূর"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor for Android"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor para Android"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نور برای اندروید"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor pour Android"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor untuk Android"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noor untuk Android"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android için Noor"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اینڈرائیڈ کے لیے نور"
+          }
+        }
+      }
+    },
+    "Highlights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألوان التمييز"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "হাইলাইট"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlights"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resaltados"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رنگ‌های برجسته"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surlignages"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorotan"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serlahan"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vurgular"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہائی لائٹس"
+          }
+        }
+      }
+    },
+    "Logged prayer days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيام مسجّلة في سجل الصلاة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নামাজের লগে নথিভুক্ত দিন"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logged prayer days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días registrados de oración"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روزهای ثبت‌شدهٔ نماز"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jours de prière enregistrés"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hari salat tercatat"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hari solat direkodkan"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydedilen namaz günleri"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نماز کے لاگ میں درج دن"
+          }
+        }
+      }
+    },
+    "Prayers owed (qada)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصلوات المطلوب قضاؤها"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কাযা নামাজ (বাকি)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prayers owed (qada)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oraciones por recuperar (qada)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمازهای قضا"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prières à rattraper (qada)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salat yang harus diqada"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solat yang perlu diqada"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaza namazları"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قضا نمازیں"
+          }
+        }
+      }
+    },
+    "Favourite athkar": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأذكار المفضلة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রিয় আযকার"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favourite athkar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adhkar favoritos"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اذکار دلخواه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adhkar favoris"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zikir favorit"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zikir kegemaran"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favori zikirler"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پسندیدہ اذکار"
+          }
+        }
+      }
+    },
+    "Saved hadith": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأحاديث المحفوظة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সংরক্ষিত হাদীস"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved hadith"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hadices guardados"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدیث‌های ذخیره‌شده"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hadiths enregistrés"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hadis tersimpan"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hadis tersimpan"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıtlı hadisler"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ احادیث"
+          }
+        }
+      }
+    },
+    "Reading, listening and hadith positions": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مواضع القراءة والاستماع والحديث"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "তিলাওয়াত, শ্রবণ ও হাদীসের অবস্থান"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading, listening and hadith positions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posiciones de lectura, escucha y hadices"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جای قرائت، شنیدن و حدیث"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positions de lecture, d'écoute et de hadiths"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posisi membaca, mendengarkan, dan hadis"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kedudukan bacaan, pendengaran dan hadis"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okuma, dinleme ve hadis konumları"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تلاوت، سماعت اور حدیث کے مقامات"
+          }
+        }
+      }
+    },
+    "Khatmah plan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطة الختمة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "খতমের পরিকল্পনা"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khatmah plan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan de jatma"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برنامهٔ ختم"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan de khatma"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rencana khatam"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pelan khatam"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hatim planı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ختم کا منصوبہ"
+          }
+        }
+      }
+    },
+    "%lld entries could not be used and were skipped.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر استخدام %lld من العناصر فتم تخطيها."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldটি এন্ট্রি ব্যবহারযোগ্য ছিল না, তাই বাদ দেওয়া হয়েছে।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld entries could not be used and were skipped."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld entradas no se pudieron usar y se omitieron."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld مورد قابل استفاده نبود و رد شد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld entrées étaient inutilisables et ont été ignorées."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld entri tidak dapat digunakan dan dilewati."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld entri tidak dapat digunakan dan dilangkau."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld kayıt kullanılamadı ve atlandı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld اندراجات قابلِ استعمال نہ تھے اور چھوڑ دیے گئے۔"
+          }
+        }
+      }
+    },
+    "Merge": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دمج"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একত্র করুন"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combinar"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ادغام"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fusionner"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gabungkan"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gabungkan"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birleştir"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضم کریں"
+          }
+        }
+      }
+    },
+    "Keeps what is on this device and adds what is missing. Nothing is removed.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُبقي ما على هذا الجهاز ويضيف ما ينقصه. لا يُحذف شيء."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ডিভাইসে যা আছে তা রেখে যা নেই তা যোগ করে। কিছুই মোছা হয় না।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeps what is on this device and adds what is missing. Nothing is removed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva lo que hay en este dispositivo y añade lo que falta. No se elimina nada."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آنچه روی این دستگاه است را نگه می‌دارد و آنچه نیست را اضافه می‌کند. چیزی حذف نمی‌شود."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserve ce qui est sur cet appareil et ajoute ce qui manque. Rien n'est supprimé."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mempertahankan yang ada di perangkat ini dan menambahkan yang belum ada. Tidak ada yang dihapus."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengekalkan apa yang ada pada peranti ini dan menambah yang tiada. Tiada apa dipadam."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihazdakileri korur, eksikleri ekler. Hiçbir şey silinmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس ڈیوائس پر جو ہے اسے رکھتا ہے اور جو نہیں ہے اسے شامل کرتا ہے۔ کچھ حذف نہیں ہوتا۔"
+          }
+        }
+      }
+    },
+    "Replace": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استبدال"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রতিস্থাপন করুন"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplazar"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جایگزینی"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganti"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganti"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değiştir"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبدیل کریں"
+          }
+        }
+      }
+    },
+    "The data in this file overwrites the matching data on this device. Anything the file does not contain is left alone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحلّ بيانات هذا الملف محل البيانات المطابقة على هذا الجهاز. ولا يُمسّ ما لا يحتويه الملف."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ফাইলের ডেটা এই ডিভাইসের মিলে যাওয়া ডেটার ওপর লেখা হবে। ফাইলে যা নেই তা অক্ষত থাকবে।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The data in this file overwrites the matching data on this device. Anything the file does not contain is left alone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los datos de este archivo sobrescriben los datos equivalentes de este dispositivo. Lo que el archivo no contiene no se toca."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "داده‌های این فایل جای داده‌های متناظر روی این دستگاه را می‌گیرد. آنچه در فایل نیست دست‌نخورده می‌ماند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données de ce fichier écrasent les données correspondantes de cet appareil. Ce que le fichier ne contient pas n'est pas touché."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data dalam berkas ini menimpa data yang sesuai di perangkat ini. Apa pun yang tidak ada dalam berkas dibiarkan."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data dalam fail ini menimpa data yang sepadan pada peranti ini. Apa-apa yang tiada dalam fail dibiarkan."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosyadaki veriler, bu cihazdaki eşleşen verilerin üzerine yazılır. Dosyada olmayan hiçbir şeye dokunulmaz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس فائل کا ڈیٹا اس ڈیوائس کے متعلقہ ڈیٹا کو بدل دیتا ہے۔ جو فائل میں نہیں اسے چھیڑا نہیں جاتا۔"
+          }
+        }
+      }
+    },
+    "Replace data on this device?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استبدال البيانات على هذا الجهاز؟"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ডিভাইসের ডেটা প্রতিস্থাপন করবেন?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace data on this device?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Reemplazar los datos de este dispositivo?"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "داده‌های این دستگاه جایگزین شود؟"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer les données de cet appareil ?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganti data di perangkat ini?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganti data pada peranti ini?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihazdaki veriler değiştirilsin mi?"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس ڈیوائس کا ڈیٹا تبدیل کریں؟"
+          }
+        }
+      }
+    },
+    "Restore complete": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتملت الاستعادة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পুনরুদ্ধার সম্পূর্ণ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore complete"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restauración completada"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بازیابی کامل شد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restauration terminée"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemulihan selesai"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemulihan selesai"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri yükleme tamamlandı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بحالی مکمل"
+          }
+        }
+      }
+    },
+    "Your backup has been applied.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تطبيق نسختك الاحتياطية."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ব্যাকআপ প্রয়োগ করা হয়েছে।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your backup has been applied."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se aplicó tu copia de seguridad."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پشتیبان شما اعمال شد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre sauvegarde a été appliquée."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadangan Anda telah diterapkan."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandaran anda telah digunakan."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedeğiniz uygulandı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کا بیک اپ لاگو ہو گیا۔"
+          }
+        }
+      }
+    },
+    "This file has nothing that can be restored.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يحتوي هذا الملف على ما يمكن استعادته."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ফাইলে পুনরুদ্ধারযোগ্য কিছু নেই।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file has nothing that can be restored."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo no contiene nada que se pueda restaurar."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این فایل چیزی برای بازیابی ندارد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier ne contient rien à restaurer."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berkas ini tidak berisi apa pun yang dapat dipulihkan."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fail ini tidak mengandungi apa-apa yang boleh dipulihkan."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosyada geri yüklenebilecek bir şey yok."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس فائل میں بحال کرنے کے قابل کچھ نہیں۔"
+          }
+        }
+      }
+    },
+    "This file is too large to be a Noor backup (the limit is 10 MB).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الملف أكبر من أن يكون نسخة احتياطية لنور (الحد 10 ميغابايت)."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ফাইলটি নূরের ব্যাকআপ হওয়ার জন্য অনেক বড় (সীমা ১০ এমবি)।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is too large to be a Noor backup (the limit is 10 MB)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo es demasiado grande para ser una copia de Noor (el límite es 10 MB)."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این فایل بزرگ‌تر از آن است که پشتیبان نور باشد (حد مجاز ۱۰ مگابایت)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier est trop volumineux pour être une sauvegarde Noor (limite : 10 Mo)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berkas ini terlalu besar untuk menjadi cadangan Noor (batasnya 10 MB)."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fail ini terlalu besar untuk menjadi sandaran Noor (had 10 MB)."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosya bir Noor yedeği olamayacak kadar büyük (sınır 10 MB)."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ فائل نور کے بیک اپ کے لیے بہت بڑی ہے (حد 10 ایم بی)۔"
+          }
+        }
+      }
+    },
+    "The file could not be read. It is not valid backup data.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة الملف؛ فهو ليس بيانات نسخة احتياطية صالحة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ফাইলটি পড়া যায়নি। এটি বৈধ ব্যাকআপ ডেটা নয়।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file could not be read. It is not valid backup data."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo leer el archivo. No son datos de copia de seguridad válidos."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فایل خوانده نشد. داده‌های پشتیبان معتبر نیست."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier n'a pas pu être lu. Ce ne sont pas des données de sauvegarde valides."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berkas tidak dapat dibaca. Ini bukan data cadangan yang valid."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fail tidak dapat dibaca. Ia bukan data sandaran yang sah."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya okunamadı. Geçerli bir yedek verisi değil."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فائل پڑھی نہ جا سکی۔ یہ درست بیک اپ ڈیٹا نہیں ہے۔"
+          }
+        }
+      }
+    },
+    "This is not a Noor backup file.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا ليس ملف نسخة احتياطية لنور."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এটি নূরের ব্যাকআপ ফাইল নয়।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is not a Noor backup file."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este no es un archivo de copia de seguridad de Noor."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این فایل پشتیبان نور نیست."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n'est pas un fichier de sauvegarde Noor."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini bukan berkas cadangan Noor."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini bukan fail sandaran Noor."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bir Noor yedek dosyası değil."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ نور کی بیک اپ فائل نہیں ہے۔"
+          }
+        }
+      }
+    },
+    "This backup was made by a newer version of Noor. Update the app, then try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُنشئت هذه النسخة بإصدار أحدث من نور. حدّث التطبيق ثم حاول مجددًا."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ব্যাকআপ নূরের নতুন সংস্করণে তৈরি। অ্যাপ আপডেট করে আবার চেষ্টা করুন।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup was made by a newer version of Noor. Update the app, then try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta copia se hizo con una versión más reciente de Noor. Actualiza la app e inténtalo de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این پشتیبان با نسخهٔ جدیدتری از نور ساخته شده است. برنامه را به‌روزرسانی کنید و دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette sauvegarde a été créée par une version plus récente de Noor. Mettez l'app à jour, puis réessayez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadangan ini dibuat oleh versi Noor yang lebih baru. Perbarui aplikasi, lalu coba lagi."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandaran ini dibuat oleh versi Noor yang lebih baharu. Kemas kini aplikasi, kemudian cuba lagi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu yedek Noor'un daha yeni bir sürümüyle oluşturulmuş. Uygulamayı güncelleyip tekrar deneyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ بیک اپ نور کے نئے ورژن نے بنایا ہے۔ ایپ اپ ڈیٹ کر کے دوبارہ کوشش کریں۔"
+          }
+        }
+      }
+    },
+    "The backup file is damaged, so nothing was restored.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملف النسخة الاحتياطية تالف، لذا لم يُستعَد شيء."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ব্যাকআপ ফাইলটি ক্ষতিগ্রস্ত, তাই কিছুই পুনরুদ্ধার হয়নি।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup file is damaged, so nothing was restored."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo de copia de seguridad está dañado, así que no se restauró nada."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فایل پشتیبان آسیب دیده است، پس چیزی بازیابی نشد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier de sauvegarde est endommagé : rien n'a été restauré."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berkas cadangan rusak, sehingga tidak ada yang dipulihkan."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fail sandaran rosak, jadi tiada apa dipulihkan."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedek dosyası bozuk, bu yüzden hiçbir şey geri yüklenmedi."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بیک اپ فائل خراب ہے، اس لیے کچھ بحال نہیں ہوا۔"
+          }
+        }
+      }
+    },
+    "The file could not be opened.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر فتح الملف."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ফাইলটি খোলা যায়নি।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file could not be opened."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir el archivo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فایل باز نشد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier n'a pas pu être ouvert."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berkas tidak dapat dibuka."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fail tidak dapat dibuka."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya açılamadı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فائل کھولی نہ جا سکی۔"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

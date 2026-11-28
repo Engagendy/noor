@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup & restore (Settings). Same wording as the iOS catalog. -->
+<resources>
+    <string name="backup_title">Sandaran &amp; pemulihan</string>
+    <string name="backup_intro">Sandaran ialah satu fail yang mengandungi data anda sendiri. Simpan di mana-mana, kemudian buka dalam Noor pada peranti ini, peranti baharu atau platform lain (iPhone dan Android).</string>
+    <string name="backup_included">Termasuk: penanda buku dengan nota, folder dan serlahannya; log solat dan kiraan qada; kedudukan terakhir membaca, mendengar dan dalam kitab hadis; pelan khatam; zikir kegemaran dan hadis tersimpan.</string>
+    <string name="backup_excluded">Tidak termasuk: lokasi atau bandar anda, tetapan pemberitahuan, mod kanak-kanak dan PIN-nya, serta kandungan yang dimuat turun.</string>
+    <string name="backup_privacy">Fail ini tidak disulitkan. Sesiapa yang memperolehnya boleh membaca nota dan log solat anda, jadi simpan di tempat yang anda percayai. Noor tidak pernah memuat naiknya; ia kekal di mana-mana anda letakkannya.</string>
+    <string name="backup_export">Simpan fail sandaran</string>
+    <string name="backup_import">Pulihkan daripada fail sandaran</string>
+    <string name="backup_saved">Sandaran disimpan.</string>
+    <string name="backup_summary_title">Kandungan fail ini</string>
+    <string name="backup_created">Dicipta</string>
+    <string name="backup_made_in">Dicipta dalam</string>
+    <string name="backup_platform_ios">Noor untuk iPhone, iPad dan Mac</string>
+    <string name="backup_platform_android">Noor untuk Android</string>
+    <string name="backup_bookmarks">Penanda buku</string>
+    <string name="backup_notes">Nota</string>
+    <string name="backup_highlights">Serlahan</string>
+    <string name="backup_folders">Folder</string>
+    <string name="backup_days">Hari solat direkodkan</string>
+    <string name="backup_qada">Solat yang perlu diqada</string>
+    <string name="backup_athkar">Zikir kegemaran</string>
+    <string name="backup_hadith">Hadis tersimpan</string>
+    <string name="backup_positions">Kedudukan bacaan, pendengaran dan hadis</string>
+    <string name="backup_khatmah">Pelan khatam</string>
+    <string name="backup_skipped">%1$s entri tidak dapat digunakan dan dilangkau.</string>
+    <string name="backup_merge">Gabungkan</string>
+    <string name="backup_merge_help">Mengekalkan apa yang ada pada peranti ini dan menambah yang tiada. Tiada apa dipadam.</string>
+    <string name="backup_replace">Ganti</string>
+    <string name="backup_replace_help">Data dalam fail ini menimpa data yang sepadan pada peranti ini. Apa-apa yang tiada dalam fail dibiarkan.</string>
+    <string name="backup_replace_title">Ganti data pada peranti ini?</string>
+    <string name="backup_done_title">Pemulihan selesai</string>
+    <string name="backup_done_body">Sandaran anda telah digunakan.</string>
+    <string name="backup_nothing">Fail ini tidak mengandungi apa-apa yang boleh dipulihkan.</string>
+    <string name="backup_err_large">Fail ini terlalu besar untuk menjadi sandaran Noor (had 10 MB).</string>
+    <string name="backup_err_json">Fail tidak dapat dibaca. Ia bukan data sandaran yang sah.</string>
+    <string name="backup_err_format">Ini bukan fail sandaran Noor.</string>
+    <string name="backup_err_version">Sandaran ini dibuat oleh versi Noor yang lebih baharu. Kemas kini aplikasi, kemudian cuba lagi.</string>
+    <string name="backup_err_damaged">Fail sandaran rosak, jadi tiada apa dipulihkan.</string>
+    <string name="backup_err_open">Fail tidak dapat dibuka.</string>
+    <string name="backup_cancel">Batal</string>
+</resources>

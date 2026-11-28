@@ -36,6 +36,13 @@ object AthkarFavorites {
 
     fun isFavorite(dhikr: Dhikr): Boolean = dhikr.audio?.let { it in keys } == true
 
+    /// Backup import: the favourites become exactly [next].
+    fun setAll(context: Context, next: Set<String>) {
+        keys = next
+        val app = context.applicationContext
+        io.execute { KhatmahPlan.prefs(app).edit().putStringSet(KEY, HashSet(next)).apply() }
+    }
+
     /// User action from a dhikr row: flips the flag and persists it.
     fun toggle(context: Context, dhikr: Dhikr) {
         val id = dhikr.audio ?: return

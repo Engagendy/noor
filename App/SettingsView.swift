@@ -75,6 +75,8 @@ struct SettingsView: View {
         ProcessInfo.processInfo.environment["NOOR_KIDS_AGE_SHEET"] == "1"
     @State private var showKidsGate =
         ProcessInfo.processInfo.environment["NOOR_KIDS_GATE"] == "1"
+    /// Screenshot/UI-test hook: NOOR_BACKUP=1 pushes Backup & restore.
+    @State private var autoBackup = ProcessInfo.processInfo.environment["NOOR_BACKUP"] == "1"
     /// The learning area is reachable from Settings too, so its cross-source
     /// search needs the same provider the Quran tab gives it.
     @State private var learnSearch = LearnTafsirSearch()
@@ -333,6 +335,18 @@ struct SettingsView: View {
                             .foregroundStyle(NoorColor.inkPrimary)
                     }
                 }
+                NavigationLink {
+                    BackupRestoreView()
+                } label: {
+                    HStack {
+                        Image(systemName: "arrow.up.arrow.down.circle")
+                            .font(.noorSystemScaled(14))
+                            .accessibilityHidden(true)
+                            .foregroundStyle(NoorColor.accentPrimary)
+                        Text("Backup & restore")
+                            .foregroundStyle(NoorColor.inkPrimary)
+                    }
+                }
                 Button {
                     showZakat = true
                 } label: {
@@ -533,6 +547,7 @@ struct SettingsView: View {
         }
         .scrollContentBackground(.hidden)
         .background(NoorColor.bgPrimary)
+        .navigationDestination(isPresented: $autoBackup) { BackupRestoreView() }
         .sheet(isPresented: $showKidsAge) {
             KidsAgeSheet(
                 age: KidsMode.age(),

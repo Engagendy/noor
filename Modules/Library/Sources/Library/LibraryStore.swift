@@ -106,11 +106,64 @@ public struct BookmarkSnapshot: Codable, Equatable, Sendable {
         public var note: String
         public var highlight: Int
         public var folder: String?
+
+        public init(surahId: Int, ayah: Int, createdAt: Int, note: String = "",
+                    highlight: Int = 0, folder: String? = nil) {
+            self.surahId = surahId
+            self.ayah = ayah
+            self.createdAt = createdAt
+            self.note = note
+            self.highlight = highlight
+            self.folder = folder
+        }
     }
     public var version = 1
     /// Folder names in display order (includes empty folders).
     public var folders: [String]
     public var bookmarks: [Record]
+
+    public init(folders: [String] = [], bookmarks: [Record] = []) {
+        self.folders = folders
+        self.bookmarks = bookmarks
+    }
+
+    /// Merge rules of a backup import. Bookmarks are the union by
+    /// (surah, ayah); on a conflict the LOCAL record wins, except that each
+    /// of its empty fields (note, highlight, folder) is filled from the
+    /// imported one. Folders are the union by case-insensitive name (local
+    /// spelling and order first); an imported bookmark whose folder matches
+    /// a local one case-insensitively joins the local spelling.
+    public static func merged(local: BookmarkSnapshot, imported: BookmarkSnapshot) -> BookmarkSnapshot {
+        var folders = local.folders
+        func canonical(_ name: String?) -> String? {
+            guard let name, !name.isEmpty else { return nil }
+            if let hit = folders.first(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
+                return hit
+            }
+            folders.append(name)
+            return name
+        }
+        for name in imported.folders { _ = canonical(name) }
+
+        var records = local.bookmarks
+        var index: [String: Int] = [:]
+        for (i, record) in records.enumerated() { index["\(record.surahId):\(record.ayah)"] = i }
+        for incoming in imported.bookmarks {
+            let key = "\(incoming.surahId):\(incoming.ayah)"
+            let folder = canonical(incoming.folder)
+            if let i = index[key] {
+                if records[i].note.isEmpty { records[i].note = incoming.note }
+                if records[i].highlight == 0 { records[i].highlight = incoming.highlight }
+                if records[i].folder?.isEmpty ?? true { records[i].folder = folder }
+            } else {
+                var copy = incoming
+                copy.folder = folder
+                index[key] = records.count
+                records.append(copy)
+            }
+        }
+        return BookmarkSnapshot(folders: folders, bookmarks: records)
+    }
 }
 
 @Observable
@@ -390,6 +443,54 @@ public final class LibraryStore {
         }
         guard let model else { return }
         change(model)
+        try? context.save()
+        refresh()
+    }
+
+    // MARK: Restore
+
+    /// Makes the stored bookmarks and folders exactly `snapshot` (the caller
+    /// has already merged when it is a merge), touching only what differs,
+    /// so unchanged records are not rewritten (and re-synced through iCloud).
+    public func restore(_ snapshot: BookmarkSnapshot) {
+        guard let container else {
+            pendingOps.append { [weak self] in self?.restore(snapshot) }
+            return
+        }
+        let context = container.mainContext
+        var wanted: [String: BookmarkSnapshot.Record] = [:]
+        for record in snapshot.bookmarks { wanted["\(record.surahId):\(record.ayah)"] = record }
+        var seen = Set<String>()
+        for model in (try? context.fetch(FetchDescriptor<Bookmark>())) ?? [] {
+            let key = "\(model.surahId):\(model.ayah)"
+            guard let record = wanted[key], !seen.contains(key) else {
+                context.delete(model)   // not in the snapshot, or a duplicate
+                continue
+            }
+            seen.insert(key)
+            if model.note != record.note { model.note = record.note }
+            if model.highlight != record.highlight { model.highlight = record.highlight }
+            let folder = record.folder ?? ""
+            if model.folder != folder { model.folder = folder }
+        }
+        for (key, record) in wanted where !seen.contains(key) {
+            context.insert(Bookmark(
+                surahId: record.surahId, ayah: record.ayah,
+                createdAt: Date(timeIntervalSince1970: TimeInterval(record.createdAt)),
+                note: record.note, highlight: record.highlight, folder: record.folder ?? ""))
+        }
+        var haveFolders = Set<String>()
+        for model in (try? context.fetch(FetchDescriptor<BookmarkFolder>())) ?? [] {
+            if snapshot.folders.contains(model.name), !haveFolders.contains(model.name) {
+                haveFolders.insert(model.name)
+            } else {
+                context.delete(model)
+            }
+        }
+        for name in snapshot.folders where !haveFolders.contains(name) {
+            context.insert(BookmarkFolder(name: name))
+            haveFolders.insert(name)
+        }
         try? context.save()
         refresh()
     }

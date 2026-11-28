@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup & restore (Settings). Same wording as the iOS catalog. -->
+<resources>
+    <string name="backup_title">النسخ الاحتياطي والاستعادة</string>
+    <string name="backup_intro">النسخة الاحتياطية ملف واحد يضم بياناتك الخاصة. احفظه أينما شئت، ثم افتحه في نور على هذا الجهاز أو على جهاز جديد أو على المنصة الأخرى (آيفون وأندرويد).</string>
+    <string name="backup_included">يشمل: العلامات المرجعية مع ملاحظاتها ومجلداتها وألوان التمييز؛ سجل الصلوات وعدّاد القضاء؛ موضع توقفك في القراءة والاستماع وكتب الحديث؛ خطة الختمة؛ الأذكار المفضلة والأحاديث المحفوظة.</string>
+    <string name="backup_excluded">لا يشمل: موقعك أو مدينتك، وإعدادات الإشعارات، ووضع الأطفال ورمزه السري، والمحتوى المنزَّل.</string>
+    <string name="backup_privacy">الملف غير مشفّر. يستطيع كل من يحصل عليه قراءة ملاحظاتك وسجل صلواتك، فاحتفظ به في مكان تثق به. لا يرفعه نور إلى أي مكان؛ يبقى حيث تضعه.</string>
+    <string name="backup_export">حفظ ملف نسخة احتياطية</string>
+    <string name="backup_import">الاستعادة من ملف نسخة احتياطية</string>
+    <string name="backup_saved">تم حفظ النسخة الاحتياطية.</string>
+    <string name="backup_summary_title">ما في هذا الملف</string>
+    <string name="backup_created">تاريخ الإنشاء</string>
+    <string name="backup_made_in">أُنشئ في</string>
+    <string name="backup_platform_ios">نور لآيفون وآيباد وماك</string>
+    <string name="backup_platform_android">نور لأندرويد</string>
+    <string name="backup_bookmarks">العلامات المرجعية</string>
+    <string name="backup_notes">الملاحظات</string>
+    <string name="backup_highlights">ألوان التمييز</string>
+    <string name="backup_folders">المجلدات</string>
+    <string name="backup_days">أيام مسجّلة في سجل الصلاة</string>
+    <string name="backup_qada">الصلوات المطلوب قضاؤها</string>
+    <string name="backup_athkar">الأذكار المفضلة</string>
+    <string name="backup_hadith">الأحاديث المحفوظة</string>
+    <string name="backup_positions">مواضع القراءة والاستماع والحديث</string>
+    <string name="backup_khatmah">خطة الختمة</string>
+    <string name="backup_skipped">تعذّر استخدام %1$s من العناصر فتم تخطيها.</string>
+    <string name="backup_merge">دمج</string>
+    <string name="backup_merge_help">يُبقي ما على هذا الجهاز ويضيف ما ينقصه. لا يُحذف شيء.</string>
+    <string name="backup_replace">استبدال</string>
+    <string name="backup_replace_help">تحلّ بيانات هذا الملف محل البيانات المطابقة على هذا الجهاز. ولا يُمسّ ما لا يحتويه الملف.</string>
+    <string name="backup_replace_title">استبدال البيانات على هذا الجهاز؟</string>
+    <string name="backup_done_title">اكتملت الاستعادة</string>
+    <string name="backup_done_body">تم تطبيق نسختك الاحتياطية.</string>
+    <string name="backup_nothing">لا يحتوي هذا الملف على ما يمكن استعادته.</string>
+    <string name="backup_err_large">هذا الملف أكبر من أن يكون نسخة احتياطية لنور (الحد 10 ميغابايت).</string>
+    <string name="backup_err_json">تعذّرت قراءة الملف؛ فهو ليس بيانات نسخة احتياطية صالحة.</string>
+    <string name="backup_err_format">هذا ليس ملف نسخة احتياطية لنور.</string>
+    <string name="backup_err_version">أُنشئت هذه النسخة بإصدار أحدث من نور. حدّث التطبيق ثم حاول مجددًا.</string>
+    <string name="backup_err_damaged">ملف النسخة الاحتياطية تالف، لذا لم يُستعَد شيء.</string>
+    <string name="backup_err_open">تعذّر فتح الملف.</string>
+    <string name="backup_cancel">إلغاء</string>
+</resources>

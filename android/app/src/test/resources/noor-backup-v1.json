@@ -1,0 +1,40 @@
+{
+  "format": "noor-backup",
+  "version": 1,
+  "createdAt": 1795910400,
+  "platform": "android",
+  "appVersion": "2.4.0",
+  "someFutureEnvelopeKey": true,
+  "data": {
+    "prayerLog": {
+      "days": {
+        "2026-11-27": "11111",
+        "2026-11-28": "01200",
+        "2026-11-29": "0120"
+      },
+      "qada": [0, 2, 0, 0, 1]
+    },
+    "bookmarks": {
+      "version": 1,
+      "folders": ["Study", "Memorise"],
+      "bookmarks": [
+        {"surahId": 2, "ayah": 255, "createdAt": 1795000000, "note": "Placeholder note one", "highlight": 2, "folder": "Study"},
+        {"surahId": 18, "ayah": 10, "createdAt": 1795000100, "note": "", "highlight": 0, "folder": null},
+        {"surahId": 1, "ayah": 8, "createdAt": 1795000200, "note": "", "highlight": 0, "folder": null}
+      ]
+    },
+    "resume": {
+      "reader": {"page": 50, "surah": 3, "mode": "page", "at": 1795900000},
+      "audio": {"surah": 36, "ayah": 12, "at": 1795800000},
+      "hadith": {"at": 1795700000, "book": 3, "collection": "bukhari", "number": "1234"},
+      "matn": {"at": 1795600000, "id": "placeholder-matn", "line": 17}
+    },
+    "khatmah": {
+      "goalDays": 30, "goalStart": 1795000000, "goalStartPage": 0, "page": 120,
+      "maxPage": 130, "completions": 2, "completionDates": [1700000000, 1750000000]
+    },
+    "athkarFavorites": ["fav_one.mp3", "fav_two.mp3"],
+    "hadithBookmarks": ["bukhari:1", "muslim:20", "other:5"],
+    "someFutureSection": {"a": 1}
+  }
+}

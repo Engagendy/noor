@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup & restore (Settings). Same wording as the iOS catalog. -->
+<resources>
+    <string name="backup_title">پشتیبان‌گیری و بازیابی</string>
+    <string name="backup_intro">پشتیبان یک فایل است که داده‌های خودتان را در بر دارد. آن را هر جا خواستید ذخیره کنید و بعد در نور روی همین دستگاه، دستگاه تازه یا پلتفرم دیگر (آیفون و اندروید) باز کنید.</string>
+    <string name="backup_included">شامل: نشانک‌ها با یادداشت‌ها، پوشه‌ها و رنگ‌های برجسته؛ ثبت نمازها و شمار قضا؛ جایی که در قرائت، شنیدن و کتاب‌های حدیث ایستادید؛ برنامهٔ ختم؛ اذکار دلخواه و حدیث‌های ذخیره‌شده.</string>
+    <string name="backup_excluded">شامل نیست: موقعیت یا شهر شما، تنظیمات اعلان‌ها، حالت کودک و رمز آن، و محتوای دانلودشده.</string>
+    <string name="backup_privacy">فایل رمزگذاری نشده است. هر کس به آن دسترسی پیدا کند می‌تواند یادداشت‌ها و ثبت نمازهای شما را بخواند؛ پس آن را در جای مطمئنی نگه دارید. نور هرگز آن را بارگذاری نمی‌کند؛ همان‌جا که بگذارید می‌ماند.</string>
+    <string name="backup_export">ذخیرهٔ فایل پشتیبان</string>
+    <string name="backup_import">بازیابی از فایل پشتیبان</string>
+    <string name="backup_saved">پشتیبان ذخیره شد.</string>
+    <string name="backup_summary_title">محتوای این فایل</string>
+    <string name="backup_created">تاریخ ساخت</string>
+    <string name="backup_made_in">ساخته‌شده در</string>
+    <string name="backup_platform_ios">نور برای آیفون، آیپد و مک</string>
+    <string name="backup_platform_android">نور برای اندروید</string>
+    <string name="backup_bookmarks">نشانک‌ها</string>
+    <string name="backup_notes">یادداشت‌ها</string>
+    <string name="backup_highlights">رنگ‌های برجسته</string>
+    <string name="backup_folders">پوشه‌ها</string>
+    <string name="backup_days">روزهای ثبت‌شدهٔ نماز</string>
+    <string name="backup_qada">نمازهای قضا</string>
+    <string name="backup_athkar">اذکار دلخواه</string>
+    <string name="backup_hadith">حدیث‌های ذخیره‌شده</string>
+    <string name="backup_positions">جای قرائت، شنیدن و حدیث</string>
+    <string name="backup_khatmah">برنامهٔ ختم</string>
+    <string name="backup_skipped">%1$s مورد قابل استفاده نبود و رد شد.</string>
+    <string name="backup_merge">ادغام</string>
+    <string name="backup_merge_help">آنچه روی این دستگاه است را نگه می‌دارد و آنچه نیست را اضافه می‌کند. چیزی حذف نمی‌شود.</string>
+    <string name="backup_replace">جایگزینی</string>
+    <string name="backup_replace_help">داده‌های این فایل جای داده‌های متناظر روی این دستگاه را می‌گیرد. آنچه در فایل نیست دست‌نخورده می‌ماند.</string>
+    <string name="backup_replace_title">داده‌های این دستگاه جایگزین شود؟</string>
+    <string name="backup_done_title">بازیابی کامل شد</string>
+    <string name="backup_done_body">پشتیبان شما اعمال شد.</string>
+    <string name="backup_nothing">این فایل چیزی برای بازیابی ندارد.</string>
+    <string name="backup_err_large">این فایل بزرگ‌تر از آن است که پشتیبان نور باشد (حد مجاز ۱۰ مگابایت).</string>
+    <string name="backup_err_json">فایل خوانده نشد. داده‌های پشتیبان معتبر نیست.</string>
+    <string name="backup_err_format">این فایل پشتیبان نور نیست.</string>
+    <string name="backup_err_version">این پشتیبان با نسخهٔ جدیدتری از نور ساخته شده است. برنامه را به‌روزرسانی کنید و دوباره تلاش کنید.</string>
+    <string name="backup_err_damaged">فایل پشتیبان آسیب دیده است، پس چیزی بازیابی نشد.</string>
+    <string name="backup_err_open">فایل باز نشد.</string>
+    <string name="backup_cancel">لغو</string>
+</resources>

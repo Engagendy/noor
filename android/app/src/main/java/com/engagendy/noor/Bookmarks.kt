@@ -246,6 +246,10 @@ object BookmarkStore {
         return true
     }
 
+    /// Backup import: the stored bookmarks become exactly [next] (the caller
+    /// has already merged for a merge).
+    fun restore(context: Context, next: BookmarkData) { init(context); commit(context, next) }
+
     fun toggle(context: Context, s: Int, a: Int) { init(context); commit(context, data.toggle(s, a, now())) }
     fun setNote(context: Context, s: Int, a: Int, text: String) { init(context); commit(context, data.withNote(s, a, text, now())) }
     fun setHighlight(context: Context, s: Int, a: Int, index: Int) { init(context); commit(context, data.withHighlight(s, a, index, now())) }

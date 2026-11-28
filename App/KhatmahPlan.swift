@@ -100,3 +100,39 @@ struct KhatmahPlan {
         max(0, goalDays - dayNumber(now: now) + 1)
     }
 }
+
+/// Every khatmah value as one plain value — what a backup file carries and
+/// restores. Same keys as the live code above (and as Android, apart from
+/// the start being epoch SECONDS here, which is also the file's unit).
+struct KhatmahState: Equatable {
+    var goalDays = 0
+    /// Epoch seconds; 0 when no plan.
+    var goalStart: Double = 0
+    var goalStartPage = 0
+    /// The frontier (next unread page); 0 = never set.
+    var page = 0
+    var maxPage = 0
+    var completions = 0
+    var completionDates: [Double] = []
+
+    static func load(_ defaults: UserDefaults = .standard) -> KhatmahState {
+        KhatmahState(
+            goalDays: defaults.integer(forKey: "khatmah.goalDays"),
+            goalStart: defaults.double(forKey: "khatmah.goalStart"),
+            goalStartPage: defaults.integer(forKey: "khatmah.goalStartPage"),
+            page: defaults.integer(forKey: "khatmah.page"),
+            maxPage: defaults.integer(forKey: "khatmah.maxPage"),
+            completions: defaults.integer(forKey: "khatmah.completions"),
+            completionDates: defaults.array(forKey: "khatmah.completionDates") as? [Double] ?? [])
+    }
+
+    func write(to defaults: UserDefaults = .standard) {
+        defaults.set(goalDays, forKey: "khatmah.goalDays")
+        defaults.set(goalStart, forKey: "khatmah.goalStart")
+        defaults.set(goalStartPage, forKey: "khatmah.goalStartPage")
+        defaults.set(page, forKey: "khatmah.page")
+        defaults.set(maxPage, forKey: "khatmah.maxPage")
+        defaults.set(completions, forKey: "khatmah.completions")
+        defaults.set(completionDates, forKey: "khatmah.completionDates")
+    }
+}

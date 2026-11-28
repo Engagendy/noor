@@ -135,6 +135,9 @@ object PrayerLogStore {
     fun setOwed(context: Context, prayer: Int, count: Int) =
         commit(context, data.setOwed(prayer, count))
 
+    /// Backup import: the whole log becomes [next].
+    fun replace(context: Context, next: PrayerLogData) = commit(context, next)
+
     private fun commit(context: Context, next: PrayerLogData) {
         data = next
         val app = context.applicationContext

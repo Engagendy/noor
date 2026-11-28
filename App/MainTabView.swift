@@ -165,6 +165,12 @@ struct MainTabView: View {
                     openSearch(initialQuery: query)
                 }
             }
+            // A backup was restored: the Prayer log re-reads its stored value.
+            .task {
+                for await _ in NotificationCenter.default.notifications(named: .noorBackupRestored) {
+                    prayerLog.reload()
+                }
+            }
             .onChange(of: resolvedEdition.id) { _, _ in
                 // Swap the loaded edition and fetch it right away — whether
                 // the user pinned a different one or, with none pinned,

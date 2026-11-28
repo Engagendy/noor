@@ -55,6 +55,38 @@ public struct PrayerLog: Codable, Equatable, Sendable {
 
     public init() {}
 
+    /// Builds a log from already-validated values (backup import): marks
+    /// that are not five 0/1/2 digits are dropped, counts clamped.
+    public init(days: [String: String], qada: [Int]) {
+        self.days = days.filter { Self.isValidMarks($0.value) && $0.value != "00000" }
+        self.qada = (0..<5).map { index in
+            index < qada.count ? min(Self.maxQada, max(0, qada[index])) : 0
+        }
+    }
+
+    /// Exactly five characters, each 0, 1 or 2.
+    public static func isValidMarks(_ marks: String) -> Bool {
+        marks.utf8.count == 5 && marks.utf8.allSatisfy { $0 >= 0x30 && $0 <= 0x32 }
+    }
+
+    /// Backup merge: per day and prayer, a local unmarked slot takes the
+    /// imported mark and a local mark always wins; owed counts are the larger
+    /// of the two. The +1/-1 qada deltas are deliberately NOT re-applied —
+    /// both counts already include the days they came from.
+    public static func merged(local: PrayerLog, imported: PrayerLog) -> PrayerLog {
+        var days = local.days
+        for (key, incoming) in imported.days {
+            let mine = Array(days[key] ?? "00000")
+            let theirs = Array(incoming)
+            guard mine.count == 5, theirs.count == 5 else { continue }
+            let next = (0..<5).map { mine[$0] == "0" ? theirs[$0] : mine[$0] }
+            let text = String(next)
+            days[key] = text == "00000" ? nil : text
+        }
+        let qada = (0..<5).map { max(local.qada[$0], imported.qada[$0]) }
+        return PrayerLog(days: days, qada: qada)
+    }
+
     // MARK: Day keys
 
     /// `yyyy-MM-dd` in the local Gregorian calendar and the calendar's time
@@ -180,6 +212,21 @@ public final class PrayerLogStore {
         var next = log
         next.setOwed(count, for: prayer)
         commit(next)
+    }
+
+    /// Backup import: the whole log becomes `next`.
+    public func replace(_ next: PrayerLog) { commit(next) }
+
+    /// Re-reads the stored log (another instance — the backup importer —
+    /// wrote it).
+    public func reload() {
+        if let text = defaults.string(forKey: Self.defaultsKey),
+           let data = text.data(using: .utf8),
+           let decoded = try? JSONDecoder().decode(PrayerLog.self, from: data) {
+            if decoded != log { log = decoded }
+        } else if log != PrayerLog() {
+            log = PrayerLog()
+        }
     }
 
     private func commit(_ next: PrayerLog) {

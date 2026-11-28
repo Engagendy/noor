@@ -31,6 +31,14 @@ final class HadithBookmarks {
         persist()
     }
 
+    /// Backup import: the bookmarks become exactly `newKeys` (already
+    /// unioned by the caller for a merge).
+    func setKeys(_ newKeys: Set<String>) {
+        guard newKeys != keys else { return }
+        keys = newKeys
+        persist()
+    }
+
     private func persist() {
         let list = Array(keys).sorted()
         UserDefaults.standard.set(list, forKey: Self.key)

@@ -85,6 +85,7 @@ fun SettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     androidx.activity.compose.BackHandler(enabled = sub != "main") { sub = "main" }
     when (sub) {
         "storage" -> StorageScreen(onBack = { sub = "main" }, modifier = modifier)
+        "backup" -> BackupScreen(onBack = { sub = "main" }, modifier = modifier)
         // The tajweed guide moved INTO the learning area; Settings keeps a
         // pointer row (below) so users who learnt to find it here are not
         // stranded — it opens the same hub, one level in.
@@ -93,6 +94,7 @@ fun SettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         else -> SettingsMain(
             onBack = onBack,
             openStorage = { sub = "storage" },
+            openBackup = { sub = "backup" },
             openLearn = { sub = "learn" },
             openZakat = { sub = "zakat" },
             modifier = modifier)
@@ -103,6 +105,7 @@ fun SettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 private fun SettingsMain(
     onBack: () -> Unit,
     openStorage: () -> Unit,
+    openBackup: () -> Unit,
     openLearn: () -> Unit,
     openZakat: () -> Unit,
     modifier: Modifier = Modifier,
@@ -384,6 +387,8 @@ private fun SettingsMain(
         SectionTitle(stringResource(R.string.g1_section_tools))
         SettingsCard {
             NavRow(title = stringResource(R.string.g1_storage), onClick = openStorage)
+            HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
+            NavRow(title = stringResource(R.string.backup_title), onClick = openBackup)
             HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
             NavRow(title = stringResource(R.string.g1_zakat_calculator), onClick = openZakat)
             HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
