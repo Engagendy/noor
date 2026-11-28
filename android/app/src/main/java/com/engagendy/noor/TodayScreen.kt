@@ -269,6 +269,10 @@ private fun TodayPrayerDots(now: Date, openPrayer: () -> Unit) {
             .padding(horizontal = 4.dp)
             .semantics { contentDescription = "$label: $value" }
     ) {
+        // Labelled (iOS): five bare circles on their own read as a page
+        // indicator, not as today's prayer log.
+        Text(label, color = NoorColor.inkSecondary, fontSize = 13.sp,
+             modifier = Modifier.weight(1f))
         PrayerDotsRow(marks, size = 10.dp, spacing = 8.dp)
     }
 }
