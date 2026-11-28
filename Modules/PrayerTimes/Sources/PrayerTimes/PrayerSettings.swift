@@ -10,6 +10,7 @@ public enum CalculationMethodChoice: String, CaseIterable, Identifiable {
     case karachi
     case dubai
     case northAmerica
+    case muslimAssociationOfCanada
 
     public var id: String { rawValue }
 
@@ -22,7 +23,26 @@ public enum CalculationMethodChoice: String, CaseIterable, Identifiable {
         case .karachi: .karachi
         case .dubai: .dubai
         case .northAmerica: .northAmerica
+        case .muslimAssociationOfCanada: .other
         }
+    }
+
+    /// The parameters prayer times are computed with. Every method uses its
+    /// adhan preset except MAC, which the library has no preset for.
+    ///
+    /// Muslim Association of Canada: Fajr at 15° and Isha a fixed 80 minutes
+    /// after Maghrib. Derived on 2026-11-28 from MAC Masjid Toronto's own
+    /// published timetable (centres.macnet.ca/masjidtoronto, June and
+    /// November 2026): the sun stands 14.6°–15.0° below the horizon at every
+    /// listed Fajr adhan, and Isha is Maghrib + 80 min on every day in both
+    /// months (so it is NOT an angle — the sun is at 11.7° in June, 15.1° in
+    /// November). MAC publishes no formula; `PrayerDayTests` pins the fit.
+    public var parameters: CalculationParameters {
+        guard self == .muslimAssociationOfCanada else { return adhanMethod.params }
+        var params = CalculationMethod.other.params
+        params.fajrAngle = 15
+        params.ishaInterval = 80
+        return params
     }
 
     public var displayName: LocalizedStringResource {
@@ -34,6 +54,7 @@ public enum CalculationMethodChoice: String, CaseIterable, Identifiable {
         case .karachi: "University of Karachi"
         case .dubai: "Dubai"
         case .northAmerica: "ISNA (North America)"
+        case .muslimAssociationOfCanada: "Muslim Association of Canada (MAC)"
         }
     }
 }

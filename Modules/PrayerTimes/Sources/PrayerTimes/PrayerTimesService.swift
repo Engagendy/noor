@@ -12,10 +12,12 @@ public struct PrayerTimesService: Sendable {
         date: Date = .now,
         calendar: Calendar = .current,
         method: CalculationMethod = .moonsightingCommittee,
-        madhab: Madhab = .shafi
+        madhab: Madhab = .shafi,
+        parameters: CalculationParameters? = nil
     ) -> PrayerTimes? {
         let components = calendar.dateComponents([.year, .month, .day], from: date)
-        var params = method.params
+        // `parameters` wins when given: a method with no adhan preset (MAC).
+        var params = parameters ?? method.params
         params.madhab = madhab
         return PrayerTimes(
             coordinates: Coordinates(latitude: latitude, longitude: longitude),

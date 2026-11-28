@@ -117,7 +117,20 @@ enum class CalculationMethodChoice(
     UMM_AL_QURA("أم القرى (مكة)", "Umm al-Qura (Makkah)", CalculationMethod.UMM_AL_QURA),
     KARACHI("جامعة كراتشي", "University of Karachi", CalculationMethod.KARACHI),
     DUBAI("دبي", "Dubai", CalculationMethod.DUBAI),
-    NORTH_AMERICA("إسنا (أمريكا الشمالية)", "ISNA (North America)", CalculationMethod.NORTH_AMERICA);
+    NORTH_AMERICA("إسنا (أمريكا الشمالية)", "ISNA (North America)", CalculationMethod.NORTH_AMERICA),
+    MUSLIM_ASSOCIATION_OF_CANADA("الرابطة الإسلامية الكندية (MAC)", "Muslim Association of Canada (MAC)",
+                                 CalculationMethod.OTHER);
+
+    /// The parameters prayer times are computed with (iOS `parameters`).
+    /// Every method uses its adhan preset except MAC, which has none: Fajr at
+    /// 15° and Isha a fixed 80 minutes after Maghrib — derived 2026-11-28
+    /// from MAC Masjid Toronto's own published timetable (June and November
+    /// 2026: the sun is 14.6°–15.0° below the horizon at every Fajr adhan,
+    /// and Isha is Maghrib + 80 min on every day of both months).
+    fun parameters(): com.batoulapps.adhan.CalculationParameters =
+        if (this == MUSLIM_ASSOCIATION_OF_CANADA)
+            CalculationMethod.OTHER.parameters.apply { fajrAngle = 15.0; ishaInterval = 80 }
+        else adhanMethod.parameters
 
     companion object {
         fun named(name: String?): CalculationMethodChoice =
@@ -360,7 +373,7 @@ object PrayerEngine {
         // render as "unavailable" rather than crashing on a null Date.
         val rules = listOf(null, HighLatitudeRule.SEVENTH_OF_THE_NIGHT, HighLatitudeRule.TWILIGHT_ANGLE)
         val times = rules.firstNotNullOfOrNull { rule ->
-            val params = method.adhanMethod.parameters.apply {
+            val params = method.parameters().apply {
                 this.madhab = madhab.adhanMadhab
                 if (rule != null) highLatitudeRule = rule
             }

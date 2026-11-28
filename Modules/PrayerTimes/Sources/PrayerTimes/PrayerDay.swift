@@ -58,7 +58,8 @@ public struct PrayerDay {
         guard let times = PrayerTimesService().prayerTimes(
             latitude: location.latitude, longitude: location.longitude,
             date: date, calendar: calendar,
-            method: method.adhanMethod, madhab: madhab.adhanMadhab
+            method: method.adhanMethod, madhab: madhab.adhanMadhab,
+            parameters: method.parameters
         ) else { return nil }
         // Manual per-prayer offsets (match the local mosque exactly).
         func adjusted(_ time: Date, _ key: String) -> Date {

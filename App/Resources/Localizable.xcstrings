@@ -16425,6 +16425,65 @@
         }
       }
     },
+    "Muslim Association of Canada (MAC)": {
+      "extractionState": "stale",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرابطة الإسلامية الكندية (MAC)"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "মুসলিম অ্যাসোসিয়েশন অব কানাডা (MAC)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asociación Musulmana de Canadá (MAC)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انجمن مسلمانان کانادا (MAC)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Association musulmane du Canada (MAC)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muslim Association of Canada (MAC)"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muslim Association of Canada (MAC)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanada Müslüman Derneği (MAC)"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسلم ایسوسی ایشن آف کینیڈا (MAC)"
+          }
+        }
+      }
+    },
     "Muslim World League": {
       "extractionState": "stale",
       "localizations": {
