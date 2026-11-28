@@ -127,6 +127,20 @@ private fun SettingsMain(
     val hijriOffset = remember(version) { Hijri.offsetDays }
     val athkarAfterSalah = remember(version) { prefs.getBoolean("athkar.afterSalah", false) }
     val athkarMinutes = remember(version) { prefs.getInt("athkar.afterSalahMinutes", 20) }
+    val prayerLogReminder = remember(version) { prefs.getBoolean(PrayerLogReminder.KEY, false) }
+    val prayerLogDelay = remember(version) {
+        prefs.getInt(PrayerLogReminder.MINUTES_KEY, PrayerLogReminder.DEFAULT_DELAY)
+    }
+    // Turning the reminder on asks for the notification permission the same
+    // way the adhan path does (API 33+); the setting is stored either way
+    // and the alarms are re-armed once the answer is in.
+    val notifPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) prefs.edit().putBoolean(PrayerLogReminder.KEY, false).apply()
+        version++
+        AdhanScheduler.reschedule(context)
+    }
     val ongoingPrayer = remember(version) { prefs.getBoolean(NextPrayerNotification.PREF_KEY, false) }
     val readingReminder = remember(version) { prefs.getBoolean(AdhanScheduler.READING_KEY, false) }
     val readingMinutes = remember(version) {
@@ -355,6 +369,35 @@ private fun SettingsMain(
                     selectedId = athkarMinutes.toString(),
                     onSelect = { id ->
                         prefs.edit().putInt("athkar.afterSalahMinutes", id.toInt()).apply()
+                        version++
+                        AdhanScheduler.reschedule(context)
+                    })
+            }
+            HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
+            // "Did you pray?" log reminder (iOS "prayerlog.reminder" keys):
+            // OFF by default; skipped for a prayer already marked (checked
+            // at fire time).
+            ToggleRow(stringResource(R.string.plogr_toggle), prayerLogReminder,
+                      subtitle = stringResource(R.string.plogr_footer)) { on ->
+                prefs.edit().putBoolean(PrayerLogReminder.KEY, on).apply()
+                version++
+                AdhanScheduler.reschedule(context)
+                if (on && android.os.Build.VERSION.SDK_INT >= 33 &&
+                    context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                    android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
+            if (prayerLogReminder) {
+                ChoiceRow(
+                    title = stringResource(R.string.plogr_after),
+                    options = PrayerLogReminder.DELAY_CHOICES.map {
+                        it.toString() to stringResource(R.string.feat_minutes_short,
+                                                        it.localizedDigits())
+                    },
+                    selectedId = prayerLogDelay.toString(),
+                    onSelect = { id ->
+                        prefs.edit().putInt(PrayerLogReminder.MINUTES_KEY, id.toInt()).apply()
                         version++
                         AdhanScheduler.reschedule(context)
                     })

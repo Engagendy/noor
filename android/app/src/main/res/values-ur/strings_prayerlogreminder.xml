@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Did you pray?" log reminder. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plogr_toggle">نمازیں درج کرنے کی یاد دہانی</string>
+    <string name="plogr_after">اتنی دیر بعد یاد دلائیں</string>
+    <string name="plogr_footer">جو نمازیں لاگ میں پہلے سے درج ہیں ان کی یاد دہانی نہیں آتی۔ اگر تاخیر اگلی نماز سے بڑھ جائے تو یاد دہانی اس سے 10 منٹ پہلے آتی ہے۔</string>
+    <string name="plogr_title">کیا آپ نے %1$s کی نماز پڑھی؟</string>
+    <string name="plogr_body">اپنی نماز لاگ میں درج کرنے کا ایک پرسکون لمحہ۔</string>
+    <string name="plogr_not_yet">ابھی نہیں</string>
+    <string name="plogr_channel">نماز لاگ کی یاد دہانی</string>
+    <string name="plogr_channel_desc">ہر نماز کے بعد اسے لاگ میں درج کرنے کی پرسکون یاد دہانی</string>
+</resources>

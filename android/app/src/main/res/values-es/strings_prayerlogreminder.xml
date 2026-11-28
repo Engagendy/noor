@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Did you pray?" log reminder. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plogr_toggle">Recordarme registrar mis oraciones</string>
+    <string name="plogr_after">Recordar después de</string>
+    <string name="plogr_footer">Los recordatorios omiten las oraciones ya anotadas en el registro. Si el retraso superara la siguiente oración, el recordatorio llega 10 minutos antes de ella.</string>
+    <string name="plogr_title">¿Rezaste %1$s?</string>
+    <string name="plogr_body">Un momento tranquilo para anotar tu oración en el registro.</string>
+    <string name="plogr_not_yet">Todavía no</string>
+    <string name="plogr_channel">Recordatorios del registro de oraciones</string>
+    <string name="plogr_channel_desc">Un recordatorio tranquilo tras cada oración para anotarla en el registro</string>
+</resources>

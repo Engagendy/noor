@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Did you pray?" log reminder. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plogr_toggle">Ingatkan saya mencatat salat</string>
+    <string name="plogr_after">Ingatkan setelah</string>
+    <string name="plogr_footer">Pengingat dilewati untuk salat yang sudah dicatat. Jika jeda melewati waktu salat berikutnya, pengingat datang 10 menit sebelumnya.</string>
+    <string name="plogr_title">Sudahkah Anda salat %1$s?</string>
+    <string name="plogr_body">Sejenak untuk mencatat salat Anda di catatan.</string>
+    <string name="plogr_not_yet">Belum</string>
+    <string name="plogr_channel">Pengingat catatan salat</string>
+    <string name="plogr_channel_desc">Pengingat tenang setelah tiap salat untuk mencatatnya</string>
+</resources>

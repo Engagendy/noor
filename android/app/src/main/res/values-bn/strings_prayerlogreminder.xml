@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Did you pray?" log reminder. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plogr_toggle">আমার নামাজ লগ করতে মনে করিয়ে দিন</string>
+    <string name="plogr_after">এর পরে মনে করান</string>
+    <string name="plogr_footer">লগে ইতিমধ্যে চিহ্নিত নামাজের জন্য রিমাইন্ডার আসে না। বিলম্ব পরবর্তী নামাজ ছাড়িয়ে গেলে রিমাইন্ডার তার ১০ মিনিট আগে আসে।</string>
+    <string name="plogr_title">আপনি কি %1$s পড়েছেন?</string>
+    <string name="plogr_body">আপনার নামাজ লগে চিহ্নিত করার একটি শান্ত মুহূর্ত।</string>
+    <string name="plogr_not_yet">এখনও না</string>
+    <string name="plogr_channel">নামাজ লগ রিমাইন্ডার</string>
+    <string name="plogr_channel_desc">প্রতিটি নামাজের পর লগে চিহ্নিত করার একটি শান্ত রিমাইন্ডার</string>
+</resources>

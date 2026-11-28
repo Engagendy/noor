@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Did you pray?" log reminder. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plogr_toggle">Remind me to log my prayers</string>
+    <string name="plogr_after">Remind me after</string>
+    <string name="plogr_footer">Log reminders skip prayers already marked in the log. If the delay would run past the next prayer, the reminder comes 10 minutes before it.</string>
+    <string name="plogr_title">Did you pray %1$s?</string>
+    <string name="plogr_body">A quiet moment to mark your prayer in the log.</string>
+    <string name="plogr_not_yet">Not yet</string>
+    <string name="plogr_channel">Prayer log reminders</string>
+    <string name="plogr_channel_desc">A quiet reminder after each prayer to mark it in your log</string>
+</resources>

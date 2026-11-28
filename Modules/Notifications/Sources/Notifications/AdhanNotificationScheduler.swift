@@ -74,7 +74,7 @@ public struct AdhanNotificationScheduler: Sendable {
                     : String(localized: "Sunrise · Fajr time has ended")
                 content.body = "\(item.prayerName) · \(item.timeString)"
                 content.sound = .default
-            case .athkar:
+            case .athkar, .logReminder:
                 continue
             }
             content.userInfo = ["open": "noor://prayer"]

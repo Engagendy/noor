@@ -25,6 +25,8 @@ struct NoorApp: App {
         AdhanSound.migrateStoredValue()
         // Adhan must sound even when the app is frontmost.
         UNUserNotificationCenter.current().delegate = NoorNotificationDelegate.shared
+        // "Prayed" / "Not yet" actions of the "Did you pray?" reminder.
+        PrayerLogReminderCopy.registerCategory()
         AudioVoices.wire()
         PageFontStore.purgeStaleCaches()
         // Kids profiles: one-time migration from the single-child keys (or
@@ -144,6 +146,19 @@ final class NoorNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse
     ) async {
+        // "Prayed": write the log right here, without bringing the app to the
+        // front (the action has no .foreground option). The day and prayer
+        // come from the notification's own payload.
+        if response.actionIdentifier == PrayerLogReminder.prayedActionIdentifier
+            || response.actionIdentifier == PrayerLogReminder.notYetActionIdentifier {
+            if PrayerLogReminder.handle(
+                actionIdentifier: response.actionIdentifier,
+                userInfo: response.notification.request.content.userInfo,
+                store: PrayerLogStore()) {
+                NotificationCenter.default.post(name: .noorPrayerLogChanged, object: nil)
+            }
+            return
+        }
         guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
               let route = response.notification.request.content.userInfo["open"] as? String
         else { return }

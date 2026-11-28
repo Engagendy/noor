@@ -42052,6 +42052,390 @@
           }
         }
       }
+    },
+    "Did you pray %@?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل صلّيت %@؟"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি কি %@ পড়েছেন?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Did you pray %@?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Rezaste %@?"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آیا نماز %@ را خواندید؟"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avez-vous prié %@ ?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sudahkah Anda salat %@?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sudahkah anda solat %@?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ namazını kıldınız mı?"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کیا آپ نے %@ کی نماز پڑھی؟"
+          }
+        }
+      }
+    },
+    "Not yet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليس بعد"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখনও না"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هنوز نه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum lagi"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz değil"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابھی نہیں"
+          }
+        }
+      }
+    },
+    "A quiet moment to mark your prayer in the log.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لحظة هادئة لتسجيل صلاتك في السجل."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার নামাজ লগে চিহ্নিত করার একটি শান্ত মুহূর্ত।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A quiet moment to mark your prayer in the log."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un momento tranquilo para anotar tu oración en el registro."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لحظه‌ای آرام برای ثبت نمازتان در دفتر."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un instant paisible pour noter votre prière dans le journal."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sejenak untuk mencatat salat Anda di catatan."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sejenak untuk mencatat solat anda dalam log."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Namazınızı deftere işaretlemek için sakin bir an."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اپنی نماز لاگ میں درج کرنے کا ایک پرسکون لمحہ۔"
+          }
+        }
+      }
+    },
+    "Remind me to log my prayers": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذكّرني بتسجيل صلواتي"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আমার নামাজ লগ করতে মনে করিয়ে দিন"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me to log my prayers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordarme registrar mis oraciones"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یادآوری برای ثبت نمازهایم"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me rappeler de noter mes prières"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingatkan saya mencatat salat"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingatkan saya untuk mencatat solat"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Namazlarımı kaydetmemi hatırlat"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمازیں درج کرنے کی یاد دہانی"
+          }
+        }
+      }
+    },
+    "Remind me after": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذكّرني بعد"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এর পরে মনে করান"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me after"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordar después de"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یادآوری پس از"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappeler après"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingatkan setelah"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingatkan selepas"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu kadar sonra hatırlat"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتنی دیر بعد یاد دلائیں"
+          }
+        }
+      }
+    },
+    "Log reminders skip prayers already marked in the log. If the delay would run past the next prayer, the reminder comes 10 minutes before it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتخطى التذكيرات الصلوات المسجّلة بالفعل في السجل. وإن تجاوز التأخير وقت الصلاة التالية، يصل التذكير قبلها بـ 10 دقائق."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "লগে ইতিমধ্যে চিহ্নিত নামাজের জন্য রিমাইন্ডার আসে না। বিলম্ব পরবর্তী নামাজ ছাড়িয়ে গেলে রিমাইন্ডার তার ১০ মিনিট আগে আসে।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log reminders skip prayers already marked in the log. If the delay would run past the next prayer, the reminder comes 10 minutes before it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los recordatorios omiten las oraciones ya anotadas en el registro. Si el retraso superara la siguiente oración, el recordatorio llega 10 minutos antes de ella."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یادآوری برای نمازهایی که در دفتر ثبت شده‌اند ارسال نمی‌شود. اگر تأخیر از نماز بعدی بگذرد، یادآوری ۱۰ دقیقه پیش از آن می‌آید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les rappels ignorent les prières déjà notées dans le journal. Si le délai dépasse la prière suivante, le rappel arrive 10 minutes avant elle."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengingat dilewati untuk salat yang sudah dicatat. Jika jeda melewati waktu salat berikutnya, pengingat datang 10 menit sebelumnya."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peringatan dilangkau untuk solat yang sudah dicatat. Jika kelewatan melepasi solat seterusnya, peringatan datang 10 minit sebelumnya."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıtta zaten işaretlenmiş namazlar için hatırlatma gelmez. Gecikme bir sonraki namazı aşacaksa hatırlatma ondan 10 dakika önce gelir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جو نمازیں لاگ میں پہلے سے درج ہیں ان کی یاد دہانی نہیں آتی۔ اگر تاخیر اگلی نماز سے بڑھ جائے تو یاد دہانی اس سے 10 منٹ پہلے آتی ہے۔"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

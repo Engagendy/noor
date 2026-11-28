@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Did you pray?" log reminder. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plogr_toggle">Namazlarımı kaydetmemi hatırlat</string>
+    <string name="plogr_after">Şu kadar sonra hatırlat</string>
+    <string name="plogr_footer">Kayıtta zaten işaretlenmiş namazlar için hatırlatma gelmez. Gecikme bir sonraki namazı aşacaksa hatırlatma ondan 10 dakika önce gelir.</string>
+    <string name="plogr_title">%1$s namazını kıldınız mı?</string>
+    <string name="plogr_body">Namazınızı deftere işaretlemek için sakin bir an.</string>
+    <string name="plogr_not_yet">Henüz değil</string>
+    <string name="plogr_channel">Namaz defteri hatırlatmaları</string>
+    <string name="plogr_channel_desc">Her namazdan sonra deftere işaretlemek için sakin bir hatırlatma</string>
+</resources>

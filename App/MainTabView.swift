@@ -11,6 +11,7 @@ import QuranReader
 import Tafsir
 import SwiftUI
 import Translations
+import UserNotifications
 import WidgetKit
 
 struct MainTabView: View {
@@ -113,6 +114,11 @@ struct MainTabView: View {
     @AppStorage(AthkarReminderScheduler.enabledKey) private var athkarAfterSalah = false
     @AppStorage(AthkarReminderScheduler.minutesKey) private var athkarAfterSalahMinutes
         = AthkarReminderScheduler.defaultMinutes
+    // "Did you pray?" log reminder — independent of the adhan toggle too.
+    @AppStorage(PrayerLogReminder.enabledKey) private var prayerLogReminder = false
+    @AppStorage(PrayerLogReminder.minutesKey) private var prayerLogReminderMinutes
+        = PrayerLogReminder.defaultDelay
+    @Environment(\.scenePhase) private var scenePhase
     // Daily reading reminder — independent of the adhan toggle too.
     @AppStorage(ReadingReminderScheduler.enabledKey) private var readingReminder = false
     @AppStorage(ReadingReminderScheduler.minutesKey) private var readingReminderMinutes
@@ -176,6 +182,20 @@ struct MainTabView: View {
                     prayerLog.reload()
                 }
             }
+            // The "Prayed" notification action writes the log without the
+            // app in front; show the mark as soon as the app is back.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { prayerLog.reload() }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .noorPrayerLogChanged)) { _ in
+                prayerLog.reload()
+            }
+            // iOS can't check the log when a reminder fires, so a mark made
+            // (or undone) in the app re-plans the reminders.
+            .onChange(of: prayerLog.log) { _, _ in
+                guard prayerLogReminder else { return }
+                Task { await rescheduleLogReminders() }
+            }
             .onChange(of: resolvedEdition.id) { _, _ in
                 // Swap the loaded edition and fetch it right away — whether
                 // the user pinned a different one or, with none pinned,
@@ -194,6 +214,7 @@ struct MainTabView: View {
                           String(notifMaghrib), String(notifIsha), String(notifSunrise),
                           appLanguage, customLabel, String(fastingReminders),
                           String(preAlertMinutes),
+                          String(prayerLogReminder), String(prayerLogReminderMinutes),
                           String(adjFajr), String(adjDhuhr), String(adjAsr),
                           String(adjMaghrib), String(adjIsha),
                           String(cityId), selectedCityName, selectedCityNameAr,
@@ -471,9 +492,10 @@ struct MainTabView: View {
         // (An early `guard` here once skipped the fasting cancel; keep the
         // disable calls ahead of any return.)
         guard notificationsEnabled || fastingReminders || athkarAfterSalah
-                || readingReminder else {
+                || readingReminder || prayerLogReminder else {
             await FastingReminderScheduler().reschedule(
                 arabic: isArabicNotifications, enabled: false)
+            await PrayerLogReminderScheduler().cancelAll()
             await rescheduleReadingReminder(enabled: false)
             await AthkarReminderScheduler().reschedule(
                 enabled: false, minutes: athkarAfterSalahMinutes,
@@ -498,10 +520,22 @@ struct MainTabView: View {
         if !readingReminder {
             await rescheduleReadingReminder(enabled: false)
         }
-        guard await scheduler.requestAuthorization() else {
+        if !prayerLogReminder {
+            await PrayerLogReminderScheduler().cancelAll()
+        }
+        #if DEBUG
+        // Debug hook (simulator has no way to tap the permission alert).
+        let authorized = ProcessInfo.processInfo.environment["NOOR_SKIP_AUTH"] == "1"
+            ? true : await scheduler.requestAuthorization()
+        #else
+        let authorized = await scheduler.requestAuthorization()
+        #endif
+        guard authorized else {
             notificationsEnabled = false
+            prayerLogReminder = false
             return
         }
+        PrayerLogReminderCopy.registerCategory()
         // One `now` for both schedulers: each plans against the same 56-item
         // budget, and a prayer passing between the two calls would otherwise
         // shift one plan by a prayer and let the pair exceed it by one.
@@ -528,6 +562,53 @@ struct MainTabView: View {
         // Its 14-day window is reserved out of the adhan budget above
         // (AdhanNotificationPlanner.defaultLimit) while it is on.
         await rescheduleReadingReminder(enabled: readingReminder, now: now)
+        // Last: it takes only what the plans above leave of the 64.
+        await rescheduleLogReminders(now: now)
+        #if DEBUG
+        // Debug hook: NOOR_DUMP_PENDING=1 prints what is scheduled.
+        if ProcessInfo.processInfo.environment["NOOR_DUMP_PENDING"] == "1" {
+            let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+            let reminders = pending.filter { $0.identifier.hasPrefix(PrayerLogReminder.idPrefix) }
+            let plan = AdhanNotificationPlanner.planLogReminders(
+                location: PrayerLocation.current(),
+                method: CalculationMethodChoice(rawValue: methodRaw) ?? .moonsightingCommittee,
+                madhab: MadhabChoice(rawValue: madhabRaw) ?? .shafi,
+                adhanPrayers: notificationsEnabled ? PrayerNotificationPrefs.enabledPrayers() : nil,
+                preAlertMinutes: preAlertMinutes,
+                athkarMinutes: athkarAfterSalah ? athkarAfterSalahMinutes : nil,
+                delayMinutes: prayerLogReminderMinutes, log: prayerLog.log,
+                fastingReserved: fastingReminders ? FastingReminderScheduler.maxPending : 0,
+                arabic: isArabicNotifications)
+            print("NOOR_PLAN logReminders=\(plan.count)")
+            for item in plan.prefix(6) {
+                print("NOOR_PLAN \(item.id) fire=\(item.fireDate) title=\(PrayerLogReminderCopy.title(for: item.prayer!))")
+            }
+            print("NOOR_PENDING total=\(pending.count) logReminders=\(reminders.count)")
+            for request in reminders.sorted(by: { $0.identifier < $1.identifier }).prefix(8) {
+                let fire = (request.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate()
+                print("NOOR_PENDING \(request.identifier) fire=\(fire.map { "\($0)" } ?? "?") title=\(request.content.title) cat=\(request.content.categoryIdentifier)")
+            }
+        }
+        #endif
+    }
+
+    /// The "Did you pray?" reminders. They plan into whatever the adhan,
+    /// pre-alert, athkar, fasting and reading plans leave free, so adhan
+    /// days never shrink for them. Marked prayers get none.
+    private func rescheduleLogReminders(now: Date = Date()) async {
+        guard prayerLogReminder else { return }
+        let method = CalculationMethodChoice(rawValue: methodRaw) ?? .moonsightingCommittee
+        let madhab = MadhabChoice(rawValue: madhabRaw) ?? .shafi
+        await PrayerLogReminderScheduler().reschedule(
+            enabled: true, delayMinutes: prayerLogReminderMinutes,
+            location: PrayerLocation.current(), method: method, madhab: madhab,
+            adhanPrayers: notificationsEnabled ? PrayerNotificationPrefs.enabledPrayers() : nil,
+            preAlertMinutes: preAlertMinutes,
+            athkarMinutes: athkarAfterSalah ? athkarAfterSalahMinutes : nil,
+            fastingOn: fastingReminders, log: prayerLog.log,
+            arabic: isArabicNotifications,
+            title: { PrayerLogReminderCopy.title(for: $0) },
+            body: PrayerLogReminderCopy.body, now: now)
     }
 
     /// Copy in the interface language (all ten, not just ar/en): looked up

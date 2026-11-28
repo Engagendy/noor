@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Did you pray?" log reminder. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plogr_toggle">Me rappeler de noter mes prières</string>
+    <string name="plogr_after">Rappeler après</string>
+    <string name="plogr_footer">Les rappels ignorent les prières déjà notées dans le journal. Si le délai dépasse la prière suivante, le rappel arrive 10 minutes avant elle.</string>
+    <string name="plogr_title">Avez-vous prié %1$s ?</string>
+    <string name="plogr_body">Un instant paisible pour noter votre prière dans le journal.</string>
+    <string name="plogr_not_yet">Pas encore</string>
+    <string name="plogr_channel">Rappels du journal de prière</string>
+    <string name="plogr_channel_desc">Un rappel discret après chaque prière pour la noter dans le journal</string>
+</resources>

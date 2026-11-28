@@ -45,6 +45,10 @@ struct SettingsView: View {
     @AppStorage(AthkarReminderScheduler.enabledKey) private var athkarAfterSalah = false
     @AppStorage(AthkarReminderScheduler.minutesKey) private var athkarAfterSalahMinutes
         = AthkarReminderScheduler.defaultMinutes
+    // "Did you pray?" log reminder (same keys on Android).
+    @AppStorage(PrayerLogReminder.enabledKey) private var prayerLogReminder = false
+    @AppStorage(PrayerLogReminder.minutesKey) private var prayerLogReminderMinutes
+        = PrayerLogReminder.defaultDelay
     // Daily reading reminder (same keys on Android).
     @AppStorage(ReadingReminderScheduler.enabledKey) private var readingReminder = false
     @AppStorage(ReadingReminderScheduler.minutesKey) private var readingReminderMinutes
@@ -281,6 +285,20 @@ struct SettingsView: View {
                     .pickerStyle(.segmented)
                     .accessibilityLabel("After prayer by")
                 }
+                Toggle(isOn: $prayerLogReminder) {
+                    Text("Remind me to log my prayers")
+                }
+                if prayerLogReminder {
+                    Picker(selection: $prayerLogReminderMinutes) {
+                        ForEach(PrayerLogReminder.delayChoices, id: \.self) { minutes in
+                            Text("\(minutes) min").tag(minutes)
+                        }
+                    } label: {
+                        Text("Remind me after")
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityLabel("Remind me after")
+                }
                 // Skipped automatically on days the user already read.
                 Toggle(isOn: $readingReminder) {
                     Text("Daily reading reminder")
@@ -318,6 +336,9 @@ struct SettingsView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Notifications are scheduled on your device for the next 12 days and roll forward automatically. Toggle individual prayers with the bell on the Prayer screen.")
+                    if prayerLogReminder {
+                        Text("Log reminders skip prayers already marked in the log. If the delay would run past the next prayer, the reminder comes 10 minutes before it.")
+                    }
                     Text("Hijri dates follow the Umm al-Qura calendar. If your country announces the month a day earlier or later, shift the date here; the white-days fasting reminders follow it.")
                 }
             }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Did you pray?" log reminder. Same wording as the iOS catalog. -->
+<resources>
+    <string name="plogr_toggle">ذكّرني بتسجيل صلواتي</string>
+    <string name="plogr_after">ذكّرني بعد</string>
+    <string name="plogr_footer">تتخطى التذكيرات الصلوات المسجّلة بالفعل في السجل. وإن تجاوز التأخير وقت الصلاة التالية، يصل التذكير قبلها بـ 10 دقائق.</string>
+    <string name="plogr_title">هل صلّيت %1$s؟</string>
+    <string name="plogr_body">لحظة هادئة لتسجيل صلاتك في السجل.</string>
+    <string name="plogr_not_yet">ليس بعد</string>
+    <string name="plogr_channel">تذكيرات سجل الصلوات</string>
+    <string name="plogr_channel_desc">تذكير هادئ بعد الصلاة لتسجيلها في السجل</string>
+</resources>

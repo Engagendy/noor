@@ -361,6 +361,7 @@ object AdhanScheduler {
 
         scheduleAthkarReminders(context, alarmManager, prefs, now)
         scheduleReadingReminder(context, alarmManager, now)
+        PrayerLogReminder.schedule(context, alarmManager, prefs, now)
         scheduleWidgetRefresh(context)
         // Ongoing next-prayer card (posts, refreshes, or cancels when off).
         NextPrayerNotification.update(context)

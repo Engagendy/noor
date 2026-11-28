@@ -13,6 +13,9 @@ public struct PlannedNotification: Equatable {
         case athkar
         /// Shorouk — Fajr time has ended. Plain notification, never an adhan.
         case sunrise
+        /// "Did you pray?" log reminder (see `PrayerLogReminder`); planned
+        /// separately by `planLogReminders`, never by `planAll`.
+        case logReminder
     }
 
     public let id: String
@@ -20,6 +23,9 @@ public struct PlannedNotification: Equatable {
     public let fireDate: Date
     public let timeString: String
     public var kind: Kind = .adhan
+    /// Log reminders only: the day key and prayer the reminder is about.
+    public var dayKey: String? = nil
+    public var prayer: FardPrayer? = nil
 }
 
 /// Plans adhan notifications within iOS's 64-pending-request limit
