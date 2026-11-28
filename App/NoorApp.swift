@@ -44,6 +44,7 @@ struct NoorApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .onOpenURL { url in DeepLinkInbox.submit(url.absoluteString) }
                 #if os(macOS)
                 // A comfortable reading window; the mushaf needs height.
                 .frame(minWidth: 900, minHeight: 640)
@@ -143,6 +144,8 @@ final class NoorNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
         case AthkarReminderScheduler.openRoute, ReadingReminderScheduler.openRoute:
             UserDefaults.standard.set(route, forKey: "pending.openRoute")
             NotificationCenter.default.post(name: .noorOpenPendingPage, object: nil)
+        case _ where route.hasPrefix("noor://"):
+            DeepLinkInbox.submit(route)
         default:
             break
         }

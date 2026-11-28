@@ -35,6 +35,7 @@ struct PrayerLiveActivity: Widget {
             .environment(\.locale, context.attributes.isArabic ? Locale(identifier: "ar") : .current)
             .environment(\.layoutDirection, context.attributes.isArabic ? .rightToLeft : .leftToRight)
             .activityBackgroundTint(WidgetTheme.darkBG)
+            .widgetURL(URL(string: "noor://prayer"))
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -69,6 +70,7 @@ struct PrayerLiveActivity: Widget {
                 Image(systemName: "moon.stars.fill")
                     .foregroundStyle(WidgetTheme.gold)
             }
+            .widgetURL(URL(string: "noor://prayer"))
         }
     }
 }

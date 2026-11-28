@@ -34,16 +34,21 @@ public struct AthkarView: View {
     /// consumed. Kept as a binding so a request made while this tab is
     /// off-screen is honored when it appears.
     @Binding private var openCategory: String?
+    /// Set by the app (deep link) to push the tasbih counter.
+    @Binding private var openTasbih: Bool
     @Environment(\.locale) private var locale
     private var isArabicUI: Bool { locale.language.languageCode?.identifier == "ar" }
 
-    public init(openCategory: Binding<String?> = .constant(nil)) {
+    public init(openCategory: Binding<String?> = .constant(nil),
+                openTasbih: Binding<Bool> = .constant(false)) {
         _openCategory = openCategory
+        _openTasbih = openTasbih
     }
 
     /// Preview seam: opens with the search field already filled.
     init(query: String) {
         _openCategory = .constant(nil)
+        _openTasbih = .constant(false)
         _searchText = State(initialValue: query)
     }
 
@@ -89,6 +94,7 @@ public struct AthkarView: View {
         .navigationDestination(item: $pushedChapter) { target in
             DhikrListView(category: target.category, highlightIndex: target.highlightIndex)
         }
+        .navigationDestination(isPresented: $openTasbih) { TasbihView() }
         .navigationDestination(isPresented: $hookShowFavorites) {
             AthkarFavoritesView(
                 categories: categories,

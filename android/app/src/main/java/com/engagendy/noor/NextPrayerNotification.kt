@@ -57,10 +57,7 @@ object NextPrayerNotification {
         val name = next.displayName(context)
         val time = formatter.format(next.time)
         val remaining = context.getString(R.string.feat_ongoing_remaining)
-        val open = Intent(context, MainActivity::class.java).apply {
-            putExtra(AdhanScheduler.EXTRA_OPEN, AdhanScheduler.OPEN_PRAYER)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-        }
+        val open = DeepLink.intent(context, "noor://prayer")
         val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_clock)
             .setContentTitle("$name · $time")

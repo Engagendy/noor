@@ -55,6 +55,7 @@ public struct FastingReminderScheduler {
             content.title = arabic ? "تذكير بصيام السنة" : "Sunnah fasting reminder"
             content.body = arabic ? reasonAr : reasonEn
             content.sound = .default
+            content.userInfo = ["open": "noor://today"]
             let components = Calendar.current.dateComponents(
                 [.year, .month, .day, .hour, .minute], from: fire)
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)

@@ -131,6 +131,10 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.reference
         NSSupportsLiveActivities: true
+        # `noor://` deep links (grammar in App/DeepLink.swift).
+        CFBundleURLTypes:
+          - CFBundleURLName: com.engagendy.Noor
+            CFBundleURLSchemes: [noor]
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

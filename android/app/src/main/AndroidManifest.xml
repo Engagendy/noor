@@ -45,6 +45,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- noor:// deep links (grammar in DeepLink.kt). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="noor" />
+            </intent-filter>
         </activity>
         <!-- Persist + restore the per-app locale picked in Settings on
              pre-T devices (AppCompat autoStoreLocales). -->

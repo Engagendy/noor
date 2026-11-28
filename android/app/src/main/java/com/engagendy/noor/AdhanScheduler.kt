@@ -559,7 +559,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 .setContentTitle(context.getString(R.string.g1_fasting_title))
                 .setContentText(context.getString(R.string.g1_fasting_text, dayName))
                 .setContentIntent(PendingIntent.getActivity(
-                    context, 0, Intent(context, MainActivity::class.java),
+                    context, 0, DeepLink.intent(context, "noor://today"),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
                 .setAutoCancel(true)
                 .build()
@@ -580,7 +580,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 .setContentTitle(context.getString(R.string.g1_sunrise_title))
                 .setContentText("$nameArabic · $timeString")
                 .setContentIntent(PendingIntent.getActivity(
-                    context, 0, Intent(context, MainActivity::class.java),
+                    context, 0, DeepLink.intent(context, "noor://prayer"),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
                 .setAutoCancel(true)
                 .build()
@@ -612,7 +612,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(PendingIntent.getActivity(
-                context, 0, Intent(context, MainActivity::class.java),
+                context, 0, DeepLink.intent(context, "noor://prayer"),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             .setAutoCancel(true)
             .build()

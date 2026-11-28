@@ -62,7 +62,11 @@ import java.util.TimeZone
 /// (countdown + sound chips + bell toggles), then the adhan-sound, nawafil,
 /// and calculation-settings rows. Updates minute-level, calmly.
 @Composable
-fun PrayerScreen(modifier: Modifier = Modifier) {
+fun PrayerScreen(
+    modifier: Modifier = Modifier,
+    openQibla: Boolean = false,
+    onQiblaConsumed: () -> Unit = {},
+) {
     val context = LocalContext.current
     val prefs = remember { PrayerPrefs(context) }
     // Bumped after every prefs write (inside click handlers only) so the UI
@@ -79,6 +83,10 @@ fun PrayerScreen(modifier: Modifier = Modifier) {
     var showNawafil by remember { mutableStateOf(false) }
     var showSounds by remember { mutableStateOf(false) }
     var showQibla by rememberSaveable { mutableStateOf(false) }
+    // Deep link `noor://qibla`.
+    LaunchedEffect(openQibla) {
+        if (openQibla) { showQibla = true; onQiblaConsumed() }
+    }
 
     // Minute-level clock, like the iOS TimelineView(.everyMinute).
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }

@@ -53,6 +53,21 @@ struct TasbihIncrementIntent: AppIntent {
     }
 }
 
+/// One routing mechanism for URLs, widgets and notifications: the link is
+/// parked in defaults (survives a cold start, before MainTabView exists) and
+/// MainTabView consumes it through `.noorOpenPendingPage`, like Siri's wird.
+enum DeepLinkInbox {
+    static let key = "pending.openURL"
+
+    @MainActor
+    static func submit(_ link: String) {
+        // Ignore anything that is not one of ours, without disturbing the UI.
+        guard DeepLink.parse(link) != nil else { return }
+        UserDefaults.standard.set(link, forKey: key)
+        NotificationCenter.default.post(name: .noorOpenPendingPage, object: nil)
+    }
+}
+
 extension Notification.Name {
     static let noorOpenPendingPage = Notification.Name("noorOpenPendingPage")
 }

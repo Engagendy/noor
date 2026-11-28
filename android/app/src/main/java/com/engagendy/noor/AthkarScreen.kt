@@ -134,6 +134,8 @@ fun AthkarScreen(
     openCategoryTitle: String? = null,
     openSerial: Int = 0,
     onOpenConsumed: () -> Unit = {},
+    openTasbih: Boolean = false,
+    onTasbihConsumed: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val categories = remember { AthkarStore.load(context) }
@@ -168,6 +170,15 @@ fun AthkarScreen(
         }
         // Consumed: a later visit to the tab must not re-open it.
         onOpenConsumed()
+    }
+
+    // Deep link `noor://athkar/tasbih`.
+    androidx.compose.runtime.LaunchedEffect(openTasbih) {
+        if (openTasbih) {
+            open = null; favorites = false
+            extra = AthkarExtra.TASBIH
+            onTasbihConsumed()
+        }
     }
 
     // System back closes the open tool/category, same as its back button.

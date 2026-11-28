@@ -10,6 +10,8 @@ struct DailyAyahEntry: TimelineEntry {
     let arabic: String
     let reference: String
     let isArabicUI: Bool
+    /// Deep link to this exact ayah (nil when the DB could not be read).
+    var url: URL? = nil
 }
 
 struct DailyAyahProvider: TimelineProvider {
@@ -28,7 +30,8 @@ struct DailyAyahProvider: TimelineProvider {
             date: date,
             arabic: daily.verse.text,
             reference: "\(daily.surah.displayName(arabicUI: isArabic)) \(daily.verse.surahId):\(daily.verse.ayah)",
-            isArabicUI: isArabic)
+            isArabicUI: isArabic,
+            url: URL(string: "noor://quran/\(daily.verse.surahId)/\(daily.verse.ayah)"))
     }
 
     func placeholder(in context: Context) -> DailyAyahEntry {
@@ -57,6 +60,7 @@ struct DailyAyahWidgetView: View {
 
     var body: some View {
         content
+            .widgetURL(entry.url)
             .environment(\.locale, entry.isArabicUI ? Locale(identifier: "ar") : .current)
             .environment(\.layoutDirection, entry.isArabicUI ? .rightToLeft : .leftToRight)
     }

@@ -77,6 +77,7 @@ public struct AdhanNotificationScheduler: Sendable {
             case .athkar:
                 continue
             }
+            content.userInfo = ["open": "noor://prayer"]
             let components = Calendar.current.dateComponents(
                 [.year, .month, .day, .hour, .minute], from: item.fireDate)
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)

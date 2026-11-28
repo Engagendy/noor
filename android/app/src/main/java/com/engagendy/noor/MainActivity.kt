@@ -58,7 +58,7 @@ enum class Tab(val titleRes: Int, val icon: Int) {
 /// activity recreates in the new language. Compose setup is unchanged.
 /// A screen requested by a notification tap. The serial makes every tap a
 /// NEW request, so tapping the same notification twice re-opens the screen.
-data class OpenRequest(val route: String, val serial: Int)
+data class OpenRequest(val route: String, val serial: Int, val link: DeepLink? = null)
 
 class MainActivity : AppCompatActivity() {
     /// The activity is built in the app's OWN language, read from the
@@ -84,6 +84,14 @@ class MainActivity : AppCompatActivity() {
     private var openSerial = 0
 
     private fun consumeOpenIntent(intent: Intent?) {
+        // `noor://` deep link (widget, notification, or another app).
+        if (intent?.action == Intent.ACTION_VIEW) {
+            val link = DeepLink.parse(intent.dataString)
+            // Consumed either way, so a recreate never replays it.
+            intent.data = null
+            if (link != null) openRequest = OpenRequest("link", ++openSerial, link)
+            return
+        }
         val route = intent?.getStringExtra(AdhanScheduler.EXTRA_OPEN) ?: return
         intent.removeExtra(AdhanScheduler.EXTRA_OPEN)
         openRequest = OpenRequest(route, ++openSerial)
@@ -225,6 +233,10 @@ fun NoorApp(openRequest: OpenRequest? = null) {
             AdhanScheduler.OPEN_PRAYER -> tab = Tab.PRAYER
         }
     }
+    // Deep-link destinations that live inside a tab's own state: the qibla
+    // screen and the tasbih counter. Serial-driven, cleared once consumed.
+    var qiblaSerial by rememberSaveable { mutableStateOf(0) }
+    var tasbihSerial by rememberSaveable { mutableStateOf(0) }
     // Standard bottom-nav convention: system back on a non-Today tab returns
     // to Today; on Today (nothing open) the default behavior exits the app.
     // Screen-level BackHandlers compose later (LIFO) and win while open.
@@ -276,6 +288,35 @@ fun NoorApp(openRequest: OpenRequest? = null) {
     // (Separate from the athkar effect above: openResume is declared here.)
     LaunchedEffect(openRequest) {
         if (openRequest?.route == AdhanScheduler.OPEN_READING) openResume()
+    }
+    // `noor://` deep link: validate the ayah against the bundled surah table
+    // (off the main thread), then route to the tab + destination.
+    LaunchedEffect(openRequest) {
+        val link = openRequest?.link ?: return@LaunchedEffect
+        val valid = if (link is DeepLink.QuranSurah && link.ayah != null) {
+            val count = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                QuranDb.get(context).surahs().firstOrNull { it.id == link.surah }?.ayahCount
+            }
+            link.takeIf { count != null && link.ayah <= count }
+        } else link
+        when (valid) {
+            null -> {}
+            DeepLink.Today -> tab = Tab.TODAY
+            is DeepLink.QuranSurah -> {
+                mushafPage = 0; quranSurah = valid.surah; quranAyah = valid.ayah ?: 0
+                quranRequest++; tab = Tab.QURAN
+            }
+            is DeepLink.QuranPage -> {
+                quranSurah = 0; quranAyah = 0; mushafPage = valid.page
+                quranRequest++; tab = Tab.QURAN
+            }
+            DeepLink.QuranContinue -> openResume()
+            DeepLink.Prayer -> tab = Tab.PRAYER
+            DeepLink.Qibla -> { qiblaSerial = openRequest.serial; tab = Tab.PRAYER }
+            DeepLink.Athkar -> tab = Tab.ATHKAR
+            DeepLink.Tasbih -> { tasbihSerial = openRequest.serial; tab = Tab.ATHKAR }
+            DeepLink.Hadith, DeepLink.HadithDaily -> tab = Tab.HADITH
+        }
     }
     // Immersive reading (iOS: the reader's tab bar follows its chrome): the
     // reader owns the whole page, and the bar comes and goes with the top
@@ -382,11 +423,14 @@ fun NoorApp(openRequest: OpenRequest? = null) {
                                      requestSerial = quranRequest,
                                      onMushafClosed = { mushafPage = 0 },
                                      onSurahClosed = { quranSurah = 0; quranAyah = 0 })
-            Tab.PRAYER -> PrayerScreen(modifier)
+            Tab.PRAYER -> PrayerScreen(modifier, openQibla = qiblaSerial != 0,
+                                       onQiblaConsumed = { qiblaSerial = 0 })
             Tab.HADITH -> HadithScreen(modifier)
             Tab.ATHKAR -> AthkarScreen(modifier, openCategoryTitle = athkarCategory,
                                        openSerial = athkarSerial,
-                                       onOpenConsumed = { athkarCategory = null; athkarSerial = 0 })
+                                       onOpenConsumed = { athkarCategory = null; athkarSerial = 0 },
+                                       openTasbih = tasbihSerial != 0,
+                                       onTasbihConsumed = { tasbihSerial = 0 })
         }
         }
     }

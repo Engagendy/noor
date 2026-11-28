@@ -50,6 +50,9 @@ struct MainTabView: View {
     @State private var quranOpenTarget: ReaderTarget?
     /// Athkar category to push after a reminder tap (exact json title).
     @State private var athkarOpenCategory: String?
+    /// Push the tasbih / the qibla compass (deep links).
+    @State private var athkarOpenTasbih = false
+    @State private var showQibla = false
     @State private var translations = TranslationStore(
         edition: TranslationStore.selectedEdition(interfaceLanguage: NoorLanguage.current.rawValue))
     /// Observed (with `appLanguage` below) so `resolvedEdition` is
@@ -200,13 +203,14 @@ struct MainTabView: View {
                             .accessibilityLabel("Qibla")
                         }
                     }
+                    .navigationDestination(isPresented: $showQibla) { QiblaView() }
                     .safeAreaInset(edge: .bottom, spacing: 8) { globalPill }
             }
             .tabItem { Label("Prayer", systemImage: "clock") }
             .tag(Tab.prayer)
 
             NavigationStack {
-                AthkarView(openCategory: $athkarOpenCategory)
+                AthkarView(openCategory: $athkarOpenCategory, openTasbih: $athkarOpenTasbih)
                     .safeAreaInset(edge: .bottom, spacing: 8) { globalPill }
             }
                 .tabItem { Label("Athkar", systemImage: "sparkles") }
@@ -242,6 +246,10 @@ struct MainTabView: View {
     /// (delegate fires before this view exists) still lands on the target.
     private func openPendingPage() {
         let defaults = UserDefaults.standard
+        if let link = defaults.string(forKey: DeepLinkInbox.key) {
+            defaults.removeObject(forKey: DeepLinkInbox.key)
+            route(DeepLink.parse(link, ayahCount: ayahCount))
+        }
         if defaults.string(forKey: "pending.openRoute") == AthkarReminderScheduler.openRoute {
             defaults.removeObject(forKey: "pending.openRoute")
             tab = .athkar
@@ -256,6 +264,34 @@ struct MainTabView: View {
         defaults.set(0, forKey: "pending.openPage")
         tab = .quran
         quranOpenPage = page
+    }
+
+    private func ayahCount(_ surah: Int) -> Int? {
+        (try? database.allSurahs())?.first(where: { $0.id == surah })?.ayahCount
+    }
+
+    /// Sends a validated deep link to its tab and destination.
+    private func route(_ link: DeepLink?) {
+        guard let link else { return }
+        switch link {
+        case .today: tab = .today
+        case .quranSurah(let surah, let ayah):
+            tab = .quran
+            quranOpenTarget = ReaderTarget(surahId: surah, ayah: ayah)
+        case .quranPage(let page):
+            tab = .quran
+            quranOpenPage = page
+        case .quranContinue: openContinueReading()
+        case .prayer: tab = .prayer
+        case .qibla:
+            tab = .prayer
+            showQibla = true
+        case .athkar: tab = .athkar
+        case .tasbih:
+            tab = .athkar
+            athkarOpenTasbih = true
+        case .hadith, .hadithDaily: tab = .hadith
+        }
     }
 
     /// Player pill shown above the tab bar while recitation runs (the

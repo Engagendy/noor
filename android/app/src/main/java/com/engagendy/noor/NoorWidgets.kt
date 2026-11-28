@@ -20,7 +20,7 @@ import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
-import androidx.glance.action.actionStartActivity
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
@@ -215,7 +215,7 @@ class NextPrayerWidget : GlanceAppWidget() {
                     GlanceModifier
                         .fillMaxSize()
                         .cornerRadius(22.dp)
-                        .clickable(actionStartActivity<MainActivity>())
+                        .clickable(actionStartActivity(DeepLink.intent(context, "noor://prayer")))
                 ) {
                     Image(
                         provider = ImageProvider(background),
@@ -382,7 +382,12 @@ class NextPrayerWidgetReceiver : GlanceAppWidgetReceiver() {
 
 // MARK: — Daily ayah
 
-private data class DailyAyahData(val bitmap: Bitmap?, val reference: String)
+private data class DailyAyahData(
+    val bitmap: Bitmap?,
+    val reference: String,
+    /// Deep link to this exact ayah (the reader opens at it).
+    val url: String = "noor://today",
+)
 
 /// Same deterministic pick as the Today card and iOS DailyAyahWidget:
 /// (dayOfYear·271 + year) mod verse count — text only from the verified DB.
@@ -395,7 +400,8 @@ private fun computeDailyAyah(context: Context, widthPx: Int): DailyAyahData {
         else db.surahs().firstOrNull { it.id == verse.surahId }?.nameTransliterated ?: surahName
     return DailyAyahData(
         bitmap = renderQuranBitmap(context, verse.text, widthPx),
-        reference = "$name ${verse.surahId.localizedDigits()}:${verse.ayah.localizedDigits()}")
+        reference = "$name ${verse.surahId.localizedDigits()}:${verse.ayah.localizedDigits()}",
+        url = DeepLink.quranUrl(verse.surahId, verse.ayah))
 }
 
 /// Glance can't use custom fonts, so the ayah renders to a bitmap with the
@@ -438,7 +444,7 @@ class DailyAyahWidget : GlanceAppWidget() {
                         // like the border of a printed mushaf page (iOS).
                         .background(ImageProvider(R.drawable.widget_paper_frame))
                         .cornerRadius(18.dp)
-                        .clickable(actionStartActivity<MainActivity>())
+                        .clickable(actionStartActivity(DeepLink.intent(context, data.url)))
                         .padding(16.dp)
                 ) {
                     Text(

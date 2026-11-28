@@ -373,6 +373,7 @@ struct NextPrayerWidgetView: View {
 
     var body: some View {
         content
+            .widgetURL(URL(string: "noor://prayer"))
             // Times, digits, and timers follow the app language too.
             .environment(\.locale, entry.isArabic ? Locale(identifier: "ar") : .current)
     }
