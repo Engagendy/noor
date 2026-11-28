@@ -137,6 +137,38 @@ final class PrayerLogReminderTests: XCTestCase {
         XCTAssertEqual(loose.count, 64 - 8 - 14)
     }
 
+    /// While the setting is on the adhan plan gives up a reserve so reminders
+    /// are guaranteed days of their own: three days normally, two when the
+    /// reading reminder is on too, and never at the cost of the adhan floor.
+    func testReserveGuaranteesReminderDaysWithoutStarvingAdhan() throws {
+        let suite = "PrayerLogReminderTests.reserve"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.removePersistentDomain(forName: suite)
+        XCTAssertEqual(PrayerLogReminder.reservedSlots(defaults: defaults), 0)
+        defaults.set(true, forKey: PrayerLogReminder.enabledKey)
+        XCTAssertEqual(PrayerLogReminder.reservedSlots(defaults: defaults), 15)
+        defaults.set(true, forKey: ReadingReminderScheduler.enabledKey)
+        XCTAssertEqual(PrayerLogReminder.reservedSlots(defaults: defaults), 10)
+
+        // Heaviest configuration with the reserve applied to the adhan limit.
+        let now = Date()
+        let reserve = 10, fasting = FastingReminderScheduler.maxPending
+        let reading = ReadingReminderScheduler.maxPending
+        let baseLimit = AdhanNotificationPlanner.pendingRequestCap - fasting - reading - reserve
+        XCTAssertGreaterThanOrEqual(baseLimit, PrayerLogReminder.adhanFloor)
+        let base = AdhanNotificationPlanner.planAll(
+            location: cairo, method: .egyptian, madhab: .shafi, adhanPrayers: allFive.union([.sunrise]),
+            preAlertMinutes: 10, athkarMinutes: 15, from: now, limit: baseLimit)
+        let reminders = AdhanNotificationPlanner.planLogReminders(
+            location: cairo, method: .egyptian, madhab: .shafi, adhanPrayers: allFive.union([.sunrise]),
+            preAlertMinutes: 10, athkarMinutes: 15, log: PrayerLog(),
+            fastingReserved: fasting, readingReserved: reading, from: now, baseLimit: baseLimit)
+        XCTAssertGreaterThanOrEqual(reminders.count, reserve)
+        XCTAssertLessThanOrEqual(base.count + fasting + reading + reminders.count,
+                                 AdhanNotificationPlanner.pendingRequestCap)
+    }
+
     /// Spring-forward day in New York: the delay is wall-clock minutes of
     /// elapsed time, and every day still gets its five reminders.
     func testDSTDayKeepsTheDelayAndFiveReminders() {

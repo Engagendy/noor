@@ -44,6 +44,8 @@ public enum AdhanNotificationPlanner {
     public static var defaultLimit: Int {
         pendingRequestCap - FastingReminderScheduler.maxPending
             - ReadingReminderScheduler.reservedSlots()
+            // …and, while "Did you pray?" reminders are on, their reserve.
+            - PrayerLogReminder.reservedSlots()
     }
 
     /// Arabic prayer names for notification copy (String(localized:)

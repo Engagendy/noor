@@ -22,6 +22,22 @@ public enum PrayerLogReminder {
     public static let minutesBeforeNextPrayer = 10
 
     public static let idPrefix = "logremind-"
+
+    /// Slots the reminders are GUARANTEED out of iOS's 64 pending requests
+    /// while the setting is on: three days (15), so they keep firing when the
+    /// app is not opened daily. The adhan/pre-alert/athkar plan gives these
+    /// up (`AdhanNotificationPlanner.defaultLimit`) and refills on every app
+    /// open. The reserve shrinks (never below one day) rather than push the
+    /// adhan plan under `adhanFloor`, which is two full days of the heaviest
+    /// configuration (5 adhans + sunrise + 5 pre-alerts + 5 athkar = 16/day).
+    public static let reservedDays = 3
+    public static let adhanFloor = 32
+    public static func reservedSlots(defaults: UserDefaults = .standard) -> Int {
+        guard defaults.bool(forKey: enabledKey) else { return 0 }
+        let room = AdhanNotificationPlanner.pendingRequestCap - FastingReminderScheduler.maxPending
+            - ReadingReminderScheduler.reservedSlots(defaults: defaults) - adhanFloor
+        return min(reservedDays * 5, max(5, room))
+    }
     public static let categoryIdentifier = "noor.prayerlog.reminder"
     public static let prayedActionIdentifier = "noor.prayerlog.prayed"
     public static let notYetActionIdentifier = "noor.prayerlog.notyet"
@@ -102,8 +118,10 @@ extension AdhanNotificationPlanner {
     /// pending requests AFTER the adhan/pre-alert/athkar plan (which this
     /// never alters: it recomputes it only to count it), fasting's 8 while
     /// fasting reminders are on, and the reading reminder's reserved slots.
-    /// Reminders are therefore the first thing to lose days when the budget
-    /// is tight. Prayers already marked (prayed or missed) get none.
+    /// While the setting is on, `defaultLimit` already holds back
+    /// `PrayerLogReminder.reservedSlots()` from that plan, so reminders get
+    /// at least that many slots; beyond the reserve they only use what is
+    /// free. Prayers already marked (prayed or missed) get none.
     ///
     /// The window starts yesterday so Isha of last night, whose reminder
     /// falls after midnight, is still planned.
