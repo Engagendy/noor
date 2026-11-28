@@ -26,8 +26,7 @@ import kotlin.math.floor
 ///
 /// Sections (see the iOS file for the full shapes): prayerLog, bookmarks,
 /// resume {reader, audio, hadith, matn}, khatmah, athkarFavorites,
-/// hadithBookmarks. Android has no hadith-bookmark feature, so it neither
-/// writes nor applies that section (the count is still shown in the summary).
+/// hadithBookmarks (an array of "bukhari:123" keys, see HadithBookmarks).
 
 class BackupException(val kind: Kind, val part: String = "") : Exception(kind.name + part) {
     enum class Kind { TOO_LARGE, NOT_JSON, WRONG_FORMAT, UNSUPPORTED_VERSION, MALFORMED }
@@ -222,7 +221,9 @@ class BackupFile(
                 hadithBookmarks = list("hadithBookmarks")?.let {
                     rules.keys(it, skipped) { k ->
                         val colon = k.indexOf(':')
-                        colon > 0 && HadithCollection.entries.any { c -> c.key == k.substring(0, colon) } &&
+                        // The Sahih packs plus the bundled Forty ("nawawi:7", "qudsi:3").
+                        colon > 0 && (HadithCollection.entries.any { c -> c.key == k.substring(0, colon) } ||
+                            k.substring(0, colon) in setOf("nawawi", "qudsi")) &&
                             colon < k.length - 1
                     }
                 },
@@ -577,7 +578,7 @@ data class BackupSummary(
 ) {
     /// Nothing the file carries can be restored on this platform.
     val isEmpty: Boolean get() = bookmarks == 0 && folders == 0 && loggedDays == 0 && qadaOwed == 0 &&
-        !hasResume && !hasKhatmah && athkarFavorites == 0 && hifzAyat == 0
+        !hasResume && !hasKhatmah && athkarFavorites == 0 && hadithBookmarks == 0 && hifzAyat == 0
 
     companion object {
         fun of(file: BackupFile): BackupSummary {
@@ -688,6 +689,7 @@ object BackupApplier {
                 resume = resume.takeIf { !it.isEmpty },
                 khatmah = localKhatmah(context),
                 athkarFavorites = AthkarFavorites.keys.sorted(),
+                hadithBookmarks = HadithBookmarks.keys.sorted(),
                 hifz = HifzStore.state.takeIf { HifzStore.geometry != null && !it.isEmpty }))
     }
 
@@ -710,12 +712,14 @@ object BackupApplier {
         d.athkarFavorites?.let {
             AthkarFavorites.setAll(context, if (replace) it.toSet() else AthkarFavorites.keys + it)
         }
+        d.hadithBookmarks?.let {
+            HadithBookmarks.setAll(context, if (replace) it.toSet() else HadithBookmarks.keys + it)
+        }
         d.hifz?.let { imported ->
             HifzStore.geometry?.let { geo ->
                 HifzStore.replace(context,
                     if (replace) imported else BackupMerge.hifz(HifzStore.state, imported, geo))
             }
         }
-        // hadithBookmarks: Android has no hadith-bookmark feature; ignored.
     }
 }

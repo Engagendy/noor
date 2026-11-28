@@ -297,6 +297,23 @@ object HadithLibrary {
             LibraryHadith(c.getString(0), c.getString(1), c.getString(2), book)
         }
 
+    /// A hadith by its number within one pack, with its book's titles —
+    /// the bookmarks list resolves saved keys through this (iOS `lookup`).
+    data class Lookup(val hadith: LibraryHadith, val bookAr: String, val bookEn: String)
+
+    fun lookup(context: Context, collection: HadithCollection, number: String): Lookup? =
+        query(
+            context, collection,
+            """
+            SELECT h.num, h.ar, h.en, h.book, b.ar, b.en FROM hadith h
+            JOIN books b ON b.idx = h.book WHERE h.num = ? LIMIT 1
+            """.trimIndent(),
+            arrayOf(number)
+        ) { c ->
+            Lookup(LibraryHadith(c.getString(0), c.getString(1), c.getString(2), c.getInt(3)),
+                   c.getString(4), c.getString(5))
+        }.firstOrNull()
+
     /// Deterministic daily pick from the downloaded collections — same
     /// algorithm as the iOS dailySahih (day mod collections, day·37 mod count).
     fun daily(context: Context, dayOfYear: Int): Pair<LibraryHadith, HadithCollection>? {

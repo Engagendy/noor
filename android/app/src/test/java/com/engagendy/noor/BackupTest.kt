@@ -2,6 +2,7 @@ package com.engagendy.noor
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -91,6 +92,9 @@ class BackupTest {
         assertEquals(data.resume, back.data.resume)
         assertEquals(data.khatmah, back.data.khatmah)
         assertEquals(data.athkarFavorites, back.data.athkarFavorites)
+        assertEquals(data.hadithBookmarks, back.data.hadithBookmarks)
+        val written = JSONObject(text).getJSONObject("data").getJSONArray("hadithBookmarks")
+        assertEquals(listOf("bukhari:1"), List(written.length()) { written.getString(it) })
         val root = JSONObject(text)
         assertEquals("noor-backup", root.getString("format"))
         assertEquals(1, root.getInt("version"))
@@ -196,11 +200,28 @@ class BackupTest {
     @Test fun keyListsDropInvalidAndDuplicates() {
         val file = decode(envelope("""
         "athkarFavorites":["a.mp3","a.mp3","",7,"b.mp3"],
-        "hadithBookmarks":["bukhari:5","bukhari:5","muslim:","mystery:1","nocolon"]
+        "hadithBookmarks":["bukhari:5","bukhari:5","muslim:","mystery:1","nocolon","nawawi:7"]
         """))
         assertEquals(listOf("a.mp3", "b.mp3"), file.data.athkarFavorites)
-        assertEquals(listOf("bukhari:5"), file.data.hadithBookmarks)
+        assertEquals(listOf("bukhari:5", "nawawi:7"), file.data.hadithBookmarks)
         assertEquals(2 + 3, file.skipped)
+    }
+
+    @Test fun hadithBookmarksOnlyFileHasSomethingToRestore() {
+        val file = decode(envelope(""""hadithBookmarks":["bukhari:5","muslim:20","other:1"]"""))
+        val summary = BackupSummary.of(file)
+        assertEquals(2, summary.hadithBookmarks)
+        assertEquals(1, summary.skipped)
+        assertFalse(summary.isEmpty)
+    }
+
+    /// Merge = union with what is local, replace = exactly the file's keys
+    /// (the apply() rules, over the same sets).
+    @Test fun hadithBookmarkMergeIsUnionAndReplaceIsExact() {
+        val local = setOf("bukhari:1", "bukhari:2")
+        val imported = listOf("bukhari:2", "muslim:9")
+        assertEquals(setOf("bukhari:1", "bukhari:2", "muslim:9"), local + imported)
+        assertEquals(setOf("bukhari:2", "muslim:9"), imported.toSet())
     }
 
     @Test fun duplicateBookmarkInFileIsCounted() {

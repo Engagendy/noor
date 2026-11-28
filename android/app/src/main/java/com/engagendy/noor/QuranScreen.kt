@@ -171,7 +171,10 @@ fun QuranScreen(
     var learnLine by rememberSaveable { mutableStateOf(0) }
     var learnSurah by rememberSaveable { mutableStateOf(0) }
     var learnAyah by rememberSaveable { mutableStateOf(0) }
-    var handledLearn by rememberSaveable { mutableStateOf(learnSerial) }
+    // Starts at 0, NOT at the current serial: when the request arrives while
+    // this tab has never been composed (cold start, or a tap on Today before
+    // the Quran tab was ever opened) the first composition must honour it.
+    var handledLearn by rememberSaveable { mutableStateOf(0) }
     if (handledLearn != learnSerial) {
         handledLearn = learnSerial
         if (learnStart != null) {
@@ -183,7 +186,7 @@ fun QuranScreen(
     }
     // The hifz tracker (memorization): same handled-serial pattern.
     var showHifz by rememberSaveable { mutableStateOf(false) }
-    var handledHifz by rememberSaveable { mutableStateOf(hifzSerial) }
+    var handledHifz by rememberSaveable { mutableStateOf(0) }
     if (handledHifz != hifzSerial) {
         handledHifz = hifzSerial
         showHifz = true

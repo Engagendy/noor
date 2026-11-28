@@ -38,6 +38,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -50,7 +53,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /// One page of the detail pager, whatever the hadith's source.
-private data class HadithPage(val arabic: String, val reference: String, val number: String? = null)
+/// `key` is its bookmark key ("bukhari:123"); null (a universal-search open,
+/// which carries only text) shows no bookmark toggle.
+private data class HadithPage(
+    val arabic: String, val reference: String, val number: String? = null,
+    val key: String? = null,
+)
 
 /// What the detail screen shows: the tapped hadith plus its neighbours,
 /// swipeable like iOS's TabView page style (HadithDetailView.swift).
@@ -60,8 +68,8 @@ private data class HadithDetail(
     val pages: List<HadithPage>, val initialIndex: Int,
     val collection: HadithCollection? = null, val book: Int = 0,
 ) {
-    constructor(arabic: String, reference: String) :
-        this(listOf(HadithPage(arabic, reference)), 0)
+    constructor(arabic: String, reference: String, key: String? = null) :
+        this(listOf(HadithPage(arabic, reference, key = key)), 0)
 }
 
 /// Forty-collection title: Arabic from the bundled data, English forms
@@ -103,6 +111,7 @@ fun HadithScreen(
     var openSahih by rememberSaveable { mutableStateOf<HadithCollection?>(null) }
     var openBook by rememberSaveable(saver = bookStateSaver) { mutableStateOf<HadithBook?>(null) }
     var detail by rememberSaveable(saver = detailStateSaver) { mutableStateOf<HadithDetail?>(null) }
+    var openBookmarks by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         // Big files parse off the main thread. Pack states live in
@@ -155,13 +164,15 @@ fun HadithScreen(
     // System back pops one level of the drill-down, mirroring each header's
     // back button: detail → book → collection books → collections root.
     androidx.activity.compose.BackHandler(
-        enabled = detail != null || openBook != null || openSahih != null || openForty != null
+        enabled = detail != null || openBook != null || openSahih != null || openForty != null ||
+            openBookmarks
     ) {
         when {
             detail != null -> detail = null
             openBook != null -> openBook = null
             openSahih != null -> openSahih = null
-            else -> openForty = null
+            openForty != null -> openForty = null
+            else -> openBookmarks = false
         }
     }
 
@@ -172,6 +183,11 @@ fun HadithScreen(
     }
     val sahih = openSahih
     val book = openBook
+    if (openBookmarks && sahih == null && openForty == null) {
+        HadithBookmarksScreen(forty, onBack = { openBookmarks = false },
+                              openDetail = { detail = it }, modifier = modifier)
+        return
+    }
     if (sahih != null && book != null) {
         BookHadithsScreen(sahih, book, onBack = { openBook = null },
                           openDetail = { detail = it }, modifier = modifier)
@@ -218,7 +234,8 @@ fun HadithScreen(
                         .clickable {
                             detail = HadithDetail(
                                 hit.hadith.arabic,
-                                "${hit.collection.localizedName} · ${hit.hadith.number} · ${hit.bookTitle}")
+                                "${hit.collection.localizedName} · ${hit.hadith.number} · ${hit.bookTitle}",
+                                HadithBookmarks.key(hit.collection.key, hit.hadith.number))
                         }
                         .padding(horizontal = 20.dp, vertical = 10.dp)
                 ) {
@@ -232,6 +249,27 @@ fun HadithScreen(
                 HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
             }
         } else {
+            if (HadithBookmarks.keys.isNotEmpty()) {
+                item {
+                    val count = HadithBookmarks.keys.size.localizedDigits()
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clickable { openBookmarks = true }
+                            .padding(horizontal = 20.dp, vertical = 10.dp)
+                    ) {
+                        Icon(painterResource(R.drawable.ic_bookmark_fill), contentDescription = null,
+                             tint = NoorColor.accentGold, modifier = Modifier.size(20.dp))
+                        Text(stringResource(R.string.hb_title), fontSize = 16.sp,
+                             fontWeight = FontWeight.SemiBold, color = NoorColor.inkPrimary,
+                             modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
+                        Text(count, fontSize = 12.sp, color = NoorColor.inkSecondary)
+                    }
+                    HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
+                }
+            }
             item { HadithSectionHeader(stringResource(R.string.g2_sahihain)) }
             items(HadithCollection.entries) { collection ->
                 val state = HadithLibrary.packStates[collection] ?: PackState.NOT_DOWNLOADED
@@ -399,7 +437,8 @@ private fun FortyListScreen(items: List<BundledHadith>, onBack: () -> Unit,
                                         it.arabic,
                                         fortyTitle(context, it.collection, it.collectionArabic) +
                                             " · " + context.getString(
-                                                R.string.g2_hadith_n, it.number.localizedDigits()))
+                                                R.string.g2_hadith_n, it.number.localizedDigits()),
+                                        key = HadithBookmarks.key(it.collection, it.number.toString()))
                                 },
                                 initialIndex = items.indexOf(hadith).coerceAtLeast(0)))
                         }
@@ -463,7 +502,8 @@ private fun SahihBooksScreen(collection: HadithCollection, onBack: () -> Unit,
 private fun bookDetail(collection: HadithCollection, book: HadithBook,
                        list: List<LibraryHadith>, at: Int) = HadithDetail(
     pages = list.map {
-        HadithPage(it.arabic, "${collection.localizedName} · ${it.number} · ${book.arabicTitle}", it.number)
+        HadithPage(it.arabic, "${collection.localizedName} · ${it.number} · ${book.arabicTitle}", it.number,
+                   HadithBookmarks.key(collection.key, it.number))
     },
     initialIndex = at.coerceAtLeast(0), collection = collection, book = book.index)
 
@@ -562,6 +602,7 @@ private fun HadithDetailScreen(detail: HadithDetail, onBack: () -> Unit,
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.g2_share), color = NoorColor.accentPrimary, fontWeight = FontWeight.SemiBold,
                  modifier = Modifier
                      .clickable {
@@ -575,6 +616,27 @@ private fun HadithDetailScreen(detail: HadithDetail, onBack: () -> Unit,
                          }
                      }
                      .padding(8.dp))
+            // The page in view, like iOS's toolbar toggle (gold, filled when saved).
+            val pageKey = detail.pages.getOrNull(pagerState.currentPage)?.key
+            if (pageKey != null) {
+                val saved = pageKey in HadithBookmarks.keys
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickable { HadithBookmarks.toggle(context, pageKey) }
+                        .semantics {
+                            contentDescription = context.getString(R.string.hb_bookmark)
+                            selected = saved
+                        }
+                ) {
+                    Icon(painterResource(if (saved) R.drawable.ic_bookmark_fill else R.drawable.ic_bookmark),
+                         contentDescription = null, tint = NoorColor.accentGold,
+                         modifier = Modifier.size(22.dp))
+                }
+            }
+            }
             Text(stringResource(R.string.g2_back), color = NoorColor.accentPrimary, fontWeight = FontWeight.SemiBold,
                  modifier = Modifier.clickable(onClick = onBack).padding(8.dp))
         }
@@ -595,6 +657,97 @@ private fun HadithDetailScreen(detail: HadithDetail, onBack: () -> Unit,
                 Text(page.reference, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                      color = NoorColor.accentGold, style = arabicText(),
                      modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 24.dp))
+            }
+        }
+    }
+}
+
+/// All bookmarked hadiths (iOS HadithBookmarksView): the Forty (bundled) and
+/// any downloaded Sahih, sorted by key. A key whose pack is not downloaded
+/// is skipped, exactly as on iOS. Rows open the single hadith; the trailing
+/// button removes it.
+@Composable
+private fun HadithBookmarksScreen(forty: List<BundledHadith>, onBack: () -> Unit,
+                                  openDetail: (HadithDetail) -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    class Entry(val key: String, val title: String, val arabic: String, val detail: HadithDetail)
+    var resolved by remember { mutableStateOf<List<Entry>?>(null) }
+    LaunchedEffect(Unit) {
+        val snapshot = HadithBookmarks.keys.sorted()
+        resolved = withContext(Dispatchers.IO) {
+            val arabicUI = isArabicLocale()
+            buildList {
+                for (key in snapshot) {
+                    val colon = key.indexOf(':')
+                    if (colon <= 0) continue
+                    val source = key.substring(0, colon)
+                    val number = key.substring(colon + 1)
+                    val pack = HadithCollection.entries.firstOrNull { it.key == source }
+                    if (pack != null) {
+                        if (!HadithLibrary.isDownloaded(context, pack)) continue
+                        val found = HadithLibrary.lookup(context, pack, number) ?: continue
+                        val bookTitle = if (arabicUI) found.bookAr else found.bookEn
+                        add(Entry(key,
+                            "${pack.localizedName} · $bookTitle · $number", found.hadith.arabic,
+                            HadithDetail(found.hadith.arabic,
+                                "${pack.localizedName} · $number · $bookTitle", key)))
+                    } else {
+                        val item = forty.firstOrNull { it.collection == source && it.number.toString() == number }
+                            ?: continue
+                        val name = fortyTitle(context, item.collection, item.collectionArabic)
+                        add(Entry(key, "$name · $number", item.arabic,
+                            HadithDetail(item.arabic,
+                                name + " · " + context.getString(
+                                    R.string.g2_hadith_n, item.number.localizedDigits()), key)))
+                    }
+                }
+            }
+        }
+    }
+    Column(modifier.fillMaxSize()) {
+        HadithHeaderBar(stringResource(R.string.hb_title), onBack)
+        val list = resolved
+        if (list == null) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = NoorColor.accentPrimary, strokeWidth = 2.dp,
+                                          modifier = Modifier.size(28.dp))
+            }
+            return@Column
+        }
+        // Removed rows vanish at once (the live key set filters the snapshot).
+        val shown = list.filter { it.key in HadithBookmarks.keys }
+        if (shown.isEmpty()) {
+            Text(stringResource(R.string.hb_none), fontSize = 14.sp, color = NoorColor.inkSecondary,
+                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp))
+        }
+        LazyColumn(Modifier.fillMaxSize()) {
+            items(shown, key = { it.key }) { entry ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .clickable { openDetail(entry.detail) }
+                            .padding(start = 20.dp, top = 10.dp, bottom = 10.dp)
+                    ) {
+                        Text(entry.arabic, fontSize = 15.sp, maxLines = 2,
+                             color = NoorColor.inkPrimary, style = arabicText(),
+                             modifier = Modifier.fillMaxWidth())
+                        Text(entry.title, fontSize = 12.sp, color = NoorColor.accentGold,
+                             modifier = Modifier.padding(top = 3.dp))
+                    }
+                    val remove = stringResource(R.string.hb_remove)
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .clickable { HadithBookmarks.toggle(context, entry.key) }
+                    ) {
+                        Icon(painterResource(R.drawable.ic_bookmark_fill), contentDescription = remove,
+                             tint = NoorColor.accentGold, modifier = Modifier.size(20.dp))
+                    }
+                }
+                HorizontalDivider(color = NoorColor.inkPrimary.copy(alpha = 0.06f))
             }
         }
     }

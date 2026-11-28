@@ -223,10 +223,10 @@ final class BackupTests: XCTestCase {
     func testKeyListsDropInvalidAndDuplicates() throws {
         let file = try decode(envelope(#"""
         "athkarFavorites":["a.mp3","a.mp3","",7,"b.mp3"],
-        "hadithBookmarks":["bukhari:5","bukhari:5","muslim:","mystery:1","nocolon"]
+        "hadithBookmarks":["bukhari:5","bukhari:5","muslim:","mystery:1","nocolon","nawawi:7"]
         """#))
         XCTAssertEqual(file.data.athkarFavorites, ["a.mp3", "b.mp3"])
-        XCTAssertEqual(file.data.hadithBookmarks, ["bukhari:5"])
+        XCTAssertEqual(file.data.hadithBookmarks, ["bukhari:5", "nawawi:7"])
         XCTAssertEqual(file.skipped, 2 + 3)
     }
 

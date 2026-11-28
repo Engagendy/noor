@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hadith bookmarks. Same wording as the iOS catalog (title: iOS hard-codes
+     ar/en; other languages reuse its "Bookmarks"). -->
+<resources>
+    <string name="hb_title">বুকমার্ক</string>
+    <string name="hb_bookmark">বুকমার্ক</string>
+    <string name="hb_remove">বুকমার্ক সরান</string>
+    <string name="hb_none">কোনো মিলে যাওয়া বুকমার্ক নেই</string>
+</resources>

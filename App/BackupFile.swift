@@ -217,7 +217,9 @@ extension BackupFile {
             out.hadithBookmarks = rules.keys(list, skipped: &skipped) { key in
                 guard let colon = key.firstIndex(of: ":") else { return false }
                 let collection = String(key[..<colon])
-                return HadithCollectionID(rawValue: collection) != nil
+                // The Sahih packs plus the bundled Forty ("nawawi:7", "qudsi:3").
+                return (HadithCollectionID(rawValue: collection) != nil
+                        || ["nawawi", "qudsi"].contains(collection))
                     && !key[key.index(after: colon)...].isEmpty
             }
         }

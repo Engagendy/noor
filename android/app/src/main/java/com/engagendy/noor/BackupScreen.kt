@@ -321,6 +321,7 @@ private fun SummaryCard(s: BackupSummary) {
         if (s.loggedDays > 0) line(stringResource(R.string.backup_days), s.loggedDays.localizedDigits())
         if (s.qadaOwed > 0) line(stringResource(R.string.backup_qada), s.qadaOwed.localizedDigits())
         if (s.athkarFavorites > 0) line(stringResource(R.string.backup_athkar), s.athkarFavorites.localizedDigits())
+        if (s.hadithBookmarks > 0) line(stringResource(R.string.backup_hadith), s.hadithBookmarks.localizedDigits())
         if (s.hifzAyat > 0) line(stringResource(R.string.backup_hifz_ayat), s.hifzAyat.localizedDigits())
         if (s.hasResume) line(stringResource(R.string.backup_positions))
         if (s.hasKhatmah) line(stringResource(R.string.backup_khatmah))

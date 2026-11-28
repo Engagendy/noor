@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hadith bookmarks. Same wording as the iOS catalog (title: iOS hard-codes
+     ar/en; other languages reuse its "Bookmarks"). -->
+<resources>
+    <string name="hb_title">Penanda buku</string>
+    <string name="hb_bookmark">Penanda buku</string>
+    <string name="hb_remove">Buang penanda</string>
+    <string name="hb_none">Tiada penanda sepadan</string>
+</resources>

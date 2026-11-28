@@ -135,6 +135,7 @@ class MainActivity : AppCompatActivity() {
         // kids mode, so only a fresh launch may ask "Who is reading?".
         KidsStore.load(this, freshLaunch = savedInstanceState == null)
         AthkarFavorites.load(this)
+        HadithBookmarks.load(this)
         PrayerLogStore.load(this)
         // Hifz tracker: reads the Quran DB for page/juz geometry, so off-main.
         Thread { HifzStore.load(applicationContext) }.start()
