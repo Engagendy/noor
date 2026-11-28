@@ -73,6 +73,18 @@ android {
     buildFeatures { compose = true }
 }
 
+// Static launcher shortcuts hard-code targetPackage in res/xml/shortcuts.xml;
+// feed it the variant's real applicationId (debug is `.debug`, releaseTest
+// `.reltest`) through a generated string resource.
+androidComponents {
+    onVariants { variant ->
+        variant.resValues.put(
+            variant.makeResValueKey("string", "shortcut_target_package"),
+            com.android.build.api.variant.ResValue(variant.applicationId.get()),
+        )
+    }
+}
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)

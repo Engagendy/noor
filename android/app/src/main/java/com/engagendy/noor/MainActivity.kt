@@ -89,6 +89,10 @@ class MainActivity : AppCompatActivity() {
             val link = DeepLink.parse(intent.dataString)
             // Consumed either way, so a recreate never replays it.
             intent.data = null
+            // Launcher shortcuts tag their intent; lets the launcher rank them.
+            intent.getStringExtra("noor.shortcut")?.let {
+                androidx.core.content.pm.ShortcutManagerCompat.reportShortcutUsed(this, it)
+            }
             if (link != null) openRequest = OpenRequest("link", ++openSerial, link)
             return
         }

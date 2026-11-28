@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher shortcut labels. The other three reuse existing strings. -->
+<resources>
+    <string name="shortcut_continue_reading">Sambung membaca</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher shortcut icon: cream line glyph on the app's emerald disc. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+  <path android:pathData="M24,0a24,24 0 1,0 0,48a24,24 0 1,0 0,-48" android:fillColor="#FF13443B"/>
+  <group android:scaleX="1.25" android:scaleY="1.25" android:translateX="9" android:translateY="9">
+    <path android:pathData="M12,5c-2,-1.5 -5,-2 -8,-2v16c3,0 6,0.5 8,2c2,-1.5 5,-2 8,-2V3c-3,0 -6,0.5 -8,2zM12,5v16" android:strokeWidth="1.6" android:strokeColor="#FFF3EBDD" android:fillColor="#00000000" android:strokeLineJoin="round" android:strokeLineCap="round"/>
+  </group>
+</vector>

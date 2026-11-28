@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static launcher shortcuts (max 4, in this order). targetPackage comes from a
+     per-variant resValue (build.gradle.kts) so debug (.debug) and release both resolve. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="noor_continue"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_continue"
+        android:shortcutShortLabel="@string/shortcut_continue_reading"
+        android:shortcutLongLabel="@string/shortcut_continue_reading">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="noor://quran/continue"
+            android:targetClass="com.engagendy.noor.MainActivity"
+            android:targetPackage="@string/shortcut_target_package">
+            <extra android:name="noor.shortcut" android:value="noor_continue" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="noor_prayer"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_prayer"
+        android:shortcutShortLabel="@string/widget_next_prayer_label"
+        android:shortcutLongLabel="@string/widget_next_prayer_label">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="noor://prayer"
+            android:targetClass="com.engagendy.noor.MainActivity"
+            android:targetPackage="@string/shortcut_target_package">
+            <extra android:name="noor.shortcut" android:value="noor_prayer" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="noor_qibla"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_qibla"
+        android:shortcutShortLabel="@string/g1_qibla"
+        android:shortcutLongLabel="@string/g1_qibla">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="noor://qibla"
+            android:targetClass="com.engagendy.noor.MainActivity"
+            android:targetPackage="@string/shortcut_target_package">
+            <extra android:name="noor.shortcut" android:value="noor_qibla" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="noor_tasbih"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_tasbih"
+        android:shortcutShortLabel="@string/g2_tasbih"
+        android:shortcutLongLabel="@string/g2_tasbih">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="noor://athkar/tasbih"
+            android:targetClass="com.engagendy.noor.MainActivity"
+            android:targetPackage="@string/shortcut_target_package">
+            <extra android:name="noor.shortcut" android:value="noor_tasbih" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -52,6 +52,9 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="noor" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
         <!-- Persist + restore the per-app locale picked in Settings on
              pre-T devices (AppCompat autoStoreLocales). -->
@@ -67,6 +70,16 @@
             android:name=".NoorAudioService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <service
+            android:name=".NextPrayerTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_clock"
+            android:label="@string/widget_next_prayer_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <receiver android:name=".AdhanAlarmReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
