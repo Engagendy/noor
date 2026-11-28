@@ -537,6 +537,7 @@ struct SettingsView: View {
                 Text(verbatim: "Tajweed annotations: cpfair/quran-tajweed (CC BY 4.0)")
                 Text(verbatim: "Prayer times: adhan-swift (Batoul Apps)")
                 Text(verbatim: "Adhan sounds: Wikimedia Commons (CC BY 3.0 / CC BY-SA)")
+                Text(verbatim: "Similar ayat: Waqar144/Quran_Mutashabihat_Data (CC0), based on the work of Qari Idrees Al Asim (late)")
             } header: {
                 Text("About")
             } footer: {

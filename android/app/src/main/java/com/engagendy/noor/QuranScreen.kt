@@ -186,6 +186,15 @@ fun QuranScreen(
     }
     // The hifz tracker (memorization): same handled-serial pattern.
     var showHifz by rememberSaveable { mutableStateOf(false) }
+    // "Go to ayah" from the similar-ayat sheet (reader or hifz review): the
+    // existing open routing — close whatever is open, reopen at the ayah.
+    fun goToAyah(surahId: Int, ayah: Int) {
+        showHifz = false
+        if (openMushafAt > 0) { openMushafAt = 0; onMushafClosed() }
+        openAyah = ayah
+        openSurah = surahs.firstOrNull { it.id == surahId }
+        openSerial++
+    }
     var handledHifz by rememberSaveable { mutableStateOf(0) }
     if (handledHifz != hifzSerial) {
         handledHifz = hifzSerial
@@ -194,7 +203,7 @@ fun QuranScreen(
         openSurah = null; openMushafAt = 0
     }
     if (showHifz) {
-        HifzScreen(onBack = { showHifz = false }, modifier = modifier)
+        HifzScreen(onBack = { showHifz = false }, onGoToAyah = ::goToAyah, modifier = modifier)
         return
     }
     if (showLearn) {
@@ -239,6 +248,7 @@ fun QuranScreen(
         androidx.compose.runtime.key(requestSerial) {
             MushafScreen(
                 startPage = openMushafAt,
+                onOpenReference = ::goToAyah,
                 onBack = { openMushafAt = 0; onMushafClosed() },
                 onSwitchMode = ::leaveMushaf,
                 modifier = modifier)
@@ -260,9 +270,10 @@ fun QuranScreen(
                     else layout.firstPage(current.id)
                 }
             }
-            if (firstPage > 0) androidx.compose.runtime.key(requestSerial) {
+            if (firstPage > 0) androidx.compose.runtime.key(requestSerial, openSerial) {
                 MushafScreen(
                     startPage = firstPage,
+                    onOpenReference = ::goToAyah,
                     onBack = { openSurah = null; openAyah = 0; onSurahClosed() },
                     // Highlight the ayah arrived at, or the surah's first.
                     // ...except the reading marker's, whose line has its own wash.
@@ -993,6 +1004,7 @@ fun ReaderScreen(
     // Surah whose page should scroll back to the reading marker (0 = none).
     var markerJumpSurah by remember { mutableStateOf(0) }
     var tafsirTarget by remember { mutableStateOf<Pair<Surah, Verse>?>(null) }
+    var similarTarget by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     // The one word-meaning card (غريب القرآن) — a floating overlay over the
     // page, swapped by tapping another word, closed by swiping surahs.
     var wordCard by remember { mutableStateOf<WordCard?>(null) }
@@ -1115,7 +1127,15 @@ fun ReaderScreen(
             onDismiss = { actionTarget = null },
             markerHere = ReadingMarkers.current?.key == actionSurah.id * 1000 + actionVerse.ayah,
             onPlaceMarker = { ReadingMarkers.placeAt(context, scope, actionSurah.id, actionVerse.ayah) },
-            onRemoveMarker = { ReadingMarkers.set(context, null) })
+            onRemoveMarker = { ReadingMarkers.set(context, null) },
+            onSimilar = { similarTarget = actionSurah.id to actionVerse.ayah })
+    }
+    // Screen level: the actions sheet dismisses itself before firing.
+    similarTarget?.let { (similarSurah, similarAyah) ->
+        SimilarAyatSheet(
+            surahId = similarSurah, ayah = similarAyah,
+            onGoToAyah = onOpenReference,
+            onDismiss = { similarTarget = null })
     }
     ShareVideoProgressDialog(videoShare)
 

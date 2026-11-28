@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Similar ayat (mutashabihat). Same wording as the iOS catalog. -->
+<resources>
+    <string name="sim_row">آيات متشابهة (%1$s)</string>
+    <string name="sim_title">آيات متشابهة</string>
+    <string name="sim_this">هذه الآية</string>
+    <string name="sim_often">كثيرًا ما تُشتبه بـ</string>
+    <string name="sim_go">اذهب إلى الآية</string>
+    <string name="sim_next_ctx">الآية التالية (للسياق)</string>
+    <string name="sim_footer">آيات يكثر الخلط بينها جمعها الحفّاظ، وهي ليست قائمة كاملة.</string>
+    <string name="sim_credit">الآيات المتشابهة: Waqar144/Quran_Mutashabihat_Data (CC0)، استنادًا إلى عمل القارئ إدريس العاصم (رحمه الله).</string>
+    <string name="sim_row_hint">يعرض الآيات التي يكثر الخلط بينها وبين هذه الآية</string>
+</resources>

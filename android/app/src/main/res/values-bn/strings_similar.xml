@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Similar ayat (mutashabihat). Same wording as the iOS catalog. -->
+<resources>
+    <string name="sim_row">সদৃশ আয়াত (%1$s)</string>
+    <string name="sim_title">সদৃশ আয়াত</string>
+    <string name="sim_this">এই আয়াত</string>
+    <string name="sim_often">যার সাথে প্রায়ই গুলিয়ে ফেলা হয়</string>
+    <string name="sim_go">আয়াতে যান</string>
+    <string name="sim_next_ctx">পরবর্তী আয়াত (প্রসঙ্গ)</string>
+    <string name="sim_footer">হাফেজদের সংকলিত, প্রায়ই গুলিয়ে ফেলা আয়াত। এটি সম্পূর্ণ তালিকা নয়।</string>
+    <string name="sim_credit">সদৃশ আয়াত: Waqar144/Quran_Mutashabihat_Data (CC0), প্রয়াত কারী ইদ্রিস আল-আসিমের কাজের ভিত্তিতে।</string>
+    <string name="sim_row_hint">এই আয়াতের সাথে প্রায়ই গুলিয়ে ফেলা আয়াতগুলো দেখায়</string>
+</resources>

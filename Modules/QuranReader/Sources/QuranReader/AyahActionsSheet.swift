@@ -22,6 +22,9 @@ struct AyahActionsSheet: View {
     var markActions: BookmarkActions?
     /// Memorization tracker rows. Nil hides them.
     var hifz: HifzActions?
+    /// Opens the similar-ayat sheet. The row shows only for ayat that have
+    /// entries; the host presents the sheet after this one has dismissed.
+    var onSimilar: ((Verse) -> Void)?
 
     @State private var picked: Verse?
     @State private var showNote = false
@@ -187,6 +190,15 @@ struct AyahActionsSheet: View {
                                          onPick: { markActions.setFolder(verse.surahId, verse.ayah, $0) },
                                          onCreate: markActions.createFolder)
                         }
+                }
+                if let onSimilar,
+                   let count = SimilarAyat.shared?.count(surah: verse.surahId, ayah: verse.ayah),
+                   count > 0 {
+                    actionRow("Similar ayat (\(count))", icon: "square.on.square") {
+                        dismiss()
+                        onSimilar(verse)
+                    }
+                    .accessibilityHint(Text("Shows ayat commonly confused with this one"))
                 }
                 if let hifz {
                     let memorized = hifz.isMemorized(verse.surahId, verse.ayah)

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Similar ayat (mutashabihat). Same wording as the iOS catalog. -->
+<resources>
+    <string name="sim_row">ملتی جلتی آیات (%1$s)</string>
+    <string name="sim_title">ملتی جلتی آیات</string>
+    <string name="sim_this">یہ آیت</string>
+    <string name="sim_often">جن سے اکثر اشتباہ ہوتا ہے</string>
+    <string name="sim_go">آیت پر جائیں</string>
+    <string name="sim_next_ctx">اگلی آیت (سیاق)</string>
+    <string name="sim_footer">حفاظ کی جمع کی ہوئی وہ آیات جن میں اکثر اشتباہ ہوتا ہے۔ یہ مکمل فہرست نہیں ہے۔</string>
+    <string name="sim_credit">ملتی جلتی آیات: Waqar144/Quran_Mutashabihat_Data (CC0)، مرحوم قاری ادریس العاصم کے کام پر مبنی۔</string>
+    <string name="sim_row_hint">وہ آیات دکھاتا ہے جن میں اس آیت سے اکثر اشتباہ ہوتا ہے</string>
+</resources>

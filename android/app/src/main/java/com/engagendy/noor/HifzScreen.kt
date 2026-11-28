@@ -70,7 +70,8 @@ private const val DUE_LIMIT = 10
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HifzScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun HifzScreen(onBack: () -> Unit, modifier: Modifier = Modifier,
+               onGoToAyah: ((surahId: Int, ayah: Int) -> Unit)? = null) {
     val context = LocalContext.current
     var ready by remember { mutableStateOf(HifzStore.geometry != null) }
     LaunchedEffect(Unit) {
@@ -98,7 +99,7 @@ fun HifzScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
     if (reviewPage > 0) {
         HifzReviewScreen(page = reviewPage, surahs = surahs,
-                         onBack = { reviewPage = 0 }, modifier = modifier)
+                         onBack = { reviewPage = 0 }, onGoToAyah = onGoToAyah, modifier = modifier)
         return
     }
 
@@ -419,7 +420,8 @@ private fun PillButton(text: String, prominent: Boolean, modifier: Modifier, onC
 /// setting). While a card is covered no Quran text is composed at all, so
 /// nothing can leak through a blur, a large type size or TalkBack.
 @Composable
-fun HifzReviewScreen(page: Int, surahs: List<Surah>, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun HifzReviewScreen(page: Int, surahs: List<Surah>, onBack: () -> Unit, modifier: Modifier = Modifier,
+                     onGoToAyah: ((surahId: Int, ayah: Int) -> Unit)? = null) {
     val context = LocalContext.current
     val geo = HifzStore.geometry ?: return
     val verses by produceState<List<Verse>>(emptyList(), page) {
@@ -434,11 +436,16 @@ fun HifzReviewScreen(page: Int, surahs: List<Surah>, onBack: () -> Unit, modifie
         }
     }
     var revealed by remember { mutableStateOf(setOf<String>()) }
+    // Screen level (never inside a card), so it outlives a re-cover.
+    var similarFor by remember { mutableStateOf<Verse?>(null) }
     var finishing by remember { mutableStateOf(false) }
     val fontSize = remember {
         KhatmahPlan.prefs(context).getFloat("reader.fontSize", 26f).coerceIn(20f, 44f)
     }
     androidx.activity.compose.BackHandler(enabled = true, onBack = onBack)
+    similarFor?.let { v ->
+        SimilarAyatSheet(v.surahId, v.ayah, onGoToAyah = onGoToAyah, onDismiss = { similarFor = null })
+    }
 
     Column(modifier.fillMaxSize()) {
         Row(
@@ -464,7 +471,8 @@ fun HifzReviewScreen(page: Int, surahs: List<Surah>, onBack: () -> Unit, modifie
                 val id = "${verse.surahId}:${verse.ayah}"
                 val isRevealed = id in revealed
                 val surahName = surahs.firstOrNull { it.id == verse.surahId }?.displayName() ?: "${verse.surahId}"
-                ReviewCard(verse, surahName, isRevealed, fontSize) {
+                ReviewCard(verse, surahName, isRevealed, fontSize,
+                           onSimilar = { similarFor = verse }) {
                     revealed = if (isRevealed) revealed - id else revealed + id
                 }
             }
@@ -507,13 +515,21 @@ fun HifzReviewScreen(page: Int, surahs: List<Surah>, onBack: () -> Unit, modifie
 }
 
 @Composable
-private fun ReviewCard(verse: Verse, surahName: String, revealed: Boolean, fontSize: Float, onToggle: () -> Unit) {
+private fun ReviewCard(verse: Verse, surahName: String, revealed: Boolean, fontSize: Float,
+                       onSimilar: () -> Unit, onToggle: () -> Unit) {
     val shape = RoundedCornerShape(10.dp)
     val context = LocalContext.current
     if (revealed) {
         val ayahLabel = stringResource(R.string.g2_ayah_ref, surahName, verse.ayah.localizedDigits())
         // The reader's ayah-by-ayah rendering, unchanged: the whole stored
         // text plus the end-of-ayah marker.
+        val similarCount by produceState(SimilarAyat.loaded()?.count(verse.surahId, verse.ayah) ?: 0,
+                                         verse.surahId, verse.ayah) {
+            value = withContext(Dispatchers.IO) {
+                SimilarAyat.get(context)?.count(verse.surahId, verse.ayah) ?: 0
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.End) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -531,6 +547,19 @@ private fun ReviewCard(verse: Verse, surahName: String, revealed: Boolean, fontS
                                          sajda = false, fontSize = fontSize),
                 fontSize = fontSize,
                 modifier = Modifier.fillMaxWidth())
+        }
+        // Only on a REVEALED card: a covered one shows nothing about its ayah.
+        if (similarCount > 0) {
+            Text(
+                stringResource(R.string.sim_row, similarCount.localizedDigits()),
+                fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                color = NoorColor.accentPrimary,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable(role = Role.Button, onClick = onSimilar)
+                    .heightIn(min = 44.dp)
+                    .padding(horizontal = 12.dp, vertical = 12.dp))
+        }
         }
     } else {
         val hidden = stringResource(R.string.hifz_card_hidden, verse.ayah.localizedDigits())

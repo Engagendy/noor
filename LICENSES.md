@@ -400,3 +400,21 @@ never touch Quran rendering, which stays on the verified Quran fonts above.
   (copied to `android/app/src/main/assets/cities.sqlite`). Searched entirely
   on device — choosing a city never sends a query anywhere.
 - **Attribution:** "City data © GeoNames (geonames.org), CC BY 4.0."
+
+### Similar ayat — mutashabihat references (bundled)
+- **Source:** https://github.com/Waqar144/Quran_Mutashabihat_Data, file
+  `mutashabiha_data.json`, pinned at commit
+  `7b259fc73669701695df1e9902215972255a18ee` (kept verbatim, with the repo's
+  LICENSE, in `Tools/source/`). Hand-curated list of commonly confused ayat,
+  "based on the work of Qari Idrees Al Asim (late)" and the maintainer's own
+  experience; explicitly not exhaustive (it touches about a quarter of the
+  ayat). The repository's README asks for a mention.
+- **License:** CC0 1.0 Universal (public domain dedication).
+- **What is bundled:** ONLY ayah references (surah:ayah numbers, no Quran
+  text), converted, validated against `quran.sqlite`, unioned and
+  symmetrised by `Tools/build_mutashabihat.py`. The ayat shown in the app are
+  always read from the verified Quran DB. Identical file on both platforms:
+  `Core/ContentDB/Sources/ContentDB/Resources/mutashabihat.json` and
+  `android/app/src/main/assets/mutashabihat.json` (SHA-256 pinned in tests).
+- **Attribution:** "Similar ayat: Waqar144/Quran_Mutashabihat_Data (CC0),
+  based on the work of Qari Idrees Al Asim (late)."

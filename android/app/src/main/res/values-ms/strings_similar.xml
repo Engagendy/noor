@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Similar ayat (mutashabihat). Same wording as the iOS catalog. -->
+<resources>
+    <string name="sim_row">Ayat serupa (%1$s)</string>
+    <string name="sim_title">Ayat serupa</string>
+    <string name="sim_this">Ayat ini</string>
+    <string name="sim_often">Sering keliru dengan</string>
+    <string name="sim_go">Pergi ke ayat</string>
+    <string name="sim_next_ctx">Ayat seterusnya (konteks)</string>
+    <string name="sim_footer">Ayat yang sering keliru, dihimpun oleh para huffaz. Ini bukan senarai yang lengkap.</string>
+    <string name="sim_credit">Ayat serupa: Waqar144/Quran_Mutashabihat_Data (CC0), berdasarkan karya allahyarham Qari Idrees Al Asim.</string>
+    <string name="sim_row_hint">Memaparkan ayat yang sering keliru dengan ayat ini</string>
+</resources>

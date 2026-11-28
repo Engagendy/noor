@@ -54,6 +54,7 @@ public struct SurahReaderView: View {
     @State private var currentPage = 0
     @State private var tafsirVerse: Verse?
     @State private var shareVerse: Verse?
+    @State private var similarVerse: Verse?
     @State private var actionVerses: SurahReaderViewModel.PageGroup?
     /// Ayah whose note is open (from the note mark or the context menu).
     @State private var noteVerse: NoteTarget?
@@ -128,6 +129,10 @@ public struct SurahReaderView: View {
     private let marks: [String: AyahMark]
     private let markActions: BookmarkActions?
     private let hifz: HifzActions?
+    private let database: QuranDatabase
+    /// Opens the reader at another ayah (from the similar-ayat sheet); the
+    /// app layer's own open routing.
+    private let onOpenAyah: ((Int, Int) -> Void)?
     /// Explicit way out for the drawer's "Back to Quran" row. The app layer
     /// pops its own navigation path here: with both bars hidden, SwiftUI's
     /// `dismiss()` does NOT pop this reader on iOS 26 (verified on the
@@ -148,9 +153,12 @@ public struct SurahReaderView: View {
         marks: [String: AyahMark] = [:],
         markActions: BookmarkActions? = nil,
         hifz: HifzActions? = nil,
+        onOpenAyah: ((Int, Int) -> Void)? = nil,
         onExitReader: (() -> Void)? = nil
     ) {
         self.hifz = hifz
+        self.database = database
+        self.onOpenAyah = onOpenAyah
         self.onExitReader = onExitReader
         self.layout = layout
         _viewModel = State(initialValue: SurahReaderViewModel(database: database, surahId: surahId))
@@ -622,7 +630,10 @@ public struct SurahReaderView: View {
                 onRemoveMarker: { markerRaw = "" },
                 marks: marks,
                 markActions: markActions,
-                hifz: hifz)
+                hifz: hifz,
+                onSimilar: { verse in
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { similarVerse = verse }
+                })
                 .presentationDetents([.medium, .large])
                 .environment(\.locale, locale)
                 .environment(\.layoutDirection, appDirection)
@@ -645,6 +656,13 @@ public struct SurahReaderView: View {
             }
         } message: { _ in
             Text("The note on this ayah will be deleted too.")
+        }
+        .sheet(item: $similarVerse) { verse in
+            SimilarAyatSheet(database: database, surahId: verse.surahId, ayah: verse.ayah,
+                             onGoToAyah: onOpenAyah)
+                .presentationDetents([.medium, .large])
+                .environment(\.locale, locale)
+                .environment(\.layoutDirection, appDirection)
         }
         .sheet(item: $tafsirVerse) { verse in
             TafsirSheetView(surahId: verse.surahId, ayah: verse.ayah, ayahText: verse.text)
@@ -1171,6 +1189,13 @@ public struct SurahReaderView: View {
             shareVerse = verse
         } label: {
             Label("Share", systemImage: "square.and.arrow.up")
+        }
+        if let count = SimilarAyat.shared?.count(surah: verse.surahId, ayah: verse.ayah), count > 0 {
+            Button {
+                similarVerse = verse
+            } label: {
+                Label("Similar ayat (\(count))", systemImage: "square.on.square")
+            }
         }
         if let hifz {
             let memorized = hifz.isMemorized(verse.surahId, verse.ayah)

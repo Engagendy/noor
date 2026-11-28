@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Similar ayat (mutashabihat). Same wording as the iOS catalog. -->
+<resources>
+    <string name="sim_row">Versets similaires (%1$s)</string>
+    <string name="sim_title">Versets similaires</string>
+    <string name="sim_this">Ce verset</string>
+    <string name="sim_often">Souvent confondu avec</string>
+    <string name="sim_go">Aller au verset</string>
+    <string name="sim_next_ctx">Verset suivant (contexte)</string>
+    <string name="sim_footer">Versets souvent confondus, rassemblés par des huffaz. Cette liste n\'est pas exhaustive.</string>
+    <string name="sim_credit">Versets similaires : Waqar144/Quran_Mutashabihat_Data (CC0), d\'après l\'œuvre de feu Qari Idrees Al Asim.</string>
+    <string name="sim_row_hint">Affiche les versets souvent confondus avec celui-ci</string>
+</resources>

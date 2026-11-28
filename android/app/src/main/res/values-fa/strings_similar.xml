@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Similar ayat (mutashabihat). Same wording as the iOS catalog. -->
+<resources>
+    <string name="sim_row">آیات مشابه (%1$s)</string>
+    <string name="sim_title">آیات مشابه</string>
+    <string name="sim_this">این آیه</string>
+    <string name="sim_often">اغلب با این آیات اشتباه می‌شود</string>
+    <string name="sim_go">برو به آیه</string>
+    <string name="sim_next_ctx">آیه بعدی (برای زمینه)</string>
+    <string name="sim_footer">آیاتی که معمولاً با هم اشتباه می‌شوند، گردآوری‌شده توسط حافظان. این فهرست کامل نیست.</string>
+    <string name="sim_credit">آیات مشابه: Waqar144/Quran_Mutashabihat_Data (CC0)، بر پایه کار قاری ادریس العاصم (رحمه‌الله).</string>
+    <string name="sim_row_hint">آیاتی را که اغلب با این آیه اشتباه می‌شوند نشان می‌دهد</string>
+</resources>

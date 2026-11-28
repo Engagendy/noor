@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Similar ayat (mutashabihat). Same wording as the iOS catalog. -->
+<resources>
+    <string name="sim_row">Aleyas similares (%1$s)</string>
+    <string name="sim_title">Aleyas similares</string>
+    <string name="sim_this">Esta aleya</string>
+    <string name="sim_often">Suele confundirse con</string>
+    <string name="sim_go">Ir a la aleya</string>
+    <string name="sim_next_ctx">Aleya siguiente (contexto)</string>
+    <string name="sim_footer">Aleyas que suelen confundirse, recopiladas por huffaz. No es una lista completa.</string>
+    <string name="sim_credit">Aleyas similares: Waqar144/Quran_Mutashabihat_Data (CC0), basado en la obra del difunto Qari Idrees Al Asim.</string>
+    <string name="sim_row_hint">Muestra las aleyas que suelen confundirse con esta</string>
+</resources>

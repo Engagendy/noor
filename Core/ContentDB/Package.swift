@@ -18,7 +18,8 @@ let package = Package(
                 .copy("Resources/quran.sqlite"),
                 .copy("Resources/page_layout.sqlite"),
                 .copy("Resources/tajweed.sqlite"),
-                .copy("Resources/cities.sqlite")
+                .copy("Resources/cities.sqlite"),
+                .copy("Resources/mutashabihat.json")
             ]
         ),
         .testTarget(

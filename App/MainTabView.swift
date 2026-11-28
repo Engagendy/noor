@@ -627,6 +627,9 @@ struct QuranTab: View {
     @AppStorage("reader.lastSurah") private var lastSurah = 1
     @State private var selection: Int?
     @State private var targetAyah: Int?
+    /// Screenshot hook: NOOR_SIMILAR=<surah>:<ayah> opens the similar-ayat sheet.
+    @State private var similarPreview: ReaderTarget?
+    @Environment(\.locale) private var locale
     /// Type-erased so the Quran stack can push both the reader and the
     /// learning area from one path. One stack at every width on iOS — see
     /// `body`.
@@ -682,7 +685,8 @@ struct QuranTab: View {
     @ViewBuilder
     private func hifzScreen() -> some View {
         if let hifz {
-            HifzView(store: hifz, database: database, surahs: surahs)
+            HifzView(store: hifz, database: database, surahs: surahs,
+                     onOpenAyah: { open($0, $1) })
         }
     }
 
@@ -736,6 +740,7 @@ struct QuranTab: View {
                 }, uniquingKeysWith: { first, _ in first }),
             markActions: bookmarkActions,
             hifz: hifzActions,
+            onOpenAyah: { open($0, $1) },
             onExitReader: exit)
             .id("\(surahId)-\(ayah ?? 0)")
     }
@@ -806,6 +811,10 @@ struct QuranTab: View {
             consumeOpenRequest()
             if let auto = autoOpenSurah { open(auto, nil) }
             openLearnForScreenshots()
+            if let raw = ProcessInfo.processInfo.environment["NOOR_SIMILAR"] {
+                let parts = raw.split(separator: ":").compactMap { Int($0) }
+                if parts.count == 2 { similarPreview = ReaderTarget(surahId: parts[0], ayah: parts[1]) }
+            }
             // Screenshot/UI-test hook: NOOR_HIFZ=1 (or review / surah:<id>,
             // handled by HifzView) pushes the memorization tracker.
             #if os(iOS)
@@ -813,6 +822,12 @@ struct QuranTab: View {
                 path.append(HifzRoute.home)
             }
             #endif
+        }
+        .sheet(item: $similarPreview) { target in
+            SimilarAyatSheet(database: database, surahId: target.surahId, ayah: target.ayah ?? 1,
+                             onGoToAyah: { open($0, $1) })
+                .environment(\.locale, locale)
+                .noorInterfaceDirection()
         }
         .onChange(of: openRequest) { _, _ in consumeOpenRequest() }
         .onChange(of: openPageRequest) { _, _ in consumeOpenRequest() }

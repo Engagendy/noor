@@ -68,7 +68,18 @@ fun AyahActionsSheet(
     onHighlight: ((Int) -> Unit)? = null,
     onEditNote: (() -> Unit)? = null,
     onAddToFolder: (() -> Unit)? = null,
+    /// Opens the similar-ayat sheet (state lives at screen level: this sheet
+    /// dismisses itself first). The row shows only for ayat with entries.
+    onSimilar: (() -> Unit)? = null,
 ) {
+    val similarContext = androidx.compose.ui.platform.LocalContext.current
+    val similarCount by androidx.compose.runtime.produceState(
+        SimilarAyat.loaded()?.count(verse.surahId, verse.ayah) ?: 0, verse.surahId, verse.ayah
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            SimilarAyat.get(similarContext)?.count(verse.surahId, verse.ayah) ?: 0
+        }
+    }
     var confirmRemove by remember { mutableStateOf(false) }
     // Reset per ayah: a new long-press is a new selection.
     var count by remember(verse.surahId, verse.ayah) { mutableIntStateOf(1) }
@@ -160,6 +171,12 @@ fun AyahActionsSheet(
                     icon = R.drawable.ic_folder, gold = mark?.folder != null,
                     caption = mark?.folder
                 ) { onDismiss(); onAddToFolder() }
+            }
+            if (onSimilar != null && similarCount > 0) {
+                ActionRow(
+                    stringResource(R.string.sim_row, similarCount.localizedDigits()),
+                    icon = R.drawable.ic_list
+                ) { onDismiss(); onSimilar() }
             }
             // Memorization tracker (the global HifzStore lives above this
             // sheet, so its actions are safe after the self-dismiss).

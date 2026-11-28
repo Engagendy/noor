@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Similar ayat (mutashabihat). Same wording as the iOS catalog. -->
+<resources>
+    <string name="sim_row">Benzer ayetler (%1$s)</string>
+    <string name="sim_title">Benzer ayetler</string>
+    <string name="sim_this">Bu ayet</string>
+    <string name="sim_often">Sıkça karıştırılanlar</string>
+    <string name="sim_go">Ayete git</string>
+    <string name="sim_next_ctx">Sonraki ayet (bağlam)</string>
+    <string name="sim_footer">Hafızlar tarafından derlenen, sıkça karıştırılan ayetler. Eksiksiz bir liste değildir.</string>
+    <string name="sim_credit">Benzer ayetler: Waqar144/Quran_Mutashabihat_Data (CC0), merhum Qari Idrees Al Asim\'in çalışmasına dayanır.</string>
+    <string name="sim_row_hint">Bu ayetle sıkça karıştırılan ayetleri gösterir</string>
+</resources>

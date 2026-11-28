@@ -41588,6 +41588,470 @@
           }
         }
       }
+    },
+    "Similar ayat (%lld)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آيات متشابهة (%lld)"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সদৃশ আয়াত (%lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aleyas similares (%lld)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آیات مشابه (%lld)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versets similaires (%lld)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayat serupa (%lld)"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayat serupa (%lld)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benzer ayetler (%lld)"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملتی جلتی آیات (%lld)"
+          }
+        }
+      }
+    },
+    "Similar ayat": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آيات متشابهة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সদৃশ আয়াত"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aleyas similares"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آیات مشابه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versets similaires"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayat serupa"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayat serupa"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benzer ayetler"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملتی جلتی آیات"
+          }
+        }
+      }
+    },
+    "This ayah": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه الآية"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই আয়াত"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta aleya"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این آیه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce verset"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayat ini"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayat ini"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ayet"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ آیت"
+          }
+        }
+      }
+    },
+    "Often confused with": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كثيرًا ما تُشتبه بـ"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "যার সাথে প্রায়ই গুলিয়ে ফেলা হয়"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suele confundirse con"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اغلب با این آیات اشتباه می‌شود"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Souvent confondu avec"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sering tertukar dengan"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sering keliru dengan"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıkça karıştırılanlar"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جن سے اکثر اشتباہ ہوتا ہے"
+          }
+        }
+      }
+    },
+    "Next ayah (context)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الآية التالية (للسياق)"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পরবর্তী আয়াত (প্রসঙ্গ)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aleya siguiente (contexto)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آیه بعدی (برای زمینه)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verset suivant (contexte)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayat berikutnya (konteks)"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayat seterusnya (konteks)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki ayet (bağlam)"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اگلی آیت (سیاق)"
+          }
+        }
+      }
+    },
+    "Commonly confused ayat, collected by huffaz. This is not a complete list.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آيات يكثر الخلط بينها جمعها الحفّاظ، وهي ليست قائمة كاملة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "হাফেজদের সংকলিত, প্রায়ই গুলিয়ে ফেলা আয়াত। এটি সম্পূর্ণ তালিকা নয়।"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aleyas que suelen confundirse, recopiladas por huffaz. No es una lista completa."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آیاتی که معمولاً با هم اشتباه می‌شوند، گردآوری‌شده توسط حافظان. این فهرست کامل نیست."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versets souvent confondus, rassemblés par des huffaz. Cette liste n'est pas exhaustive."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayat yang sering tertukar, dihimpun oleh para hafiz. Ini bukan daftar yang lengkap."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayat yang sering keliru, dihimpun oleh para huffaz. Ini bukan senarai yang lengkap."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafızlar tarafından derlenen, sıkça karıştırılan ayetler. Eksiksiz bir liste değildir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفاظ کی جمع کی ہوئی وہ آیات جن میں اکثر اشتباہ ہوتا ہے۔ یہ مکمل فہرست نہیں ہے۔"
+          }
+        }
+      }
+    },
+    "Similar ayat: Waqar144/Quran_Mutashabihat_Data (CC0), based on the work of Qari Idrees Al Asim (late).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الآيات المتشابهة: Waqar144/Quran_Mutashabihat_Data (CC0)، استنادًا إلى عمل القارئ إدريس العاصم (رحمه الله)."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সদৃশ আয়াত: Waqar144/Quran_Mutashabihat_Data (CC0), প্রয়াত কারী ইদ্রিস আল-আসিমের কাজের ভিত্তিতে।"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aleyas similares: Waqar144/Quran_Mutashabihat_Data (CC0), basado en la obra del difunto Qari Idrees Al Asim."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آیات مشابه: Waqar144/Quran_Mutashabihat_Data (CC0)، بر پایه کار قاری ادریس العاصم (رحمه‌الله)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versets similaires : Waqar144/Quran_Mutashabihat_Data (CC0), d'après l'œuvre de feu Qari Idrees Al Asim."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayat serupa: Waqar144/Quran_Mutashabihat_Data (CC0), berdasarkan karya almarhum Qari Idrees Al Asim."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayat serupa: Waqar144/Quran_Mutashabihat_Data (CC0), berdasarkan karya allahyarham Qari Idrees Al Asim."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benzer ayetler: Waqar144/Quran_Mutashabihat_Data (CC0), merhum Qari Idrees Al Asim'in çalışmasına dayanır."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملتی جلتی آیات: Waqar144/Quran_Mutashabihat_Data (CC0)، مرحوم قاری ادریس العاصم کے کام پر مبنی۔"
+          }
+        }
+      }
+    },
+    "Shows ayat commonly confused with this one": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعرض الآيات التي يكثر الخلط بينها وبين هذه الآية"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই আয়াতের সাথে প্রায়ই গুলিয়ে ফেলা আয়াতগুলো দেখায়"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra las aleyas que suelen confundirse con esta"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آیاتی را که اغلب با این آیه اشتباه می‌شوند نشان می‌دهد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche les versets souvent confondus avec celui-ci"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menampilkan ayat yang sering tertukar dengan ayat ini"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memaparkan ayat yang sering keliru dengan ayat ini"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ayetle sıkça karıştırılan ayetleri gösterir"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وہ آیات دکھاتا ہے جن میں اس آیت سے اکثر اشتباہ ہوتا ہے"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

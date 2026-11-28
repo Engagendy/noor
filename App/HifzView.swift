@@ -20,6 +20,8 @@ struct HifzView: View {
     let store: HifzStore
     let database: QuranDatabase
     let surahs: [Surah]
+    /// The app's reader open routing, for "Go to ayah" in the similar-ayat sheet.
+    var onOpenAyah: ((Int, Int) -> Void)?
 
     @State private var reviewTarget: HifzPageTarget?
     @State private var surahTarget: Surah?
@@ -59,7 +61,8 @@ struct HifzView: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .navigationDestination(item: $reviewTarget) { target in
-            HifzReviewView(store: store, database: database, surahs: surahs, page: target.page)
+            HifzReviewView(store: store, database: database, surahs: surahs, page: target.page,
+                           onOpenAyah: onOpenAyah)
         }
         .sheet(item: $surahTarget) { surah in
             HifzSurahSheet(store: store, surah: surah, isArabicUI: isArabicUI)
@@ -398,8 +401,10 @@ struct HifzReviewView: View {
     let database: QuranDatabase
     let surahs: [Surah]
     let page: Int
+    var onOpenAyah: ((Int, Int) -> Void)?
 
     @State private var verses: [Verse] = []
+    @State private var similarTarget: Verse?
     @State private var revealed: Set<String> = []
     @State private var finishing = false
     /// The verified basmala (1:1 from the DB, never typed), for stripping.
@@ -428,6 +433,13 @@ struct HifzReviewView: View {
         #endif
         .safeAreaInset(edge: .bottom, spacing: 0) { controls }
         .task { load() }
+        .sheet(item: $similarTarget) { verse in
+            SimilarAyatSheet(database: database, surahId: verse.surahId, ayah: verse.ayah,
+                             onGoToAyah: onOpenAyah)
+                .presentationDetents([.medium, .large])
+                .environment(\.locale, locale)
+                .noorInterfaceDirection()
+        }
     }
 
     private func load() {
@@ -449,6 +461,7 @@ struct HifzReviewView: View {
     @ViewBuilder
     private func card(_ verse: Verse) -> some View {
         let isRevealed = revealed.contains(verse.id)
+        VStack(alignment: .trailing, spacing: 4) {
         Button {
             withAnimation(.easeInOut(duration: 0.2)) {
                 if isRevealed { revealed.remove(verse.id) } else { revealed.insert(verse.id) }
@@ -479,6 +492,21 @@ struct HifzReviewView: View {
         .accessibilityValue(isRevealed ? Text(verbatim: verse.text) : Text(verbatim: ""))
         .accessibilityHint(isRevealed ? Text("Double-tap to cover") : Text("Double-tap to reveal"))
         .accessibilityAddTraits(.isButton)
+        // Only on a REVEALED card: a covered one shows nothing about its ayah.
+        if isRevealed, let count = SimilarAyat.shared?.count(surah: verse.surahId, ayah: verse.ayah),
+           count > 0 {
+            Button { similarTarget = verse } label: {
+                Label("Similar ayat (\(count))", systemImage: "square.on.square")
+                    .font(.noorScaled(14, weight: .semibold))
+                    .foregroundStyle(NoorColor.accentPrimary)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Shows ayat commonly confused with this one"))
+        }
+        }
     }
 
     /// Opaque cover: the surah name and ayah number, nothing of the ayah.

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Similar ayat (mutashabihat). Same wording as the iOS catalog. -->
+<resources>
+    <string name="sim_row">Similar ayat (%1$s)</string>
+    <string name="sim_title">Similar ayat</string>
+    <string name="sim_this">This ayah</string>
+    <string name="sim_often">Often confused with</string>
+    <string name="sim_go">Go to ayah</string>
+    <string name="sim_next_ctx">Next ayah (context)</string>
+    <string name="sim_footer">Commonly confused ayat, collected by huffaz. This is not a complete list.</string>
+    <string name="sim_credit">Similar ayat: Waqar144/Quran_Mutashabihat_Data (CC0), based on the work of Qari Idrees Al Asim (late).</string>
+    <string name="sim_row_hint">Shows ayat commonly confused with this one</string>
+</resources>

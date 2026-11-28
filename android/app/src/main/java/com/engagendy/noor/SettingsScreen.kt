@@ -559,6 +559,7 @@ private fun SettingsMain(
                     R.string.g1_attr_hadith,
                     R.string.g1_attr_prayer,
                     R.string.g1_attr_adhan_sounds,
+                    R.string.sim_credit,
                 ).forEach { line ->
                     Text(stringResource(line), fontSize = 12.5.sp, color = NoorColor.inkSecondary)
                 }

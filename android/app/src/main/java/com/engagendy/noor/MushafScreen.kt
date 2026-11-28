@@ -99,6 +99,8 @@ fun MushafScreen(
     /// like the iOS reader's selectedKey.
     selectAyah: AyahRef? = null,
     onSwitchMode: (mode: String, surahId: Int, ayah: Int) -> Unit,
+    /// Opens the reader at another ayah (similar-ayat sheet's "Go to ayah").
+    onOpenReference: ((surahId: Int, ayah: Int) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -143,6 +145,7 @@ fun MushafScreen(
         selectAyah, saver = ayahRefStateSaver) { mutableStateOf(selectAyah) }
     // Tafsir opened from that sheet (survives the sheet's self-dismiss).
     var tafsirRef by remember { mutableStateOf<AyahRef?>(null) }
+    var similarRef by remember { mutableStateOf<AyahRef?>(null) }
     // The one word-meaning card (غريب القرآن): a floating overlay, so the
     // rigid page underneath never resizes. Swiping to another page closes it.
     var wordCard by remember { mutableStateOf<WordCard?>(null) }
@@ -376,6 +379,7 @@ fun MushafScreen(
             // The sheet dismisses itself before firing the action, so tafsir
             // state must outlive it — it lives here on the screen.
             onOpenTafsir = { ref -> tafsirRef = ref },
+            onOpenSimilar = { ref -> similarRef = ref },
             onShareVideo = { verse, surah, count -> videoShare.start(verse, surah, count) },
             onEditNote = { bookmarkDialogs.noteFor = it },
             onAddToFolder = { bookmarkDialogs.folderFor = it },
@@ -385,6 +389,10 @@ fun MushafScreen(
     BookmarkDialogsHost(bookmarkDialogs)
     ShareVideoProgressDialog(videoShare)
     tafsirRef?.let { ref -> MushafTafsir(ref, onDismiss = { tafsirRef = null }) }
+    similarRef?.let { ref ->
+        SimilarAyatSheet(ref.surahId, ref.ayah, onGoToAyah = onOpenReference,
+                         onDismiss = { similarRef = null })
+    }
     // Go-to-page (iOS GoToPageSheet): opened from the juz/page line in the
     // top bar; animates the pager like the iOS withAnimation currentPage set.
     if (showGoToPage) {
@@ -407,6 +415,7 @@ private val ayahActionScope = kotlinx.coroutines.CoroutineScope(
 private fun MushafAyahActions(
     refs: List<AyahRef>,
     onOpenTafsir: (AyahRef) -> Unit,
+    onOpenSimilar: (AyahRef) -> Unit,
     onShareVideo: (Verse, Surah, Int) -> Unit,
     /// Hoisted to the screen: the sheet dismisses itself before firing.
     onEditNote: (AyahRef) -> Unit,
@@ -451,6 +460,7 @@ private fun MushafAyahActions(
             }
         },
         onTafsir = { onOpenTafsir(ref) },
+        onSimilar = { onOpenSimilar(ref) },
         availableAyat = AyahShareRun.available(surah, verse.ayah),
         onShare = { count ->
             scope.launch {
