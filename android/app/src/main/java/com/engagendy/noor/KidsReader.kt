@@ -473,9 +473,8 @@ private fun LayoutChip(
 internal fun kidsAyahText(db: QuranDb, verse: Verse, sajdaKeys: Set<Int>, fontSize: Float) =
     buildAnnotatedString {
         append(db.textWithoutLeadingBasmala(verse))
-        if (verse.surahId * 1000 + verse.ayah in sajdaKeys) {
-            withStyle(SpanStyle(color = NoorColor.accentGold)) { append(" ۩") }
-        }
+        // No synthetic sajdah sign: the Tanzil text of every sajdah ayah already
+        // ends with ۩ (U+06E9), so appending one doubled it (iOS appends nothing).
         withStyle(SpanStyle(color = NoorColor.accentGold, fontSize = (fontSize * 0.62f).sp)) {
             append("  ⁧﴿${verse.ayah.arabicIndic()}﴾⁩")
         }

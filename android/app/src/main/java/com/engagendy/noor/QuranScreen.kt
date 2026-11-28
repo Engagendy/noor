@@ -817,9 +817,8 @@ internal fun buildSurahFlow(
         } else {
             append(body)
         }
-        if (key in sajdaKeys) {
-            withStyle(SpanStyle(color = NoorColor.accentGold)) { append(" ۩") }
-        }
+        // No synthetic sajdah sign: the Tanzil text of every sajdah ayah already
+        // ends with ۩ (U+06E9), so appending one doubled it (iOS appends nothing).
         if (verse.ayah in notedAyat) {
             withStyle(SpanStyle(
                 color = NoorColor.accentPrimary,
@@ -2099,9 +2098,8 @@ internal fun ayahAnnotatedText(
         withStyle(SpanStyle(color = NoorColor.accentGold)) { append("۞ ") }
     }
     append(body)
-    if (sajda) {
-        withStyle(SpanStyle(color = NoorColor.accentGold)) { append(" ۩") }
-    }
+    // No synthetic sajdah sign: the Tanzil text of every sajdah ayah already
+    // ends with ۩ (U+06E9), so appending one doubled it (iOS appends nothing).
     withStyle(SpanStyle(color = NoorColor.accentGold, fontSize = (fontSize * 0.62f).sp)) {
         append("  \u2067\ufd3f${ayah.arabicIndic()}\ufd3e\u2069")
     }
