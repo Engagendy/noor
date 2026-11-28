@@ -1,26 +1,443 @@
 {
-  "overview": {"scenes": [
-    {"kind": "phone", "vo": 1, "segments": [["1_today", 0.3, 5.8]]},
-    {"kind": "phone", "vo": 2, "segments": [["2_mushaf", 1.2, 10.4]]},
-    {"kind": "phone", "vo": 3, "segments": [["3_listen", 0.4, 15.0]]},
-    {"kind": "phone", "vo": 4, "segments": [["4_prayer", 2.6, 15.5]]},
-    {"kind": "phone", "vo": 5, "segments": [["5_athkar", 3.8, 8.2], ["5_athkar", 11.0, 19.0]]},
-    {"kind": "card",  "vo": 6, "extra": 0.8}
-  ]},
-  "share_ayah": {"scenes": [
-    {"kind": "phone", "vo": 1, "segments": [["6_share_ayah", 0.3, 4.3]]},
-    {"kind": "phone", "vo": 2, "segments": [["6_share_ayah", 4.3, 15.0]]},
-    {"kind": "phone", "vo": 3, "segments": [["6_share_ayah", 15.0, 20.4]]},
-    {"kind": "phone", "vo": 4, "segments": [["6_share_ayah", 20.4, 22.0], ["6_share_ayah", 36.4, 42.6, "blur"]]},
-    {"kind": "full",  "clip": "6_share_ayah_result.mp4", "dur": 9.3},
-    {"kind": "card",  "vo": 5, "extra": 0.8}
-  ]},
-  "share_hadith": {"scenes": [
-    {"kind": "phone", "vo": 1, "segments": [["7_share_hadith", 3.4, 6.2]]},
-    {"kind": "phone", "vo": 2, "segments": [["7_share_hadith", 6.2, 13.95]]},
-    {"kind": "image", "image": "7_share_hadith_result.png", "dur": 2.8},
-    {"kind": "phone", "vo": 3, "segments": [["8_share_dhikr", 4.5, 16.4], ["8_share_dhikr", 33.4, 36.8, "blur"]]},
-    {"kind": "full",  "clip": "8_share_dhikr_result.mp4", "dur": 13.2},
-    {"kind": "card",  "vo": 4, "extra": 0.8}
-  ]}
+  "overview": {
+    "scenes": [
+      {
+        "kind": "phone",
+        "vo": 1,
+        "segments": [
+          [
+            "1_today",
+            0.3,
+            5.8
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 2,
+        "segments": [
+          [
+            "2_mushaf",
+            1.2,
+            10.4
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 3,
+        "segments": [
+          [
+            "3_listen",
+            0.4,
+            15.0
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 4,
+        "segments": [
+          [
+            "4_prayer",
+            2.6,
+            15.5
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 5,
+        "segments": [
+          [
+            "5_athkar",
+            3.8,
+            8.2
+          ],
+          [
+            "5_athkar",
+            11.0,
+            19.0
+          ]
+        ]
+      },
+      {
+        "kind": "card",
+        "vo": 6,
+        "extra": 0.8
+      }
+    ]
+  },
+  "share_ayah": {
+    "scenes": [
+      {
+        "kind": "phone",
+        "vo": 1,
+        "segments": [
+          [
+            "6_share_ayah",
+            0.3,
+            4.3
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 2,
+        "segments": [
+          [
+            "6_share_ayah",
+            4.3,
+            15.0
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 3,
+        "segments": [
+          [
+            "6_share_ayah",
+            15.0,
+            20.4
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 4,
+        "segments": [
+          [
+            "6_share_ayah",
+            20.4,
+            22.0
+          ],
+          [
+            "6_share_ayah",
+            36.4,
+            42.6,
+            "blur"
+          ]
+        ]
+      },
+      {
+        "kind": "full",
+        "clip": "6_share_ayah_result.mp4",
+        "dur": 9.3
+      },
+      {
+        "kind": "card",
+        "vo": 5,
+        "extra": 0.8
+      }
+    ]
+  },
+  "share_hadith": {
+    "scenes": [
+      {
+        "kind": "phone",
+        "vo": 1,
+        "segments": [
+          [
+            "7_share_hadith",
+            3.4,
+            6.2
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 2,
+        "segments": [
+          [
+            "7_share_hadith",
+            6.2,
+            13.95
+          ]
+        ]
+      },
+      {
+        "kind": "image",
+        "image": "7_share_hadith_result.png",
+        "dur": 2.8
+      },
+      {
+        "kind": "phone",
+        "vo": 3,
+        "segments": [
+          [
+            "8_share_dhikr",
+            4.5,
+            16.4
+          ],
+          [
+            "8_share_dhikr",
+            33.4,
+            36.8,
+            "blur"
+          ]
+        ]
+      },
+      {
+        "kind": "full",
+        "clip": "8_share_dhikr_result.mp4",
+        "dur": 13.2
+      },
+      {
+        "kind": "card",
+        "vo": 4,
+        "extra": 0.8
+      }
+    ]
+  },
+  "whatsnew": {
+    "scenes": [
+      {
+        "kind": "phone",
+        "vo": 1,
+        "segments": [
+          [
+            "w1_search",
+            2.3,
+            3.9
+          ],
+          [
+            "w1_search",
+            5.1,
+            6.4
+          ],
+          [
+            "w1_search",
+            11.0,
+            11.9
+          ],
+          [
+            "w1_search",
+            8.5,
+            10.0
+          ],
+          [
+            "w1_search",
+            13.4,
+            14.7
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 2,
+        "segments": [
+          [
+            "w2_continue",
+            3.0,
+            5.0
+          ],
+          [
+            "w2_continue",
+            9.8,
+            12.0
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 3,
+        "segments": [
+          [
+            "pl2_log",
+            2.8,
+            4.8
+          ],
+          [
+            "pl2_log",
+            11.0,
+            13.0
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 4,
+        "segments": [
+          [
+            "w4_notes",
+            6.0,
+            7.2
+          ],
+          [
+            "w4_notes",
+            8.3,
+            10.6
+          ],
+          [
+            "w4_notes",
+            13.6,
+            14.8
+          ],
+          [
+            "w4_notes",
+            20.8,
+            22.0
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 5,
+        "segments": [
+          [
+            "hf2_review",
+            1.0,
+            6.0
+          ]
+        ]
+      },
+      {
+        "kind": "card",
+        "vo": 6,
+        "extra": 0.8
+      }
+    ]
+  },
+  "hifz": {
+    "scenes": [
+      {
+        "kind": "phone",
+        "vo": 1,
+        "segments": [
+          [
+            "hf1_mark",
+            0.4,
+            2.4
+          ],
+          [
+            "hf1_mark",
+            5.0,
+            6.9
+          ],
+          [
+            "hf1_mark",
+            7.0,
+            8.5
+          ],
+          [
+            "hf1_mark",
+            8.9,
+            9.7
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 2,
+        "segments": [
+          [
+            "hf1_mark",
+            13.0,
+            15.5
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 3,
+        "segments": [
+          [
+            "hf2_review",
+            1.0,
+            6.0
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 4,
+        "segments": [
+          [
+            "hf2_review",
+            6.0,
+            11.2
+          ]
+        ]
+      },
+      {
+        "kind": "card",
+        "vo": 5,
+        "extra": 0.8
+      }
+    ]
+  },
+  "prayer_log": {
+    "scenes": [
+      {
+        "kind": "phone",
+        "vo": 1,
+        "segments": [
+          [
+            "pl1_mark",
+            1.0,
+            5.8
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 2,
+        "segments": [
+          [
+            "pl1_mark",
+            6.0,
+            7.5
+          ],
+          [
+            "pl1_mark",
+            11.4,
+            13.0
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 3,
+        "segments": [
+          [
+            "pl2_log",
+            2.7,
+            5.0
+          ],
+          [
+            "pl2_log",
+            6.2,
+            7.8
+          ]
+        ]
+      },
+      {
+        "kind": "phone",
+        "vo": 4,
+        "segments": [
+          [
+            "pl2_log",
+            10.4,
+            13.6
+          ],
+          [
+            "pl2_log",
+            17.6,
+            21.3
+          ],
+          [
+            "pl2_log",
+            21.5,
+            22.5
+          ]
+        ]
+      },
+      {
+        "kind": "card",
+        "vo": 5,
+        "extra": 0.8
+      }
+    ]
+  }
 }

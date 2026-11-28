@@ -76,6 +76,10 @@ object MatnStore {
 
     fun matn(context: Context, id: String): Matn? = load(context).firstOrNull { it.id == id }
 
+    /// org.json's optString returns the literal text "null" for a JSON null.
+    private fun JSONObject.optStringOrNull(key: String): String? =
+        if (isNull(key)) null else optString(key).takeIf { it.isNotEmpty() }
+
     private fun parse(json: String): Matn {
         val root = JSONObject(json)
         val sections = root.getJSONArray("sections").let { array ->
@@ -101,11 +105,11 @@ object MatnStore {
             id = root.getString("id"),
             titleAr = root.getString("title_ar"),
             titleEn = root.getString("title_en"),
-            shortTitleAr = root.optString("short_title_ar").takeIf { it.isNotEmpty() },
-            shortTitleEn = root.optString("short_title_en").takeIf { it.isNotEmpty() },
+            shortTitleAr = root.optStringOrNull("short_title_ar"),
+            shortTitleEn = root.optStringOrNull("short_title_en"),
             authorAr = root.getString("author_ar"),
             authorEn = root.getString("author_en"),
-            composedAr = root.optString("composed_ar").takeIf { it.isNotEmpty() },
+            composedAr = root.optStringOrNull("composed_ar"),
             sourceName = root.getString("source_name"),
             sourceLicense = root.getString("source_license"),
             sectionsEditorial = root.optBoolean("sections_editorial", false),

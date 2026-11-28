@@ -9,6 +9,9 @@ play with their recitation/dhikr audio and **no voice-over on top** of them.
 | `overview`     | Today → Madani mushaf → recitation → prayer times → athkar/tasbih → end card |
 | `share_ayah`   | long-press an ayah → choose number of ayat → share as video → the result |
 | `share_hadith` | hadith as image, dhikr as video (Hamad Al-Duraihim) → the results |
+| `whatsnew`     | universal search → Continue strip → prayer log → notes & highlights → hifz review → end card |
+| `prayer_log`   | mark prayers → long-press Missed → month grid → qada counter → end card |
+| `hifz`         | mark memorized → progress/juz bar → covered review cards → rate → end card |
 
 ## Pipeline
 1. **Record** on a real Android phone (`.debug` build, installs beside the Play
@@ -24,6 +27,9 @@ play with their recitation/dhikr audio and **no voice-over on top** of them.
    `out/noor-<key>-<lang>.mp4`. Footage/timing is in `videos.json` (shared by
    all languages), on-screen captions in `captions.json` (per language).
    Each scene's footage is stretched to fit its voice line.
+   `tools/make_vo.sh <key>` synthesises the voice lines; `tools/demo_state.py` seeds
+   sample prayer-log data into the `.debug` app and `tools/record_phone.sh raw/phone new`
+   records the whatsnew/prayer_log/hifz clips (`adbui.py type` taps Arabic on Gboard).
 
 venv: `python3 -m venv /tmp/promo-venv && /tmp/promo-venv/bin/pip install edge-tts pillow arabic-reshaper python-bidi`.
 
