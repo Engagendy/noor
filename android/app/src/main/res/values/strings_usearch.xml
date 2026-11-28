@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One search for everything. Same wording as the iOS catalog. -->
+<resources>
+    <string name="usearch_hint">ابحث في كل شيء</string>
+    <string name="usearch_title">ابحث في كل شيء</string>
+    <string name="usearch_close">تم</string>
+    <string name="usearch_recent">عمليات البحث الأخيرة</string>
+    <string name="usearch_clear">مسح</string>
+    <string name="usearch_show_all">عرض الكل (%1$s)</string>
+    <string name="usearch_none">لا نتائج</string>
+    <string name="usearch_none_hint">جرّب كتابة أخرى، أو مرجعًا مثل 2:255.</string>
+    <string name="usearch_searching">جارٍ البحث</string>
+    <string name="usearch_go_to_ayah">الانتقال إلى الآية</string>
+    <string name="usearch_surahs">السور</string>
+    <string name="usearch_ayat">آيات</string>
+    <string name="usearch_bookmarks">العلامات والملاحظات</string>
+    <string name="usearch_hadith">الحديث</string>
+    <string name="usearch_athkar">الأذكار</string>
+    <string name="usearch_learn">التعلّم</string>
+    <string name="usearch_tafsir">التفسير</string>
+</resources>

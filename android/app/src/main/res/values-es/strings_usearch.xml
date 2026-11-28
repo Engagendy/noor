@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One search for everything. Same wording as the iOS catalog. -->
+<resources>
+    <string name="usearch_hint">Buscar en todo</string>
+    <string name="usearch_title">Buscar en todo</string>
+    <string name="usearch_close">Listo</string>
+    <string name="usearch_recent">Búsquedas recientes</string>
+    <string name="usearch_clear">Borrar</string>
+    <string name="usearch_show_all">Ver todo (%1$s)</string>
+    <string name="usearch_none">Sin resultados</string>
+    <string name="usearch_none_hint">Prueba otra ortografía o una referencia como 2:255.</string>
+    <string name="usearch_searching">Buscando</string>
+    <string name="usearch_go_to_ayah">Ir a la aleya</string>
+    <string name="usearch_surahs">Suras</string>
+    <string name="usearch_ayat">Aleyas</string>
+    <string name="usearch_bookmarks">Marcadores y notas</string>
+    <string name="usearch_hadith">Hadiz</string>
+    <string name="usearch_athkar">Adhkar</string>
+    <string name="usearch_learn">Aprender</string>
+    <string name="usearch_tafsir">Tafsir</string>
+</resources>

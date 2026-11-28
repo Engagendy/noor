@@ -62,6 +62,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.draw.drawBehind
@@ -99,6 +100,9 @@ fun QuranScreen(
     /// overrides the tab's saved reader state (restored by MainActivity's
     /// SaveableStateHolder); a plain tab switch keeps it.
     requestSerial: Int = 0,
+    /// One-search result inside the learning area; `learnSerial` bumps per tap.
+    learnStart: LearnStart? = null,
+    learnSerial: Int = 0,
 ) {
     val context = LocalContext.current
     val db = remember { QuranDb.get(context) }
@@ -159,8 +163,33 @@ fun QuranScreen(
     // from this tab exactly as iOS pushes `LearnRoute.home` on the Quran
     // stack. It owns its own back handling.
     var showLearn by rememberSaveable { mutableStateOf(false) }
+    // A one-search result inside Learn (matn line / tafsir entry): opens the
+    // hub's own screens directly. Same handled-serial pattern as `requestSerial`.
+    var learnRoute by rememberSaveable { mutableStateOf("home") }
+    var learnLine by rememberSaveable { mutableStateOf(0) }
+    var learnSurah by rememberSaveable { mutableStateOf(0) }
+    var learnAyah by rememberSaveable { mutableStateOf(0) }
+    var handledLearn by rememberSaveable { mutableStateOf(learnSerial) }
+    if (handledLearn != learnSerial) {
+        handledLearn = learnSerial
+        if (learnStart != null) {
+            learnRoute = learnStart.route; learnLine = learnStart.line
+            learnSurah = learnStart.surah; learnAyah = learnStart.ayah
+            showLearn = true
+            openSurah = null; openMushafAt = 0
+        }
+    }
     if (showLearn) {
-        LearnScreen(onBack = { showLearn = false }, modifier = modifier)
+        androidx.compose.runtime.key(learnSerial) {
+            LearnScreen(
+                onBack = {
+                    showLearn = false
+                    learnRoute = "home"; learnLine = 0; learnSurah = 0; learnAyah = 0
+                },
+                modifier = modifier,
+                startRoute = learnRoute, startLine = learnLine,
+                startSurah = learnSurah, startAyah = learnAyah)
+        }
         return
     }
 
@@ -289,30 +318,17 @@ fun QuranScreen(
     }
     val hits = results.hits
     // "2:255"-style reference (Arabic-Indic digits welcome): jump by number.
-    val westernQuery = query.map { c -> if (c in '٠'..'٩') ('0' + (c - '٠')) else c }
-        .joinToString("")
-    // Accepted reference forms: "2:255", "2 255", "2-255", "2.255", "2/255"
-    // — in either digit system, since westernQuery already folded the digits.
-    val reference = remember(westernQuery) {
-        Regex("""^(\d{1,3})\s*[:\s./-]\s*(\d{1,3})$""").find(westernQuery.trim())?.let { m ->
-            m.groupValues[1].toInt() to m.groupValues[2].toInt()
-        }
-    }
+    // Accepted forms and the surah-name matcher live in `SearchText`, shared
+    // with the one-search screen.
+    val reference = remember(query) { SearchText.parseReference(query) }
     val referenceHit = reference?.let { (sid, a) ->
         surahs.firstOrNull { it.id == sid && a in 1..it.ayahCount }?.let { it to a }
     }
-    val referenceSurah = reference?.first
-        ?: westernQuery.substringBefore(':').trim().toIntOrNull()
+    val referenceSurah = SearchText.referenceSurah(query)
     val filteredSurahs =
         if (query.isEmpty()) surahs
         else if (referenceSurah != null) surahs.filter { it.id == referenceSurah }
-        // Surah names match in all three forms the DB carries: Arabic
-        // (diacritic-insensitive), transliteration, and English meaning.
-        else surahs.filter {
-            SearchText.contains(it.nameArabic, normalizedQuery) ||
-                SearchText.contains(it.nameTransliterated, normalizedQuery) ||
-                SearchText.contains(it.nameEnglish, normalizedQuery)
-        }
+        else surahs.filter { SearchText.surahNameMatches(it, normalizedQuery) }
 
     Column(modifier.fillMaxSize()) {
         Row(
@@ -615,6 +631,8 @@ internal fun NoorSearchField(
     onValueChange: (String) -> Unit,
     hint: String,
     modifier: Modifier = Modifier,
+    /// Lets a dedicated search screen raise the keyboard on arrival.
+    focusRequester: androidx.compose.ui.focus.FocusRequester? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -641,7 +659,9 @@ internal fun NoorSearchField(
                 textStyle = TextStyle(fontSize = 15.sp, color = NoorColor.inkPrimary,
                                       fontFamily = NoorFont.family),
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(NoorColor.accentPrimary),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().then(
+                    if (focusRequester != null) Modifier.focusRequester(focusRequester)
+                    else Modifier)
             )
         }
         if (value.isNotEmpty()) {

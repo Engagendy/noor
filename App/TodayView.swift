@@ -27,6 +27,8 @@ struct TodayView: View {
     let openAthkar: () -> Void
     /// Switches to the Prayer tab (next-prayer hero card).
     var openPrayer: () -> Void = {}
+    /// Opens the one-search screen (magnifier in the header).
+    var openSearch: () -> Void = {}
     @State private var athkar: [DhikrCategory] = []
     @State private var hadiths: [HadithItem] = []
     @State private var dailySahih: (hadith: LibraryHadith, collection: HadithCollectionID)?
@@ -669,6 +671,16 @@ struct TodayView: View {
                     .font(NoorFont.caption)
                     .foregroundStyle(NoorColor.inkSecondary)
                 Spacer()
+                Button(action: openSearch) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 19, weight: .medium))
+                        .foregroundStyle(NoorColor.inkSecondary)
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(NoorColor.inkPrimary.opacity(0.06)))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Search everything")
                 Button { showHijriCalendar = true } label: {
                     Image(systemName: "calendar")
                         .font(.system(size: 19, weight: .medium))

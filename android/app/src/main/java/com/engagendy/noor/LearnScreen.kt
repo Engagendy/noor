@@ -45,13 +45,22 @@ import kotlinx.coroutines.withContext
 ///
 /// Navigation is manual state, as everywhere else in this app.
 @Composable
-fun LearnScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun LearnScreen(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    /// Where to open instead of the hub (one-search results): same route
+    /// strings and jump targets the hub's own search sets.
+    startRoute: String = "home",
+    startLine: Int = 0,
+    startSurah: Int = 0,
+    startAyah: Int = 0,
+) {
     // "home" | "tajweed" | "tafsir" | "gharib" | "matn:<id>"
-    var route by rememberSaveable { mutableStateOf("home") }
+    var route by rememberSaveable { mutableStateOf(startRoute) }
     // A search result jumped at: matn line, or a tafsir surah+ayah.
-    var jumpLine by rememberSaveable { mutableStateOf(0) }
-    var jumpSurah by rememberSaveable { mutableStateOf(0) }
-    var jumpAyah by rememberSaveable { mutableStateOf(0) }
+    var jumpLine by rememberSaveable { mutableStateOf(startLine) }
+    var jumpSurah by rememberSaveable { mutableStateOf(startSurah) }
+    var jumpAyah by rememberSaveable { mutableStateOf(startAyah) }
     val context = LocalContext.current
 
     androidx.activity.compose.BackHandler(enabled = route != "home") { route = "home" }
@@ -84,6 +93,14 @@ fun LearnScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             },
             modifier = modifier)
     }
+}
+
+/// The editions Learn's search (and the one-search screen) look through:
+/// غريب القرآن plus the tafsir edition the user reads.
+internal fun learnSearchSlugs(context: android.content.Context): List<String> {
+    val chosenSlug = KhatmahPlan.prefs(context).getString("tafsir.edition", Tafsir.editions[0].slug)
+        ?: Tafsir.editions[0].slug
+    return listOf(Tafsir.GHARIB_SLUG) + listOf(chosenSlug).filter { it != Tafsir.GHARIB_SLUG }
 }
 
 /// One result of a hub search, whatever source it came from.
@@ -145,13 +162,7 @@ private fun LearnHub(
     // The editions the hub searches: غريب القرآن (the reason this feature
     // exists) and, when it is a different book, the tafsir edition the user
     // reads. Searching all eight would index editions nobody opened.
-    val chosenSlug = remember {
-        KhatmahPlan.prefs(context).getString("tafsir.edition", Tafsir.editions[0].slug)
-            ?: Tafsir.editions[0].slug
-    }
-    val slugs = remember(chosenSlug) {
-        listOf(Tafsir.GHARIB_SLUG) + listOf(chosenSlug).filter { it != Tafsir.GHARIB_SLUG }
-    }
+    val slugs = remember { learnSearchSlugs(context) }
     // Reading and folding an edition is megabytes of Arabic prose — off main,
     // and rebuilt when the cache changes so coverage can never go stale.
     // Building the index NEVER fetches: the corpus is what is on the device.

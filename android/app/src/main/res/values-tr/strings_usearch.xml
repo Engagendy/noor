@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One search for everything. Same wording as the iOS catalog. -->
+<resources>
+    <string name="usearch_hint">Her şeyde ara</string>
+    <string name="usearch_title">Her şeyde ara</string>
+    <string name="usearch_close">Bitti</string>
+    <string name="usearch_recent">Son aramalar</string>
+    <string name="usearch_clear">Temizle</string>
+    <string name="usearch_show_all">Tümünü göster (%1$s)</string>
+    <string name="usearch_none">Sonuç yok</string>
+    <string name="usearch_none_hint">Başka bir yazım deneyin veya 2:255 gibi bir başvuru yazın.</string>
+    <string name="usearch_searching">Aranıyor</string>
+    <string name="usearch_go_to_ayah">Ayete git</string>
+    <string name="usearch_surahs">Sureler</string>
+    <string name="usearch_ayat">Ayetler</string>
+    <string name="usearch_bookmarks">Yer imleri ve notlar</string>
+    <string name="usearch_hadith">Hadis</string>
+    <string name="usearch_athkar">Zikir</string>
+    <string name="usearch_learn">Öğren</string>
+    <string name="usearch_tafsir">Tefsir</string>
+</resources>

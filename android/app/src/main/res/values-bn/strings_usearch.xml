@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One search for everything. Same wording as the iOS catalog. -->
+<resources>
+    <string name="usearch_hint">সবকিছু খুঁজুন</string>
+    <string name="usearch_title">সবকিছু খুঁজুন</string>
+    <string name="usearch_close">সম্পন্ন</string>
+    <string name="usearch_recent">সাম্প্রতিক অনুসন্ধান</string>
+    <string name="usearch_clear">মুছুন</string>
+    <string name="usearch_show_all">সব দেখুন (%1$s)</string>
+    <string name="usearch_none">কোনো ফলাফল নেই</string>
+    <string name="usearch_none_hint">অন্যভাবে বানান করে দেখুন, অথবা 2:255 এর মতো রেফারেন্স দিন।</string>
+    <string name="usearch_searching">খোঁজা হচ্ছে</string>
+    <string name="usearch_go_to_ayah">আয়াতে যান</string>
+    <string name="usearch_surahs">সূরাসমূহ</string>
+    <string name="usearch_ayat">আয়াত</string>
+    <string name="usearch_bookmarks">বুকমার্ক ও নোট</string>
+    <string name="usearch_hadith">হাদিস</string>
+    <string name="usearch_athkar">জিকির</string>
+    <string name="usearch_learn">শিখুন</string>
+    <string name="usearch_tafsir">তাফসির</string>
+</resources>

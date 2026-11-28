@@ -53,6 +53,13 @@ struct MainTabView: View {
     /// Push the tasbih / the qibla compass (deep links).
     @State private var athkarOpenTasbih = false
     @State private var showQibla = false
+    /// One-search screen (Today header) and the destinations it can set.
+    @State private var searchModel: UniversalSearchModel?
+    @State private var hadithOpenHit: HadithLibrary.SearchHit?
+    @State private var quranOpenLearn: LearnRoute?
+    /// Shared by the Learn hub and the one-search tafsir section, so the
+    /// folded tafsir indexes (and pack downloads) are built once.
+    @State private var learnSearch = LearnTafsirSearch()
     @State private var translations = TranslationStore(
         edition: TranslationStore.selectedEdition(interfaceLanguage: NoorLanguage.current.rawValue))
     /// Observed (with `appLanguage` below) so `resolvedEdition` is
@@ -130,6 +137,34 @@ struct MainTabView: View {
                     isArabicUI: arabicUI)
                     .noorInterfaceDirection()
             }
+            .sheet(isPresented: Binding(get: { searchModel != nil },
+                                        set: { if !$0 { searchModel = nil } })) {
+                if let searchModel {
+                    UniversalSearchView(model: searchModel, onOpen: routeSearch)
+                        .environment(\.locale, locale)
+                        .noorInterfaceDirection()
+                }
+            }
+            // Spotlight, well after launch and off the main thread: surahs
+            // once per version/language, bookmarks again (debounced by the
+            // task id + sleep) whenever they or their notes change.
+            .task(id: spotlightSignature) {
+                try? await Task.sleep(for: .seconds(4))
+                guard !Task.isCancelled else { return }
+                let language = NoorLanguage.current.rawValue
+                let arabic = language == "ar"
+                await SpotlightIndexer.indexSurahsIfNeeded(
+                    database: database, language: language, arabicUI: arabic)
+                await SpotlightIndexer.reindexBookmarks(
+                    library?.bookmarks ?? [], database: database, language: language, arabicUI: arabic)
+            }
+            .task {
+                // Screenshot/UI-test hook: NOOR_SEARCH=<query> opens the search.
+                if let query = ProcessInfo.processInfo.environment["NOOR_SEARCH"] {
+                    try? await Task.sleep(for: .seconds(3))
+                    openSearch(initialQuery: query)
+                }
+            }
             .onChange(of: resolvedEdition.id) { _, _ in
                 // Swap the loaded edition and fetch it right away — whether
                 // the user pinned a different one or, with none pinned,
@@ -180,7 +215,8 @@ struct MainTabView: View {
                         quranOpenTarget = ReaderTarget(surahId: surah, ayah: ayah)
                     },
                     openAthkar: { tab = .athkar },
-                    openPrayer: { tab = .prayer })
+                    openPrayer: { tab = .prayer },
+                    openSearch: { openSearch() })
                     .safeAreaInset(edge: .bottom, spacing: 8) { globalPill }
             }
             .tabItem { Label("Today", systemImage: "sun.max") }
@@ -189,7 +225,9 @@ struct MainTabView: View {
             QuranTab(database: database, player: player, translations: translations,
                      library: library, openRequest: $quranOpenRequest,
                      openPageRequest: $quranOpenPage,
-                     openTarget: $quranOpenTarget)
+                     openTarget: $quranOpenTarget,
+                     openLearn: $quranOpenLearn,
+                     learnSearch: learnSearch)
                 .tabItem { Label("Quran", systemImage: "book") }
                 .tag(Tab.quran)
 
@@ -224,7 +262,7 @@ struct MainTabView: View {
                 // run in the background.
 
             NavigationStack {
-                HadithTab()
+                HadithTab(openHit: $hadithOpenHit)
                     .safeAreaInset(edge: .bottom, spacing: 8) { globalPill }
             }
                 .tabItem { Label("Hadith", systemImage: "text.book.closed") }
@@ -267,6 +305,43 @@ struct MainTabView: View {
         defaults.set(0, forKey: "pending.openPage")
         tab = .quran
         quranOpenPage = page
+    }
+
+    /// Changes whenever the bookmark set, a note or the language does.
+    private var spotlightSignature: String {
+        SpotlightIndexer.bookmarkStamp(library?.bookmarks ?? [], language: NoorLanguage.current.rawValue)
+    }
+
+    private func openSearch(initialQuery: String = "") {
+        searchModel = UniversalSearchModel(
+            database: database, library: library, tafsir: learnSearch,
+            arabicUI: locale.language.languageCode?.identifier == "ar",
+            initialQuery: initialQuery)
+    }
+
+    /// A one-search result tap: close the sheet, then land on the real
+    /// destination through each tab's own open-target state.
+    private func routeSearch(_ route: UniversalSearchRoute) {
+        searchModel = nil
+        switch route {
+        case .quran(let surah, let ayah):
+            tab = .quran
+            quranOpenTarget = ReaderTarget(surahId: surah, ayah: ayah)
+        case .athkar(let category):
+            tab = .athkar
+            athkarOpenCategory = category
+        case .learn(let learn):
+            tab = .quran
+            quranOpenLearn = learn
+        case .hadith(let hit):
+            // The hadith opens as a sheet of its own — let the search sheet
+            // finish dismissing first or SwiftUI drops the second.
+            tab = .hadith
+            Task {
+                try? await Task.sleep(for: .milliseconds(450))
+                hadithOpenHit = hit
+            }
+        }
     }
 
     private func ayahCount(_ surah: Int) -> Int? {
@@ -480,6 +555,10 @@ struct QuranTab: View {
     @Binding var openRequest: Int?
     @Binding var openPageRequest: Int?
     @Binding var openTarget: ReaderTarget?
+    /// A Learn destination (matn line, tafsir entry) to push behind the hub.
+    @Binding var openLearn: LearnRoute?
+    /// Shared with the one-search screen — owned by `MainTabView`.
+    let learnSearch: LearnTafsirSearch
 
     @State private var surahs: [Surah] = []
     @State private var structure: QuranStructure?
@@ -498,11 +577,10 @@ struct QuranTab: View {
     #endif
     /// Written by `SurahReaderView` as the user toggles the chrome.
     private let readerChrome = ReaderChrome.shared
-    /// Cross-source search for the learning area: Learn folds its own matns,
-    /// this adds the tafsir/غريب القرآن the Tafsir module owns. Held here so
-    /// its indexes — and any pack download started from a result — outlive
-    /// the search field.
-    @State private var learnSearch = LearnTafsirSearch()
+    // `learnSearch` (above): Learn folds its own matns, this adds the
+    // tafsir/غريب القرآن the Tafsir module owns. Owned by MainTabView so its
+    // indexes — and any pack download started from a result — outlive the
+    // search field.
 
     /// Screenshot/UI-test hook: NOOR_OPEN=<surahId> pushes the reader.
     private var autoOpenSurah: Int? {
@@ -650,6 +728,7 @@ struct QuranTab: View {
         .onChange(of: openRequest) { _, _ in consumeOpenRequest() }
         .onChange(of: openPageRequest) { _, _ in consumeOpenRequest() }
         .onChange(of: openTarget) { _, _ in consumeOpenRequest() }
+        .onChange(of: openLearn) { _, _ in consumeOpenRequest() }
     }
 
     /// The Learn hub's tafsir destinations. They live in the Tafsir module
@@ -733,6 +812,17 @@ struct QuranTab: View {
 extension QuranTab {
     /// Today's Continue Reading card requests a direct open at the resume point.
     fileprivate func consumeOpenRequest() {
+        if let route = openLearn {
+            openLearn = nil
+            #if os(iOS)
+            path = NavigationPath()
+            path.append(LearnRoute.home)
+            path.append(route)
+            #else
+            showLearn = true
+            #endif
+            return
+        }
         if let target = openTarget {
             openTarget = nil
             open(target.surahId, target.ayah)

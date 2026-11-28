@@ -101,4 +101,33 @@ object SearchText {
     private val proclitics = setOf(
         "ال", "و", "ف", "ب", "ل", "ك", "وال", "فال", "بال", "لل", "كال", "س", "سي",
     )
+
+    // ---- Quran references and surah names (shared by the Quran tab's
+    // search and the one-search screen — one implementation of each).
+
+    /// Arabic-Indic digits to ASCII; everything else untouched.
+    fun westernDigits(text: String): String =
+        text.map { c -> if (c in '٠'..'٩') ('0' + (c - '٠')) else c }.joinToString("")
+
+    private val referenceRegex = Regex("""^(\d{1,3})\s*[:\s./-]\s*(\d{1,3})$""")
+
+    /// "2:255", "2 255", "2-255", "2.255", "2/255" in either digit system
+    /// as (surah, ayah), or null. Range checking is the caller's.
+    fun parseReference(query: String): Pair<Int, Int>? =
+        referenceRegex.find(westernDigits(query).trim())?.let { m ->
+            m.groupValues[1].toInt() to m.groupValues[2].toInt()
+        }
+
+    /// The surah number a (possibly partial) reference starts with: "2",
+    /// "2:", "2:255". Null when the query does not start with a number.
+    fun referenceSurah(query: String): Int? =
+        parseReference(query)?.first
+            ?: westernDigits(query).substringBefore(':').trim().toIntOrNull()
+
+    /// Surah names match in all three forms the DB carries: Arabic
+    /// (diacritic-insensitive), transliteration, and English meaning.
+    fun surahNameMatches(surah: Surah, normalizedQuery: String): Boolean =
+        contains(surah.nameArabic, normalizedQuery) ||
+            contains(surah.nameTransliterated, normalizedQuery) ||
+            contains(surah.nameEnglish, normalizedQuery)
 }

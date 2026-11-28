@@ -69,7 +69,15 @@ private fun fortyTitle(context: android.content.Context, key: String, arabic: St
     }
 
 @Composable
-fun HadithScreen(modifier: Modifier = Modifier) {
+fun HadithScreen(
+    modifier: Modifier = Modifier,
+    /// A one-search result: open this hadith's own detail screen. The serial
+    /// (bumped per tap) re-opens the same hadith on a second tap.
+    openArabic: String? = null,
+    openReference: String? = null,
+    openSerial: Int = 0,
+    onOpenConsumed: () -> Unit = {},
+) {
     val context = LocalContext.current
 
     var forty by remember { mutableStateOf<List<BundledHadith>>(emptyList()) }
@@ -102,6 +110,12 @@ fun HadithScreen(modifier: Modifier = Modifier) {
             if (HadithLibrary.packStates[collection] != PackState.DOWNLOADING) {
                 HadithLibrary.packStates[collection] = state
             }
+        }
+    }
+    LaunchedEffect(openSerial) {
+        if (openArabic != null && openReference != null) {
+            detail = HadithDetail(openArabic, openReference)
+            onOpenConsumed()
         }
     }
     LaunchedEffect(query) {

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One search for everything. Same wording as the iOS catalog. -->
+<resources>
+    <string name="usearch_hint">ہر چیز میں تلاش کریں</string>
+    <string name="usearch_title">ہر چیز میں تلاش کریں</string>
+    <string name="usearch_close">ہو گیا</string>
+    <string name="usearch_recent">حالیہ تلاشیں</string>
+    <string name="usearch_clear">صاف کریں</string>
+    <string name="usearch_show_all">سب دکھائیں (%1$s)</string>
+    <string name="usearch_none">کوئی نتیجہ نہیں</string>
+    <string name="usearch_none_hint">کوئی اور ہجے آزمائیں، یا 2:255 جیسا حوالہ لکھیں۔</string>
+    <string name="usearch_searching">تلاش جاری ہے</string>
+    <string name="usearch_go_to_ayah">آیت پر جائیں</string>
+    <string name="usearch_surahs">سورتیں</string>
+    <string name="usearch_ayat">آیات</string>
+    <string name="usearch_bookmarks">نشانیاں اور نوٹس</string>
+    <string name="usearch_hadith">حدیث</string>
+    <string name="usearch_athkar">اذکار</string>
+    <string name="usearch_learn">سیکھیں</string>
+    <string name="usearch_tafsir">تفسیر</string>
+</resources>

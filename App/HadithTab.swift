@@ -12,7 +12,13 @@ struct HadithTab: View {
     @State private var results: [HadithLibrary.SearchHit] = []
     @State private var searchTask: Task<Void, Never>?
     @State private var selectedHit: HadithLibrary.SearchHit?
+    /// Set by the app (one-search result) to open one hadith; consumed here.
+    @Binding private var openHit: HadithLibrary.SearchHit?
     @Environment(\.locale) private var locale
+
+    init(openHit: Binding<HadithLibrary.SearchHit?> = .constant(nil)) {
+        _openHit = openHit
+    }
 
     private var isArabicUI: Bool { locale.language.languageCode?.identifier == "ar" }
 
@@ -85,6 +91,12 @@ struct HadithTab: View {
                 try? await Task.sleep(for: .milliseconds(350))
                 guard !Task.isCancelled else { return }
                 results = await library.search(query, isArabicUI: isArabicUI)
+            }
+        }
+        .onChange(of: openHit?.id, initial: true) { _, _ in
+            if let hit = openHit {
+                openHit = nil
+                selectedHit = hit
             }
         }
         .sheet(item: $selectedHit) { hit in

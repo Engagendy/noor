@@ -1,4 +1,5 @@
 import Athkar
+import CoreSpotlight
 import DesignSystem
 import Notifications
 import PrayerTimes
@@ -45,6 +46,12 @@ struct NoorApp: App {
         WindowGroup {
             RootView()
                 .onOpenURL { url in DeepLinkInbox.submit(url.absoluteString) }
+                // Spotlight: an item's identifier is its noor:// URL.
+                .onContinueUserActivity(CSSearchableItemActionType) { activity in
+                    if let id = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String {
+                        DeepLinkInbox.submit(id)
+                    }
+                }
                 #if os(macOS)
                 // A comfortable reading window; the mushaf needs height.
                 .frame(minWidth: 900, minHeight: 640)

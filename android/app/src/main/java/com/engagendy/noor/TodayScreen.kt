@@ -84,6 +84,7 @@ fun TodayScreen(
     openSurah: (Int) -> Unit,
     openAthkar: () -> Unit,
     openPrayer: () -> Unit,
+    openSearch: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -119,6 +120,7 @@ fun TodayScreen(
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         TodayHeader(
             now = now,
+            onSearch = openSearch,
             onCalendar = { showHijriCalendar = true },
             onSettings = { showSettings = true })
         NextPrayerHero(entries = entries, now = now, city = prayerPrefs.location,
@@ -173,7 +175,7 @@ fun TodayScreen(
 // MARK: - Header
 
 @Composable
-private fun TodayHeader(now: Date, onCalendar: () -> Unit, onSettings: () -> Unit) {
+private fun TodayHeader(now: Date, onSearch: () -> Unit, onCalendar: () -> Unit, onSettings: () -> Unit) {
     // Umm al-Qura hijri + gregorian date line, like the iOS header.
     val dateLine = remember(now.time / 60_000) {
         // Locale-aware like iOS: the hijri date is formatted in the
@@ -202,6 +204,18 @@ private fun TodayHeader(now: Date, onCalendar: () -> Unit, onSettings: () -> Uni
         Text(dateLine, fontSize = 13.sp, color = NoorColor.inkSecondary,
              maxLines = 2, overflow = TextOverflow.Ellipsis,
              modifier = Modifier.weight(1f))
+        // One search for everything (magnifier, same circle as settings).
+        Icon(
+            painterResource(R.drawable.ic_search),
+            contentDescription = stringResource(R.string.usearch_title),
+            tint = NoorColor.inkSecondary,
+            modifier = Modifier
+                .padding(start = 6.dp)
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(NoorColor.inkPrimary.copy(alpha = 0.06f), CircleShape)
+                .clickable(onClick = onSearch)
+                .padding(13.dp))
         // 44dp tinted circle — the hijri calendar entry.
         Icon(
             painterResource(R.drawable.ic_calendar),

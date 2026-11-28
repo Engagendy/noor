@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One search for everything. Same wording as the iOS catalog. -->
+<resources>
+    <string name="usearch_hint">Cari di semua</string>
+    <string name="usearch_title">Cari di semua</string>
+    <string name="usearch_close">Selesai</string>
+    <string name="usearch_recent">Pencarian terbaru</string>
+    <string name="usearch_clear">Hapus</string>
+    <string name="usearch_show_all">Tampilkan semua (%1$s)</string>
+    <string name="usearch_none">Tidak ada hasil</string>
+    <string name="usearch_none_hint">Coba ejaan lain, atau rujukan seperti 2:255.</string>
+    <string name="usearch_searching">Mencari</string>
+    <string name="usearch_go_to_ayah">Lompat ke ayat</string>
+    <string name="usearch_surahs">Surah</string>
+    <string name="usearch_ayat">Ayat</string>
+    <string name="usearch_bookmarks">Markah &amp; catatan</string>
+    <string name="usearch_hadith">Hadis</string>
+    <string name="usearch_athkar">Zikir</string>
+    <string name="usearch_learn">Belajar</string>
+    <string name="usearch_tafsir">Tafsir</string>
+</resources>

@@ -245,6 +245,16 @@ fun NoorApp(openRequest: OpenRequest? = null) {
     // to Today; on Today (nothing open) the default behavior exits the app.
     // Screen-level BackHandlers compose later (LIFO) and win while open.
     androidx.activity.compose.BackHandler(enabled = tab != Tab.TODAY) { tab = Tab.TODAY }
+    // One search for everything (Today's magnifier). The overlay replaces the
+    // current tab's content; a result tap routes through the same per-tab
+    // state the deep links use.
+    var showSearch by rememberSaveable { mutableStateOf(false) }
+    androidx.activity.compose.BackHandler(enabled = showSearch) { showSearch = false }
+    var searchHadithArabic by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchHadithRef by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchHadithSerial by rememberSaveable { mutableStateOf(0) }
+    var learnStart by androidx.compose.runtime.remember { mutableStateOf<LearnStart?>(null) }
+    var learnSerial by rememberSaveable { mutableStateOf(0) }
     // Madani page requested from Today (khatmah frontier); 0 = none.
     var mushafPage by rememberSaveable { mutableStateOf(0) }
     // Surah requested from Today (continue reading); 0 = none.
@@ -322,6 +332,25 @@ fun NoorApp(openRequest: OpenRequest? = null) {
             DeepLink.Hadith, DeepLink.HadithDaily -> tab = Tab.HADITH
         }
     }
+    fun routeSearch(route: SearchRoute) {
+        showSearch = false
+        when (route) {
+            is SearchRoute.Quran -> {
+                mushafPage = 0; quranSurah = route.surah; quranAyah = route.ayah ?: 0
+                quranRequest++; tab = Tab.QURAN
+            }
+            is SearchRoute.Athkar -> {
+                athkarCategory = route.title; athkarSerial++; tab = Tab.ATHKAR
+            }
+            is SearchRoute.Hadith -> {
+                searchHadithArabic = route.arabic; searchHadithRef = route.reference
+                searchHadithSerial++; tab = Tab.HADITH
+            }
+            is SearchRoute.Learn -> {
+                learnStart = route.start; learnSerial++; tab = Tab.QURAN
+            }
+        }
+    }
     // Immersive reading (iOS: the reader's tab bar follows its chrome): the
     // reader owns the whole page, and the bar comes and goes with the top
     // strip. Gated on the tab too, so the bar can never be stranded
@@ -341,7 +370,7 @@ fun NoorApp(openRequest: OpenRequest? = null) {
                 val title = stringResource(item.titleRes)
                 NavigationBarItem(
                     selected = tab == item,
-                    onClick = { tab = item },
+                    onClick = { tab = item; showSearch = false },
                     icon = {
                         Icon(painterResource(item.icon), contentDescription = title)
                     },
@@ -405,6 +434,12 @@ fun NoorApp(openRequest: OpenRequest? = null) {
     ) { padding ->
         val modifier = Modifier.padding(padding)
         tabStates.SaveableStateProvider(tab.name) {
+        if (showSearch) {
+            UniversalSearchScreen(
+                onClose = { showSearch = false },
+                onOpen = ::routeSearch,
+                modifier = modifier)
+        } else
         when (tab) {
             Tab.TODAY -> TodayScreen(
                 modifier,
@@ -420,16 +455,23 @@ fun NoorApp(openRequest: OpenRequest? = null) {
                     quranRequest++; tab = Tab.QURAN
                 },
                 openAthkar = { tab = Tab.ATHKAR },
-                openPrayer = { tab = Tab.PRAYER })
+                openPrayer = { tab = Tab.PRAYER },
+                openSearch = { showSearch = true })
             Tab.QURAN -> QuranScreen(modifier, mushafPage = mushafPage,
                                      resumeSurahId = quranSurah,
                                      resumeAyah = quranAyah,
                                      requestSerial = quranRequest,
                                      onMushafClosed = { mushafPage = 0 },
-                                     onSurahClosed = { quranSurah = 0; quranAyah = 0 })
+                                     onSurahClosed = { quranSurah = 0; quranAyah = 0 },
+                                     learnStart = learnStart,
+                                     learnSerial = learnSerial)
             Tab.PRAYER -> PrayerScreen(modifier, openQibla = qiblaSerial != 0,
                                        onQiblaConsumed = { qiblaSerial = 0 })
-            Tab.HADITH -> HadithScreen(modifier)
+            Tab.HADITH -> HadithScreen(modifier,
+                                       openArabic = searchHadithArabic,
+                                       openReference = searchHadithRef,
+                                       openSerial = searchHadithSerial,
+                                       onOpenConsumed = { searchHadithArabic = null; searchHadithRef = null })
             Tab.ATHKAR -> AthkarScreen(modifier, openCategoryTitle = athkarCategory,
                                        openSerial = athkarSerial,
                                        onOpenConsumed = { athkarCategory = null; athkarSerial = 0 },

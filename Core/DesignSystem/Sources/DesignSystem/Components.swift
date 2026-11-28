@@ -320,10 +320,18 @@ public struct HighlightedSnippet: View {
 public struct NoorSearchField: View {
     @Binding private var text: String
     private let placeholder: Text
+    private let autoFocus: Bool
+    private let onSubmit: (() -> Void)?
+    @FocusState private var focused: Bool
 
-    public init(text: Binding<String>, placeholder: Text) {
+    /// `autoFocus` raises the keyboard when the field appears (a dedicated
+    /// search screen); `onSubmit` fires on the keyboard's search key.
+    public init(text: Binding<String>, placeholder: Text,
+                autoFocus: Bool = false, onSubmit: (() -> Void)? = nil) {
         _text = text
         self.placeholder = placeholder
+        self.autoFocus = autoFocus
+        self.onSubmit = onSubmit
     }
 
     public var body: some View {
@@ -333,6 +341,10 @@ public struct NoorSearchField: View {
                 .foregroundStyle(NoorColor.inkSecondary)
             TextField("", text: $text)
                 .textFieldStyle(.plain)
+                .focused($focused)
+                .submitLabel(.search)
+                .onSubmit { onSubmit?() }
+                .task { if autoFocus { focused = true } }
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .textInputAutocapitalization(.never)
