@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -353,7 +354,7 @@ private fun HifzSurahSheet(surah: Surah, state: HifzState, geo: HifzGeometry, on
                 AyahPicker(stringResource(R.string.hifz_from), from, surah.ayahCount, Modifier.weight(1f)) { from = it }
                 AyahPicker(stringResource(R.string.hifz_to), to, surah.ayahCount, Modifier.weight(1f)) { to = it }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PillButton(stringResource(R.string.hifz_mark_range), true, Modifier.weight(1f)) {
                     HifzStore.mark(context, surah.id, minOf(from, to), maxOf(from, to))
                 }
@@ -401,15 +402,22 @@ private fun AyahPicker(label: String, value: Int, count: Int, modifier: Modifier
 
 @Composable
 private fun PillButton(text: String, prominent: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Text(
-        text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
-        color = if (prominent) NoorColor.bgPrimary else NoorColor.accentPrimary,
+    // Sibling buttons share one height: the row is IntrinsicSize.Min and each
+    // button fills it, so a label that wraps to two lines (Arabic "finish
+    // review") no longer makes its button taller than its neighbours.
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
+            .fillMaxHeight()
             .clip(RoundedCornerShape(12.dp))
             .background(if (prominent) NoorColor.accentPrimary else NoorColor.accentPrimary.copy(alpha = 0.12f))
             .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 44.dp)
-            .padding(horizontal = 8.dp, vertical = 12.dp))
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 8.dp, vertical = 12.dp)
+    ) {
+        Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+             color = if (prominent) NoorColor.bgPrimary else NoorColor.accentPrimary)
+    }
 }
 
 // MARK: - Review / self-test
@@ -486,7 +494,7 @@ fun HifzReviewScreen(page: Int, surahs: List<Surah>, onBack: () -> Unit, modifie
                 Text(stringResource(R.string.hifz_how_did_it_go), fontSize = 15.sp,
                      fontWeight = FontWeight.SemiBold, color = NoorColor.inkPrimary,
                      modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for ((label, rating) in listOf(
                         R.string.hifz_solid to HifzRating.SOLID,
                         R.string.hifz_shaky to HifzRating.SHAKY,
@@ -498,7 +506,7 @@ fun HifzReviewScreen(page: Int, surahs: List<Surah>, onBack: () -> Unit, modifie
                     }
                 }
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PillButton(stringResource(R.string.hifz_reveal_all), false, Modifier.weight(1f)) {
                         revealed = verses.map { "${it.surahId}:${it.ayah}" }.toSet()
                     }

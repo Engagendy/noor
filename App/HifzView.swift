@@ -300,6 +300,7 @@ struct HifzSurahSheet: View {
                                 store.unmark(surah: surah.id, from: min(from, to), to: max(from, to))
                             }
                         }
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -360,7 +361,9 @@ struct HifzSurahSheet: View {
             Text(title)
                 .font(.noorScaled(15, weight: .semibold))
                 .foregroundStyle(prominent ? NoorColor.bgPrimary : NoorColor.accentPrimary)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                // maxHeight: siblings in a fixed-height row share one height,
+                // even when one label wraps to two lines.
+                .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
                 .background(RoundedRectangle(cornerRadius: 12)
                     .fill(prominent ? NoorColor.accentPrimary : NoorColor.accentPrimary.opacity(0.12)))
                 .contentShape(Rectangle())
@@ -541,6 +544,7 @@ struct HifzReviewView: View {
                     rate("Shaky", .shaky, prominent: false)
                     rate("Forgot", .forgot, prominent: false)
                 }
+                .fixedSize(horizontal: false, vertical: true)
             } else {
                 HStack(spacing: 10) {
                     control("Reveal all", prominent: false) {
@@ -551,6 +555,7 @@ struct HifzReviewView: View {
                     }
                     control("Finish review", prominent: true) { finishing = true }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.horizontal, 14)
@@ -566,7 +571,9 @@ struct HifzReviewView: View {
                 .font(.noorScaled(14, weight: .semibold))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(prominent ? NoorColor.bgPrimary : NoorColor.accentPrimary)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                // maxHeight: siblings in a fixed-height row share one height,
+                // even when one label wraps to two lines.
+                .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
                 .background(RoundedRectangle(cornerRadius: 12)
                     .fill(prominent ? NoorColor.accentPrimary : NoorColor.accentPrimary.opacity(0.12)))
                 .contentShape(Rectangle())
