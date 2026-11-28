@@ -709,6 +709,7 @@ struct TodayView: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("today.search")
                 .accessibilityLabel("Search everything")
                 Button { showHijriCalendar = true } label: {
                     Image(systemName: "calendar")
@@ -729,6 +730,7 @@ struct TodayView: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("today.settings")
                 .accessibilityLabel("Settings")
             }
             Text("As-salamu alaykum")
@@ -773,9 +775,14 @@ struct TodayView: View {
         let marks = logStore.log.marks(on: PrayerLog.dayKey(for: now))
         let prayed = marks.filter { $0 == .prayed }.count
         return Button(action: openPrayer) {
-            HStack {
-                PrayerDotsRow(marks: marks, size: 10, spacing: 8)
+            // Labelled: five bare circles on their own read as a page
+            // indicator, not as today's prayer log.
+            HStack(spacing: 8) {
+                Text("Today's prayers")
+                    .font(NoorFont.caption)
+                    .foregroundStyle(NoorColor.inkSecondary)
                 Spacer()
+                PrayerDotsRow(marks: marks, size: 10, spacing: 8)
             }
             .padding(.horizontal, 4)
             .frame(minHeight: 44)
@@ -783,6 +790,7 @@ struct TodayView: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier("today.prayerDots")
         .accessibilityLabel(Text("Today's prayers"))
         .accessibilityValue(Text("\(prayed) of 5 prayed"))
         .accessibilityHint("Opens prayer times")
@@ -1097,7 +1105,7 @@ struct TodayView: View {
                     icon: "checkmark.seal", tint: NoorColor.accentPrimary,
                     title: localizedName("Hifz review: \(due) due"),
                     detail: localizedName("Pages to revisit today"),
-                    action: openHifz)
+                    action: openHifz, identifier: "today.hifzCard")
             }
         }
     }
@@ -1163,6 +1171,11 @@ struct TodayView: View {
                         }
                         .padding(.vertical, 1)
                     }
+                    // Start at the leading card. Without this the strip opened
+                    // at the wrong end in Arabic: the cards load after first
+                    // layout and the RTL offset was never re-anchored, so the
+                    // first card sat clipped off the right edge.
+                    .defaultScrollAnchor(.leading)
                     // Lets the cards run to the screen edge while the column
                     // keeps its own margin at rest.
                     .padding(.horizontal, -20)
@@ -1194,6 +1207,7 @@ struct TodayView: View {
                         openReader()
                     }
                 },
+                identifier: "resume.reading",
                 trailing: AnyView(
                     Button {
                         let start = continueReadingStart
@@ -1217,7 +1231,7 @@ struct TodayView: View {
                     // Opens at the ayah; it does not start playing by itself.
                     UserDefaults.standard.set(false, forKey: "pending.autoplay")
                     openListening(surah, ayah)
-                })
+                }, identifier: "resume.listening")
         case .hadith(let saved):
             let collection = HadithCollectionID(rawValue: saved.collection)
             resumeCardShell(
@@ -1226,14 +1240,14 @@ struct TodayView: View {
                 detail: isArabicUI
                     ? "الحديث \(Int(saved.number).map(number) ?? saved.number)"
                     : "Hadith \(saved.number)",
-                action: { openHadith(saved) })
+                action: { openHadith(saved) }, identifier: "resume.hadith")
         case .matn(let saved):
             let matn = resumeMatns.first { $0.id == saved.id }
             resumeCardShell(
                 icon: "text.quote", tint: NoorColor.accentPrimary,
                 title: matn?.navigationTitle(arabicUI: isArabicUI) ?? "",
                 detail: isArabicUI ? "البيت \(number(saved.line))" : "Line \(saved.line)",
-                action: { openMatn(saved) })
+                action: { openMatn(saved) }, identifier: "resume.matn")
         }
     }
 
@@ -1241,6 +1255,7 @@ struct TodayView: View {
     /// (`chevron.forward` flips by itself in RTL).
     private func resumeCardShell(icon: String, tint: Color, title: String, detail: String,
                                  action: @escaping () -> Void,
+                                 identifier: String = "",
                                  trailing: AnyView? = nil) -> some View {
         HStack(spacing: 0) {
             Button(action: action) {
@@ -1273,6 +1288,7 @@ struct TodayView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier(identifier)
             if let trailing { trailing.padding(.trailing, 6) }
         }
         .noorCard()
