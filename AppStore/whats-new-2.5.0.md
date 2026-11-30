@@ -23,13 +23,19 @@ New — Continue where you stopped:
 • Today gathers your reading, listening, hadith and memorisation-text positions in one strip.
 
 New — Backup and restore:
-• Save your bookmarks, notes, prayer log, hifz and positions to a file and restore it on iPhone or Android. Your location is never included.
+• Save your bookmarks, notes, prayer log, hifz and positions to a file and restore them on any of your devices. Your location is never included.
 
 Also:
 • Widgets and notifications now open the exact ayah or screen they show.
-• Android: shortcuts from the app icon, a next-prayer Quick Settings tile, and hadith bookmarks.
 
 Fixed:
 • Opening a specific ayah in ayah-by-ayah mode now lands on that ayah.
-• Android: the sajdah sign no longer appears twice.
-• Android: the ayah menu scrolls, so every action is reachable on smaller screens.
+
+## Android only (Play listing — never paste into App Store Connect)
+
+App Review rejects "What's New" text that mentions Android (guideline 2.3.10; 2.5.0 was rejected for it on 2026-11-28).
+
+• Shortcuts from the app icon, a next-prayer Quick Settings tile, and hadith bookmarks.
+• Backups made on iPhone can be restored on Android and the other way round.
+• The sajdah sign no longer appears twice.
+• The ayah menu scrolls, so every action is reachable on smaller screens.
