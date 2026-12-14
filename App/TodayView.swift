@@ -762,6 +762,10 @@ struct TodayView: View {
         // .plain: no tint on the content; the whole card is the target
         // (well above the 44pt minimum).
         .buttonStyle(.plain)
+        // Text(date, format:) renders in the ENVIRONMENT time zone and
+        // ignores the style's own, so the city's zone must be set here —
+        // otherwise a city outside the phone's zone shows shifted times.
+        .environment(\.timeZone, cityTimeFormat.timeZone)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(next.map {
             "\(localizedName($0.name)) \(isTomorrow ? "tomorrow" : "") \($0.time.formatted(cityTimeFormat))"
@@ -840,20 +844,28 @@ struct TodayView: View {
             // Each prayer's name with today's time beneath it, so the
             // whole day reads at a glance. The next prayer is emphasised;
             // passed ones are dimmed like their progress bars.
-            HStack(alignment: .top) {
+            HStack(alignment: .top, spacing: 2) {
                 ForEach(Array(day.entries.enumerated()), id: \.element.id) { index, entry in
                     let isNext = !isTomorrow && entry.prayer == next?.prayer
-                    VStack(spacing: 1) {
+                    VStack(spacing: 2) {
                         Text(entry.name)
-                            .font(.noorScaled(large ? 13 : 10.5, weight: isNext ? .bold : .regular))
+                            .font(.noorScaled(large ? 15 : 13, weight: isNext ? .bold : .medium))
                         Text(entry.time, format: heroColumnTimeFormat)
-                            .font(.noorScaled(large ? 13 : 10.5, weight: isNext ? .bold : .regular)
-                                .monospacedDigit())
+                            .font(.noorScaled(large ? 19 : 16, weight: .semibold).monospacedDigit())
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .opacity(isNext ? 1 : (index < passed ? 0.55 : 0.8))
-                    if entry.prayer != .isha { Spacer(minLength: 4) }
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity)
+                    // The next prayer is a white pill with green text; the
+                    // others stay white, passed ones dimmed like their bars.
+                    .foregroundStyle(isNext ? NoorColor.accentPrimary : .white)
+                    .background {
+                        if isNext {
+                            RoundedRectangle(cornerRadius: 10).fill(.white)
+                        }
+                    }
+                    .opacity(isNext ? 1 : (index < passed ? 0.6 : 0.9))
                 }
             }
             .padding(.top, 2)

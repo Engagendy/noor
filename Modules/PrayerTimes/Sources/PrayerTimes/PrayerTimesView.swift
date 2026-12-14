@@ -120,6 +120,9 @@ public struct PrayerTimesView: View {
             }
             .background(NoorColor.bgPrimary)
             .navigationTitle(Text("Prayer Times"))
+            // Text(date, format:) renders in the ENVIRONMENT time zone and
+            // ignores the style's own: show the city's clock, not the phone's.
+            .environment(\.timeZone, TimeZone(identifier: location.timeZoneIdentifier) ?? .current)
         }
         .sheet(isPresented: $showCityPicker) {
             NavigationStack { CityPickerView() }

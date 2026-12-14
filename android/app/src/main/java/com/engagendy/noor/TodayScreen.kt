@@ -365,26 +365,33 @@ private fun NextPrayerHero(entries: List<PrayerEntry>, now: Date, city: CityPres
         // it (iOS hero). The next prayer is emphasised; passed ones are
         // dimmed like their capsules.
         Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
         ) {
             entries.forEachIndexed { index, entry ->
                 val isNext = entry.key == next?.key
+                // The next prayer is a white pill with green text; the others
+                // stay white, passed ones dimmed like their capsules.
                 val alpha = when {
                     isNext -> 1f
-                    index < passed -> 0.55f
-                    else -> 0.8f
+                    index < passed -> 0.6f
+                    else -> 0.9f
                 }
-                val weight = if (isNext) FontWeight.Bold else FontWeight.Normal
+                val ink = if (isNext) NoorColor.accentPrimary else Color.White.copy(alpha = alpha)
                 Column(horizontalAlignment = Alignment.CenterHorizontally,
-                       modifier = Modifier.weight(1f)) {
-                    Text(entry.displayName(), fontSize = 10.5.sp, fontWeight = weight,
-                         color = Color.White.copy(alpha = alpha),
-                         textAlign = TextAlign.Center, maxLines = 1)
-                    Text(columnFormatter.format(entry.time), fontSize = 10.5.sp,
-                         fontWeight = weight,
-                         color = Color.White.copy(alpha = alpha),
-                         textAlign = TextAlign.Center, maxLines = 1)
+                       modifier = Modifier
+                           .weight(1f)
+                           .background(if (isNext) Color.White else Color.Transparent,
+                                       RoundedCornerShape(10.dp))
+                           .padding(vertical = 6.dp)) {
+                    Text(entry.displayName(), fontSize = 13.sp,
+                         fontWeight = if (isNext) FontWeight.Bold else FontWeight.Medium,
+                         color = ink, textAlign = TextAlign.Center, maxLines = 1,
+                         lineHeight = 16.sp)
+                    Text(columnFormatter.format(entry.time), fontSize = 16.sp,
+                         fontWeight = FontWeight.SemiBold,
+                         color = ink, textAlign = TextAlign.Center, maxLines = 1,
+                         lineHeight = 20.sp)
                 }
             }
         }
