@@ -766,6 +766,10 @@ struct TodayView: View {
         .accessibilityLabel(next.map {
             "\(localizedName($0.name)) \(isTomorrow ? "tomorrow" : "") \($0.time.formatted(cityTimeFormat))"
         } ?? String(localized: "All prayers done for today"))
+        // The column of times is combined away above; read it as the value.
+        .accessibilityValue(day.entries.map {
+            "\(localizedName($0.name)) \($0.time.formatted(cityTimeFormat.locale(locale)))"
+        }.joined(separator: ", "))
         .accessibilityHint("Opens prayer times")
         .accessibilityAddTraits(.isButton)
     }
@@ -833,12 +837,23 @@ struct TodayView: View {
                 }
             }
             .padding(.top, 12)
-            HStack {
-                ForEach(day.entries) { entry in
-                    Text(entry.name)
-                        .font(.noorScaled(large ? 13 : 10.5))
-                        .opacity(0.8)
-                    if entry.prayer != .isha { Spacer() }
+            // Each prayer's name with today's time beneath it, so the
+            // whole day reads at a glance. The next prayer is emphasised;
+            // passed ones are dimmed like their progress bars.
+            HStack(alignment: .top) {
+                ForEach(Array(day.entries.enumerated()), id: \.element.id) { index, entry in
+                    let isNext = !isTomorrow && entry.prayer == next?.prayer
+                    VStack(spacing: 1) {
+                        Text(entry.name)
+                            .font(.noorScaled(large ? 13 : 10.5, weight: isNext ? .bold : .regular))
+                        Text(entry.time, format: heroColumnTimeFormat)
+                            .font(.noorScaled(large ? 13 : 10.5, weight: isNext ? .bold : .regular)
+                                .monospacedDigit())
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .opacity(isNext ? 1 : (index < passed ? 0.55 : 0.8))
+                    if entry.prayer != .isha { Spacer(minLength: 4) }
                 }
             }
             .padding(.top, 2)
@@ -1356,6 +1371,14 @@ struct TodayView: View {
     private var cityTimeFormat: Date.FormatStyle {
         var style = Date.FormatStyle(date: .omitted, time: .shortened)
         style.timeZone = TimeZone(identifier: PrayerLocation.current().timeZoneIdentifier) ?? .current
+        return style
+    }
+
+    /// The hero's per-prayer column: city time, AM/PM dropped so five
+    /// columns fit a phone (12/24-hour still follows the user's setting).
+    private var heroColumnTimeFormat: Date.FormatStyle {
+        var style = Date.FormatStyle().hour(.defaultDigits(amPM: .omitted)).minute()
+        style.timeZone = cityTimeFormat.timeZone
         return style
     }
 }

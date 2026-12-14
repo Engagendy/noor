@@ -289,6 +289,14 @@ private fun NextPrayerHero(entries: List<PrayerEntry>, now: Date, city: CityPres
             timeZone = TimeZone.getTimeZone(city.timeZone)
         }
     }
+    // Per-prayer column: AM/PM dropped so five columns fit a phone; the
+    // 12/24-hour choice still follows the system setting.
+    val is24h = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
+    val columnFormatter = remember(city.timeZone, is24h) {
+        SimpleDateFormat(if (is24h) "H:mm" else "h:mm", Locale.getDefault()).apply {
+            timeZone = TimeZone.getTimeZone(city.timeZone)
+        }
+    }
     val countdown = next?.let { relativeCountdown(it.time.time - now.time) }
 
     // The whole hero opens the Prayer tab. Clip BEFORE clickable so the
@@ -353,17 +361,31 @@ private fun NextPrayerHero(entries: List<PrayerEntry>, now: Date, city: CityPres
                             CircleShape))
             }
         }
-        // Prayer names under their capsules.
+        // Prayer names under their capsules, each with today's time beneath
+        // it (iOS hero). The next prayer is emphasised; passed ones are
+        // dimmed like their capsules.
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
         ) {
-            entries.forEach { entry ->
-                Text(entry.displayName(), fontSize = 10.5.sp,
-                     color = Color.White.copy(alpha = 0.8f),
-                     textAlign = TextAlign.Center,
-                     maxLines = 1,
-                     modifier = Modifier.weight(1f))
+            entries.forEachIndexed { index, entry ->
+                val isNext = entry.key == next?.key
+                val alpha = when {
+                    isNext -> 1f
+                    index < passed -> 0.55f
+                    else -> 0.8f
+                }
+                val weight = if (isNext) FontWeight.Bold else FontWeight.Normal
+                Column(horizontalAlignment = Alignment.CenterHorizontally,
+                       modifier = Modifier.weight(1f)) {
+                    Text(entry.displayName(), fontSize = 10.5.sp, fontWeight = weight,
+                         color = Color.White.copy(alpha = alpha),
+                         textAlign = TextAlign.Center, maxLines = 1)
+                    Text(columnFormatter.format(entry.time), fontSize = 10.5.sp,
+                         fontWeight = weight,
+                         color = Color.White.copy(alpha = alpha),
+                         textAlign = TextAlign.Center, maxLines = 1)
+                }
             }
         }
         }
