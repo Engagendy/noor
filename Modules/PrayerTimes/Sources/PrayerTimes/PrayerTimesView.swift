@@ -100,8 +100,7 @@ public struct PrayerTimesView: View {
     private var madhab: MadhabChoice { MadhabChoice(rawValue: madhabRaw) ?? .shafi }
 
     public var body: some View {
-        TimelineView(.everyMinute) { context in
-            let now = context.date
+        PrayerClock { now in
             let shownDate = Calendar.current.date(byAdding: .day, value: dayOffset, to: now) ?? now
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {

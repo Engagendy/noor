@@ -82,8 +82,7 @@ public struct PrayerLogView: View {
 
     public var body: some View {
         NavigationStack {
-            TimelineView(.everyMinute) { context in
-                let now = context.date
+            PrayerClock { now in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         Text("Only prayers you mark are counted. Tap a day to add or change its prayers.")

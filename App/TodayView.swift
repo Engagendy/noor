@@ -153,12 +153,12 @@ struct TodayView: View {
     private func pageCount(now: Date) -> Int { inRamadan(now) ? 7 : 6 }
 
     var body: some View {
-        TimelineView(.everyMinute) { context in
+        PrayerClock { now in
             Group {
                 if isRegularWidth {
-                    regularLayout(now: context.date)
+                    regularLayout(now: now)
                 } else {
-                    compactLayout(now: context.date)
+                    compactLayout(now: now)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
